@@ -32,7 +32,7 @@ class LabRunner : Instrumentation() {
             runOnMainSync { try { ok = action() } catch (e: Throwable) { failure = e } }
             failure?.let { throw it }
             if (ok) return
-            SystemClock.sleep(300)
+            SystemClock.sleep(if (scenario == "endurance") 65 else 300)
         } while (SystemClock.elapsedRealtime() < deadline)
         error(step)
     }
@@ -74,7 +74,7 @@ class LabRunner : Instrumentation() {
                 finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_MIGRATION_OK $scenario") })
                 return
             }
-            check(scenario == "views" && !Vault(ctx).exists())
+            check(scenario in listOf("views","endurance","quick") && !Vault(ctx).exists())
             val activity = startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             fun root() = activity.findViewById<ViewGroup>(android.R.id.content)
             fun button(label: String) = root().tree().filterIsInstance<Button>().firstOrNull { it.text.toString() == label }
@@ -146,6 +146,94 @@ class LabRunner : Instrumentation() {
                 button(localized.getString(R.string.settings))?.isSelected == true
             }
             mark("unlocked_ms")
+            if (scenario == "endurance" || scenario == "quick") {
+                // Same instrumentation may be installed over either fresh capture build.
+                // Only synthetic values on a disposable guest, no actual credentials or IDs in files.
+                val data = File(ctx.filesDir,"cycles.csv")
+                check(data.createNewFile())
+                data.appendText("trial,index,ms,rss_kib,threads,fd\n")
+                fun record(name: String,index: Int,t0: Long) {
+                    val dt = SystemClock.elapsedRealtime() - t0
+                    val rss = File("/proc/self/status").useLines { lines ->
+                        lines.firstOrNull { it.startsWith("VmRSS:") }?.filter { it.isDigit() }
+                    }.orEmpty()
+                    val threads = File("/proc/self/task").list()?.size ?: -1
+                    val fds = File("/proc/self/fd").list()?.size ?: -1
+                    data.appendText("$name,$index,$dt,$rss,$threads,$fds\n")
+                }
+                val full = scenario == "endurance"
+                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName == "1.1.0-RC1.2"
+                val correct = if (full) 100 else 2
+                fun submit(value: String, iCheck: Boolean = false): Long {
+                    var t = 0L
+                    await("submit") {
+                        val b = button(localized.getString(R.string.unlock)) ?: return@await false
+                        val field = root().tree().filterIsInstance<EditText>().single()
+                        check(field.text.isEmpty())
+                        field.setText(value)
+                        t = SystemClock.elapsedRealtime()
+                        check(b.performClick())
+                        // A detached button cannot enqueue a second auth operation.
+                        if (candidate && iCheck) b.performClick()
+                        true
+                    }
+                    return t
+                }
+                repeat(correct) { i ->
+                    step = "lock-$i"
+                    await(step) { button(localized.getString(R.string.lock))?.performClick() == true }
+                    if (i < (if (full) 30 else 1)) {
+                        step = "deny-$i"
+                        val t = submit((if (pin.first()=='1') "2" else "1") + pin.drop(1))
+                        await(step) {
+                            check(button(localized.getString(R.string.home)) == null)
+                            button(localized.getString(R.string.unlock)) != null
+                        }
+                        check(Vault(ctx).read().gate.failures == 1)
+                        record("denied",i,t)
+                    }
+                    step = "open-$i"
+                    val t = submit(pin, i == 0)
+                    await(step) {
+                        val tab = button(localized.getString(R.string.settings))
+                        tab?.isSelected == true && tab.isLaidOut && tab.isShown && !root().isLayoutRequested
+                    }
+                    record("unlock",i,t)
+                    check(Vault(ctx).read().gate == Gate())
+                    for (target in listOf(R.string.home,R.string.settings)) {
+                        step = "navigate-$i"
+                        val nav = SystemClock.elapsedRealtime()
+                        await(step) { button(localized.getString(target))?.performClick() == true }
+                        await(step) {
+                            val b = button(localized.getString(target))
+                            b?.isSelected == true && b.isLaidOut && !root().isLayoutRequested
+                        }
+                        record(if (target == R.string.home) "home" else "settings",i,nav)
+                    }
+                }
+                step = "pause-during-auth"
+                await(step) { button(localized.getString(R.string.lock))?.performClick() == true }
+                await(step) {
+                    val b = button(localized.getString(R.string.unlock)) ?: return@await false
+                    root().tree().filterIsInstance<EditText>().single().setText(pin)
+                    b.performClick()
+                    callActivityOnPause(activity)
+                    check(button(localized.getString(R.string.home)) == null)
+                    callActivityOnResume(activity)
+                    true
+                }
+                await(step) {
+                    check(button(localized.getString(R.string.home)) == null)
+                    button(localized.getString(R.string.unlock)) != null
+                }
+                waitForIdleSync()
+                runOnMainSync {
+                    check(button(localized.getString(R.string.settings)) == null)
+                    check(root().tree().filterIsInstance<EditText>().single().text.isEmpty())
+                    check(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+                }
+                mark("pause_safe_ms")
+            }
             finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_LAB_OK 10 $times") })
         } catch (e: Throwable) {
             finish(Activity.RESULT_CANCELED, Bundle().apply { putString("stream","MESH_LAB_FAIL $step $times "+e.javaClass.simpleName) })
