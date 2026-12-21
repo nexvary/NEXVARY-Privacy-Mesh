@@ -36,3 +36,5 @@ Filesystem tests use real temporary files and injected errors. This cannot estab
 ## Commit boundary
 
 The client flushes and checks staged ciphertext, checks that the previously read revision still matches, then atomically renames within one directory. There is no copy-and-delete fallback. Conflicting legacy backup files or a key without a readable vault block automatic creation. These guarantees concern the private vault. The Android document provider controls writes to external export destinations.
+
+On Android 8 the dedicated UI test created an independent vault. Separate restore and reopen instrumentation processes passed a read-only preview check, committed the synthetic 1.0.2 fixture, compared the PIN verifier and retention, re-exported and compared identity, contacts and verification state, and reopened via Android Keystore. The system file picker and production signing path were outside this experiment.

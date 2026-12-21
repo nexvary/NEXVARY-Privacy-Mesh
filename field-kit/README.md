@@ -50,3 +50,5 @@ sh Run-Field-Qualification.sh --mode emulator --lab --emulators emulator-5554 em
 ```
 
 Pass the actual dedicated emulator IDs. Rehearsal accepts one or two emulators, Debug or Internal, and has no install path. It checks both the emulator name and Android’s QEMU property. Reports carry EMULATOR ONLY. The unit tests simulate devices locally. See field-qualification-AR.md for the Arabic protocol.
+
+On Windows where a policy blocks PowerShell scripts, keep that policy intact. From the kit directory, run `py -3 -I -B qualification.py` followed by the same arguments. Python 3.10 or later is required. With no arguments this only prints the plan.

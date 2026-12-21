@@ -22,3 +22,8 @@ if [[ -n ${2:-} ]]; then
     test -s "$2/$name"
   done
 fi
+for scenario in restore reopen; do
+  out=$(timeout 900 "${device[@]}" shell am instrument -w -e scenario "$scenario" "$pkg.test/com.nexvary.privacymesh.LabRunner")
+  echo "$out"
+  grep -q "MESH_MIGRATION_OK $scenario" <<< "$out"
+done

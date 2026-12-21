@@ -15,7 +15,9 @@ import java.util.Locale
 
 /** Only a fresh, disposable emulator installation with a synthetic identity. */
 class LabRunner : Instrumentation() {
+    private var scenario = "views"
     override fun onCreate(arguments: Bundle?) {
+        scenario = arguments?.getString("scenario") ?: "views"
         super.onCreate(arguments)
         start()
     }
@@ -40,7 +42,34 @@ class LabRunner : Instrumentation() {
         try {
             val ctx = targetContext
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
-            check(Build.HARDWARE in listOf("ranchu","goldfish") && !Vault(ctx).exists())
+            check(Build.HARDWARE in listOf("ranchu","goldfish"))
+            if (scenario in listOf("restore","reopen")) {
+                step = scenario
+                // Only the synthetic installation created by the preceding ten-view test.
+                check(listOf("en","ar").all { lang ->
+                    (0..4).all { File(ctx.filesDir,"$lang-$it.png").length() > 0 }
+                })
+                val vault = Vault(ctx)
+                val original = vault.read()
+                val sample = context.assets.open("synthetic.nxb1").bufferedReader().use { it.readText().trim() }
+                fun phrase() = "example-only".toCharArray()
+                val legacy = Backup.open(sample,phrase())
+                if (scenario == "restore") {
+                    check(original.contacts.isEmpty() && original.id != legacy.id)
+                    val preview = original.restored(legacy)
+                    check(vault.read() == original)
+                    val restored = vault.save(preview)
+                    check(restored.verifier == original.verifier && restored.days == original.days)
+                    check(restored.restored(legacy) == restored)
+                    val exported = Backup.seal(Snapshot(restored.id,restored.contacts),phrase())
+                    check(Backup.open(exported,phrase()) == legacy)
+                }
+                val after = Vault(ctx).read()
+                check(after.id == legacy.id && after.contacts == legacy.people && after.contacts.single().verified)
+                finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_MIGRATION_OK $scenario") })
+                return
+            }
+            check(scenario == "views" && !Vault(ctx).exists())
             val activity = startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             fun root() = activity.findViewById<ViewGroup>(android.R.id.content)
             fun button(label: String) = root().tree().filterIsInstance<Button>().firstOrNull { it.text.toString() == label }

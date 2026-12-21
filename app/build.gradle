@@ -4,6 +4,7 @@ plugins {
 android {
     buildFeatures { resValues = true; buildConfig = true }
     namespace 'com.nexvary.privacymesh'
+    sourceSets { androidTest { assets.srcDir 'src/test/resources' } }
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion '37.0.0'
     defaultConfig {
