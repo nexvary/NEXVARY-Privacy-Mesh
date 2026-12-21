@@ -81,6 +81,22 @@ class ClassifierTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(rows, events, 35)
 
+    def test_summary_order_and_small_sample_limit(self):
+        from rc12_metrics import stats
+        self.assertEqual([2.5, 4, 4, "", 2.5, 1, 4], stats([4, 1, 2, 3]))
+        self.assertEqual([""]*7, stats([]))
+        self.assertEqual([50.5, 90, 95, 99], stats(range(1,101))[:4])
+
+    def test_candidate_requires_real_display_and_correct_version(self):
+        from display_metrics import compare
+        rows = [dict(trial="warm", status="OBSERVED", total_ms="397")]
+        events = [dict(phase=p, ms=t, build="37") for p,t in
+                  [("Displayed","397"),("Fully drawn","460")]]
+        self.assertEqual(460, compare(rows, events, 37)["warm"]["ttfd"]["median_ms"])
+        for changed in [dict(rows[0], status="TIMEOUT"), dict(rows[0], total_ms="0")]:
+            with self.assertRaises(ValueError):
+                compare([changed], events, 37)
+
     def test_pair_requires_exact_debug_id_and_build(self):
         from lab_pair import identity
         from unittest.mock import patch

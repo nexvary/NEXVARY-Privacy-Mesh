@@ -40,6 +40,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--emulator', required=True)
     p.add_argument('--api', type=int, required=True, choices=[35,36])
+    p.add_argument('--old-code', type=int, default=35, choices=[35, 36])
     p.add_argument('--old', type=Path, required=True)
     p.add_argument('--new', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
@@ -51,7 +52,7 @@ def main():
     def shell(command):
         return run(*adb, 'shell', command)
     pkg = PKG + '.debug'
-    images = [(v, f, identity(f, v)) for v, f in [(35, a.old), (36, a.new)]]
+    images = [(v, f, identity(f, v)) for v, f in [(a.old_code, a.old), (a.old_code+1, a.new)]]
     if shell('getprop ro.kernel.qemu') != '1' or shell('getprop ro.build.version.sdk') != str(a.api):
         p.error('Wrong device')
     if shell('pm list packages ' + pkg) or shell('cmd connectivity airplane-mode') != 'enabled':
@@ -65,7 +66,7 @@ def main():
     for v, file, digest in images:
         if shell('cmd connectivity airplane-mode') != 'enabled':
             raise RuntimeError('Emulator no longer offline')
-        result = run(*adb, 'install', *(['-r'] if v == 36 else []), file, timeout=420)
+        result = run(*adb, 'install', *(['-r'] if v != a.old_code else []), file, timeout=420)
         if 'Success' not in result or f'versionCode={v} ' not in shell('dumpsys package ' + pkg):
             raise RuntimeError('Installation not confirmed')
         time.sleep(5)
