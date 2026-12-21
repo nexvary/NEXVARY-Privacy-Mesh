@@ -6,12 +6,12 @@ Run the same Python 3.10+ checks on Windows and Linux. Install Android SDK Platf
 
 ```powershell
 .\Run-Field-Qualification.ps1
-.\Run-Field-Qualification.ps1 --mode apk --apk .\NEXVARY-Privacy-Mesh-1.1.0-RC1-Internal.apk
+.\Run-Field-Qualification.ps1 --mode apk --apk .\NEXVARY-Privacy-Mesh-1.1.0-RC1.1-Internal.apk
 ```
 
 ```sh
 sh Run-Field-Qualification.sh
-sh Run-Field-Qualification.sh --mode apk --apk ./NEXVARY-Privacy-Mesh-1.1.0-RC1-Internal.apk
+sh Run-Field-Qualification.sh --mode apk --apk ./NEXVARY-Privacy-Mesh-1.1.0-RC1.1-Internal.apk
 ```
 
 The default plan prints all 15 scenarios without contacting ADB. APK mode verifies a single signing certificate and Android 8-compatible v2 signature, then shows candidate SHA-256 digests. **Obtain both expected digests independently from the approved engineering report.** Accepting values from an unknown APK defeats the check. APK mode stops before contacting devices.

@@ -13,9 +13,9 @@ import qualification as q
 
 A, B = "fake-device-a", "fake-device-b"
 PAYLOAD = b"unreal fixture"
-APK = q.APK(q.INTERNAL, 35, "1.1.0-RC1", 26, ("arm64-v8a", "x86_64"),
+APK = q.APK(q.INTERNAL, 36, "1.1.0-RC1.1", 26, ("arm64-v8a", "x86_64"),
             hashlib.sha256(PAYLOAD).hexdigest(), "a" * 64, len(PAYLOAD), False)
-OLD = dataclasses.replace(APK, code=34, version="previous", sha256="c" * 64)
+OLD = dataclasses.replace(APK, code=35, version="1.1.0-RC1", sha256="c" * 64)
 
 class MockSDK:
     aapt = Path("37.0.0/aapt2")
@@ -154,7 +154,7 @@ class KitTest(unittest.TestCase):
         self.assertTrue(all(row["install"] == "verified" for row in rows))
 
     def test_both_checked_before_mutation(self):
-        for bad, msg in [(dict(code=36), "downgrade"), (dict(code=35), "same_code"),
+        for bad, msg in [(dict(code=37), "downgrade"), (dict(code=36), "same_code"),
                          (dict(certificate="b"*64), "signer")]:
             self.sdk.installed["2"] = dataclasses.replace(OLD, **bad)
             with self.assertRaisesRegex(q.Blocked, msg):
@@ -248,7 +248,7 @@ class KitTest(unittest.TestCase):
         self.assertFalse(self.sdk.commands)
 
     def test_modern_and_classic_signer_format(self):
-        badging = (f"package: name='{q.INTERNAL}' versionCode='35' versionName='1.1.0-RC1'\n"
+        badging = (f"package: name='{q.INTERNAL}' versionCode='36' versionName='1.1.0-RC1.1'\n"
                    "minSdkVersion:'26'\nnative-code: 'arm64-v8a' 'x86_64'")
         for name in ("V2 Signer:", "Signer #1"):
             signer = ("Verified using v2 scheme (APK Signature Scheme v2): true\nNumber of signers: 1\n"
