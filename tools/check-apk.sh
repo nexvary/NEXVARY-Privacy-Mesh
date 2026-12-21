@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+apk=$(realpath "${1:?supply APK}")
+mode=${2:?use reference, unsigned or signed}
+pkg=com.nexvary.privacymesh
+version=1.1.0
+code=34
+if [[ "$mode" == reference ]]; then
+  version=1.0.2
+  code=33
+  [[ $(stat -c %s "$apk") == 38582340 ]]
+  echo "68919afb78e7cc786b92f97a6d6b553c41ee8e62130d76afb05a58d3fa32f65e  $apk" | sha256sum -c
+  expected=68dfa5c4b73ea01b5fae3dd13af6cd58184d2017ad58eec749944d2091779398
+elif [[ "$mode" == signed ]]; then
+  expected=${EXPECTED_CERT_SHA256:?require trusted lowercase hex certificate digest}
+  [[ "$expected" != 68dfa5c4b73ea01b5fae3dd13af6cd58184d2017ad58eec749944d2091779398 ]]
+else
+  [[ "$mode" == unsigned ]]
+fi
+sha256sum "$apk"
+badging=$(aapt2 dump badging "$apk")
+grep -F "package: name='$pkg' versionCode='$code' versionName='$version'" <<< "$badging"
+grep -E '^(minSdkVersion|sdkVersion|targetSdkVersion|native-code|uses-permission|application-debuggable)' <<< "$badging"
+if [[ "$mode" != reference ]]; then
+  if grep -q 'application-debuggable' <<< "$badging"; then exit 1; fi
+  zipalign -c -P 16 -v 4 "$apk" | tail -1
+  grep -Ex "(minSdkVersion|sdkVersion):'26'" <<< "$badging"
+  grep -Fx "targetSdkVersion:'35'" <<< "$badging"
+fi
+if [[ "$mode" == unsigned ]]; then
+  if apksigner verify "$apk" 2>/dev/null; then exit 1; fi
+else
+  report=$(apksigner verify --min-sdk-version 26 --verbose --print-certs "$apk")
+  echo "$report"
+  grep -Fx "Signer #1 certificate SHA-256 digest: $expected" <<< "$report"
+  grep -Fx 'Number of signers: 1' <<< "$report"
+fi

@@ -1,0 +1,27 @@
+plugins {
+    alias(libs.plugins.android)
+}
+android {
+    buildFeatures { resValues = true }
+    namespace 'com.nexvary.privacymesh'
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    buildToolsVersion '37.0.0'
+    defaultConfig {
+        applicationId 'com.nexvary.privacymesh'
+        minSdk 26
+        targetSdk 35
+        versionCode 34
+        versionName '1.1.0'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug'; resValue 'string', 'app_name', 'NEXVARY Mesh Lab' }
+        release { debuggable false; resValue 'string', 'app_name', 'NEXVARY Privacy Mesh' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation libs.tor
+    implementation libs.qr
+    implementation libs.http
+    testImplementation libs.junit
+}

@@ -1,0 +1,42 @@
+package com.nexvary.privacymesh
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class PolicyTest {
+    private val onion = "a".repeat(56) + ".onion"
+    private val i2p = "b".repeat(52) + ".b32.i2p"
+    @Test fun boundedHosts() {
+        assertEquals(Route.TOR, Policy.classify("https://$onion/a?q=b")?.route)
+        assertEquals(Route.I2P, Policy.classify("https://$i2p/")?.route)
+    }
+    @Test fun invalidOrigins() {
+        for (host in listOf("localhost","example.org","[::1]","127.0.0.1","$onion.evil","a.onion",
+            "$onion.","user@$onion","$onion:443","$i2p@a.test","aaa.i2p","$i2p%00","$onion#x"))
+            assertNull(host, Policy.classify("https://$host"))
+    }
+    @Test fun unsafePaths() {
+        for (path in listOf("/../","/x/../p","/%2f","/a b","/\r\n","/\\evil","/é"))
+            assertNull(Policy.classify("https://$onion$path"))
+        assertNull(Policy.classify("http://$onion"))
+    }
+    @Test fun throttle() {
+        var gate = Gate()
+        repeat(5) { gate = gate.reject(100) }
+        assertTrue(gate.locked(60099))
+        assertEquals(gate, gate.reject(110))
+        assertFalse(gate.locked(60100))
+    }
+    @Test fun purge() {
+        val now = 900000000L
+        assertEquals(listOf(Record(now,Event.OPENED)),retained(listOf(Record(1,Event.REQUEST),
+            Record(now,Event.OPENED),Record(now+1,Event.FAILED)),now))
+        assertEquals(100,retained(List(102){Record(now,Event.OPENED)},now).size)
+    }
+    @Test fun report() {
+        val report = diagnostics(listOf(Record(123456789,Event.CONTACT)))
+        assertFalse(report.contains("123456789"))
+        assertTrue(report.contains("CONTACT=1"))
+        assertTrue(report.contains("NOT TESTED"))
+    }
+}
