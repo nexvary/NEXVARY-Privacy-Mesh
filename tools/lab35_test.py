@@ -42,6 +42,13 @@ class ClassifierTest(unittest.TestCase):
         self.assertEqual("UNCONFIRMED", sample("resume", result.replace("HOT", "UNKNOWN")))
         self.assertEqual("UNCONFIRMED", sample("resume", result.replace("TotalTime", "WaitTime")))
 
+    def test_settled_home_still_requires_background_and_timed_hot_return(self):
+        normal = lab35.command(APP, "resume", 1)
+        settled = lab35.command(APP, "resume", 1, True)
+        self.assertEqual(normal, settled.replace("sleep 2 && ", ""))
+        self.assertLess(settled.index("sleep 2"), settled.index("echo BACKGROUND"))
+        self.assertEqual("UNCONFIRMED", sample("resume", "Status: ok\nLaunchState: HOT\nTotalTime: 10\n" + FOCUS))
+
     def test_rotation_requires_previous_and_new_orientation(self):
         for n in (1, 2):
             trial = lab35.command(APP, "rotate", n)

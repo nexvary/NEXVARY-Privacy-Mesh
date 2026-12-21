@@ -50,14 +50,15 @@ def classify(output, trial, package):
             field(output, "FD", r"\d+"), field(output, "CPU", r"\d+"), same, focus]
 
 
-def command(package, trial, iteration):
+def command(package, trial, iteration, settle_home=False):
     comp = package + "/" + PKG + ".MainActivity"
     common = "cmd activity start-activity -W -n " + comp
+    settle = "sleep 2 && " if settle_home else ""
     actions = {
         "cold": common + " -S",
         "warm": common + " -f 0x10008000",
         "resume": ("cmd activity start-activity -W -a android.intent.action.MAIN "
-                   "-c android.intent.category.HOME >/dev/null && "
+                   "-c android.intent.category.HOME >/dev/null && " + settle +
                    "dumpsys activity activities | grep -F 'topResumedActivity=ActivityRecord{' | grep -vF "
                    + package + " >/dev/null && echo BACKGROUND; " + common),
         "rotate": ("dumpsys window displays | grep -E "
@@ -82,6 +83,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--counts", type=int, nargs=4, default=[30,30,30,20], metavar=("COLD","WARM","RESUME","ROTATE"))
     parser.add_argument("--minutes", type=float, default=0, help="Repeat scheduled rounds for at least this duration")
+    parser.add_argument("--settle-home", action="store_true",
+                        help="Wait two seconds for the launcher transition before verifying background state")
     parser.add_argument("--sample-gap", type=float, default=1.0,
                         help="Pause between trials in seconds")
     parser.add_argument("--stop-after", type=int, default=4,
@@ -127,7 +130,7 @@ def main():
                         if shell("cmd connectivity airplane-mode").splitlines()[0].strip() != "enabled":
                             raise SystemExit("Airplane mode state changed or unavailable")
                         totals[slot] += 1
-                        result = shell(command(args.package, trial, totals[slot]))
+                        result = shell(command(args.package, trial, totals[slot], args.settle_home))
                         fields = classify(result, trial, args.package)
                         csv_out.writerow([round(time.monotonic() - started, 2), trial, totals[slot]] + fields)
                         dest.flush()
