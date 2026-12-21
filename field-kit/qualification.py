@@ -273,7 +273,7 @@ def perform_install(sdk, devices, apk, file, work, rows, expected_transports):
         row["install"] = "verified"
 
 def render_plan():
-    print("Privacy Mesh Field Qualification Kit | RC1.1")
+    print("Privacy Mesh Field Qualification Kit | RC1.2")
     for key, summary in SCENARIOS.items():
         print(f"FIELD-{key}  {summary}")
 

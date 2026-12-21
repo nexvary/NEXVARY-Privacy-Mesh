@@ -29,10 +29,10 @@ class MainActivity : Activity() {
     private var ui: Context = this
     private var languageCode: String? = null
     private var dark = true
-    private val ink get() = Color.parseColor(if (dark) "#F1FAFF" else "#10263B")
-    private val paper get() = Color.parseColor(if (dark) "#0B1929" else "#F1F6FA")
-    private val panel get() = Color.parseColor(if (dark) "#172F46" else "#FFFFFF")
-    private val accent get() = Color.parseColor(if (dark) "#67E4C7" else "#006653")
+    private val ink get() = if (dark) 0xFFF1FAFF.toInt() else 0xFF10263B.toInt()
+    private val paper get() = if (dark) 0xFF0B1929.toInt() else 0xFFF1F6FA.toInt()
+    private val panel get() = if (dark) 0xFF172F46.toInt() else 0xFFFFFFFF.toInt()
+    private val accent get() = if (dark) 0xFF67E4C7.toInt() else 0xFF006653.toInt()
     private val vault by lazy { Vault(applicationContext) }
     private val sessionHolder = lazy { Session(this) { runOnUiThread { invalidateRoute() } } }
     private val session get() = sessionHolder.value
@@ -57,6 +57,10 @@ class MainActivity : Activity() {
     private var startTor: Button? = null
     private var tabsVisible = false
     private var fullyDrawn = false
+    private var pendingPin: PendingPin? = null
+    private var loginInput: EditText? = null
+    private var foreground = false
+    private val createdAt = System.nanoTime()
     @Volatile private var checkId = 0L
     private var requestPending = false
     private var cancelAction: (() -> Unit)? = null
@@ -130,6 +134,13 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        foreground = true
+        loginInput?.let { field ->
+            // A locked screen contains no record. Resume with an empty credential.
+            field.text.clear()
+            reportLogin(field)
+            return
+        }
         if (ui === this) {
             async(true,{
                 val prefs = applicationContext.getSharedPreferences("ui",MODE_PRIVATE)
@@ -142,8 +153,14 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        foreground = false
         if (tabsVisible) restoreY = scroll.scrollY
-        shield()
+        val field = loginInput
+        if (field != null && state == null && dialog == null) {
+            epoch++
+            field.text.clear()
+            field.clearFocus()
+        } else shield()
         super.onPause()
     }
 
@@ -180,6 +197,8 @@ class MainActivity : Activity() {
 
     private fun shield() {
         epoch++
+        pendingPin?.cancel()
+        pendingPin = null
         dialog?.dismiss()
         dialog = null
         state = null
@@ -193,8 +212,8 @@ class MainActivity : Activity() {
         file = null
         scanned = ""
         probes.invalidate()
+        if (::column.isInitialized) canvas()
         if (sessionHolder.isInitialized()) session.stop()
-        canvas()
     }
 
     private fun changeAppearance(lang: String?, night: Boolean) {
@@ -207,13 +226,16 @@ class MainActivity : Activity() {
         if (state == null) login() else show(page)
     }
 
-    private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
+    private val density by lazy { resources.displayMetrics.density }
+    private fun dp(n: Int) = (n * density).toInt()
     private fun progress(message: Int) {
         say(message).accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         // Static accessible status keeps the renderer idle during expensive local work.
     }
 
     private fun canvas() {
+        loginInput?.text?.clear()
+        loginInput = null
         epoch++
         status = null
         diagnosticView = null
@@ -301,22 +323,41 @@ class MainActivity : Activity() {
         (if (storage) disk else worker).execute {
             val result = runCatching { job() }
             runOnUiThread {
-                if (epoch == generation && !isDestroyed && !isFinishing) result.fold(success) {
+                if (foreground && epoch == generation && !isDestroyed && !isFinishing) result.fold(success) {
                     requestPending = false
                     if (storage) {
                         shield()
                         say(S.vault_error)
                         act(S.retry) { login() }
-                        fullyDrawn()
+
                     } else { toast(error); if (state != null) show(page) }
                 }
             }
         }
     }
-    private fun fullyDrawn() {
-        if (!fullyDrawn) {
-            fullyDrawn = true
-            column.post { if (!isDestroyed && !isFinishing) reportFullyDrawn() }
+    private fun afterDraw(view: View, action: () -> Unit) {
+        val generation = epoch
+        view.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                view.viewTreeObserver.removeOnPreDrawListener(this)
+                view.post {
+                    if (foreground && generation == epoch && !isDestroyed && !isFinishing &&
+                        view.isAttachedToWindow && view.isShown && view.width > 0 && view.height > 0) action()
+                }
+                return true
+            }
+        })
+        view.invalidate()
+    }
+
+    private fun reportLogin(field: EditText) {
+        if (fullyDrawn) return
+        afterDraw(field) {
+            if (!fullyDrawn && loginInput === field && field.isEnabled && field.isFocusable) {
+                fullyDrawn = true
+                elapsed(Phase.READY,createdAt)
+                reportFullyDrawn()
+            }
         }
     }
 
@@ -333,29 +374,50 @@ class MainActivity : Activity() {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             transformationMethod = PasswordTransformationMethod.getInstance()
         }
+        loginInput = pin
         act(if (existing) S.unlock else S.create) {
-            val input = pin.text.toString()
-            pin.text.clear()
-            if (!input.matches(Regex("[0-9]{6,12}"))) { toast(S.pin); return@act }
+            if (!foreground || loginInput !== pin) return@act
+            val request = System.nanoTime()
+            val input = measured(Phase.INPUT) {
+                val value = pin.text
+                try {
+                    if (validPin(value)) CharArray(value.length) { value[it] } else null
+                } finally { value.clear() }
+            }
+            if (input == null) { toast(S.pin); return@act }
             canvas()
             progress(S.wait_label)
+            afterDraw(column) { elapsed(Phase.FEEDBACK,request) }
+            val ticket = epoch
+            val secret = PendingPin(input)
+            pendingPin = secret
+            val queued = System.nanoTime()
             async(true,{
-                if (!existing) vault.create(input) to true else {
-                    val old = vault.read()
-                    val now = System.currentTimeMillis()
-                    when {
-                        old.gate.locked(now) -> old to false
-                        !old.check(input) -> vault.save(old.copy(gate = old.gate.reject(now))) to false
-                        else -> vault.save(old.copy(gate = Gate()).event(Event.OPENED)) to true
+                secret.consume { chars ->
+                    elapsed(Phase.QUEUE,queued)
+                    check(ticket == epoch)
+                    if (existing) vault.unlock(chars) else Access.Open(vault.create(chars))
+                }
+            }) { result ->
+                pendingPin = null
+                when (result) {
+                    is Access.Open -> {
+                        measured(Phase.UI) {
+                            state = result.record
+                            watchNetwork()
+                            resumePicker()
+                        }
+                        afterDraw(column) { elapsed(Phase.VISIBLE,request) }
+                    }
+                    is Access.Denied -> {
+                        toast(if (result.locked) S.locked else S.denied_pin)
+                        loginForm(true)
                     }
                 }
-            }) { (record,ok) ->
-                if (ok) { state = record; watchNetwork(); resumePicker() }
-                else { toast(if (record.gate.locked(System.currentTimeMillis())) S.locked else S.denied_pin); login() }
             }
         }
         language()
-        fullyDrawn()
+        reportLogin(pin)
     }
     private fun update(next: State) {
         canvas()
@@ -381,7 +443,7 @@ class MainActivity : Activity() {
         tabs.withIndex().chunked(perLine).forEach { group ->
             val row = add(LinearLayout(ui))
             for ((i,id) in group) {
-                val tab = button(tr(id)) { show(i) }.apply {
+                val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
                     setPadding(dp(4),dp(8),dp(4),dp(8))
                     isSelected = i == index
                     if (isSelected) {

@@ -9,7 +9,7 @@ input="${1:?Unsigned internal APK}"
 output="${2:?New signed lab output path}"
 [[ ! -e "$output" && ! -L "$output" ]] || exit 2
 badging=$(aapt2 dump badging "$input")
-grep -Fq "package: name='com.nexvary.privacymesh.internal' versionCode='36' versionName='1.1.0-RC1.1'" <<< "$badging"
+grep -Fq "package: name='com.nexvary.privacymesh.internal' versionCode='37' versionName='1.1.0-RC1.2'" <<< "$badging"
 zipalign -c -P 16 4 "$input"
 tmp=$(mktemp -d)
 trap 'rm -f "$tmp/signed.apk"; rmdir "$tmp"' EXIT

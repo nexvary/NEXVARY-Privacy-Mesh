@@ -3,8 +3,8 @@ set -euo pipefail
 apk=$(realpath "${1:?supply APK}")
 mode=${2:?use reference, internal, unsigned or signed}
 pkg=com.nexvary.privacymesh
-version=1.1.0-RC1.1
-code=36
+version=1.1.0-RC1.2
+code=37
 if [[ "$mode" == reference ]]; then
   version=1.0.2
   code=33
