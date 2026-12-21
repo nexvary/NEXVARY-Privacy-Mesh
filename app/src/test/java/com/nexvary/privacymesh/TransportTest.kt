@@ -14,7 +14,7 @@ class TransportTest {
         assertThrows(IllegalArgumentException::class.java) { Transport().client(-1) }
     }
     @Test fun wrongProxy() {
-        val host = "a".repeat(56) + ".onion"
+        val host = "a".repeat(55) + "d.onion"
         val target = Policy.classify("https://$host/")!!
         ServerSocket(0,1,InetAddress.getByName("127.0.0.1")).use { server ->
             server.soTimeout = 3000
@@ -34,7 +34,7 @@ class TransportTest {
         }
     }
     @Test fun lostRoute() {
-        val target = Policy.classify("https://" + "b".repeat(56) + ".onion/")!!
+        val target = Policy.classify("https://" + "a".repeat(55) + "d.onion/")!!
         assertThrows(IllegalArgumentException::class.java) { Transport().run(target,null,null,false) { true } }
         assertThrows(IllegalStateException::class.java) { Transport().run(target,8118,null,false) { false } }
     }

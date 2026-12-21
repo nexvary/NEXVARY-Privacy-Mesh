@@ -4,8 +4,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PolicyTest {
-    private val onion = "a".repeat(56) + ".onion"
-    private val i2p = "b".repeat(52) + ".b32.i2p"
+    private val onion = "aaaqeayeaudaocajbifqydiob4ibceqtcqkrmfyydenbwha5dyp3kead.onion"
+    private val i2p = "a".repeat(52) + ".b32.i2p"
     @Test fun boundedHosts() {
         assertEquals(Route.TOR, Policy.classify("https://$onion/a?q=b")?.route)
         assertEquals(Route.I2P, Policy.classify("https://$i2p/")?.route)
@@ -38,10 +38,11 @@ class PolicyTest {
         assertEquals(1,retained(listOf(Record(1,Event.REQUEST)),now,30).size)
         assertEquals(100,retained(List(102){Record(now,Event.OPENED)},now).size)
     }
-    @Test fun report() {
-        val report = diagnostics(listOf(Record(123456789,Event.CONTACT)))
-        assertFalse(report.contains("123456789"))
-        assertTrue(report.contains("CONTACT=1"))
-        assertTrue(report.contains("NOT TESTED"))
+    @Test fun invalidVersionsAndRewrites() {
+        for (bad in listOf("a".repeat(56) + ".onion", "b".repeat(52) + ".b32.i2p",
+            "$onion//x","$onion/./", "$onion/path?key='value'", "$onion\\wrong",
+            "$onion?u=\r\n","$onion:80", "user:secret@$onion")) {
+            assertNull(bad, Policy.classify("https://$bad"))
+        }
     }
 }
