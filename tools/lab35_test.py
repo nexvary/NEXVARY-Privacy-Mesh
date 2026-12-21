@@ -53,5 +53,21 @@ class ClassifierTest(unittest.TestCase):
         for result in (FOCUS, "PID: 12", ""):
             self.assertEqual("UNCONFIRMED", lab35.classify("Status: ok\nLaunchState: COLD\nTotalTime: 350\n" + result, "cold", APP)[0])
 
+    def test_pair_counts_timeout_but_excludes_from_median(self):
+        from lab_pair import summarize
+        rows = [dict(trial="cold", status=k, total_ms=v) for k,v in
+                [("OBSERVED","90"),("TIMEOUT","6"),("OBSERVED","120"),("UNCONFIRMED","1")]]
+        report = summarize(rows)
+        self.assertEqual(dict(attempts=4,confirmed=2,timeout=1,median_ms=105), report["cold"])
+        self.assertIsNone(report["warm"]["median_ms"])
+
+    def test_pair_requires_exact_debug_id_and_build(self):
+        from lab_pair import identity
+        from unittest.mock import patch
+        with patch("lab_pair.run", return_value="package: name='com.nexvary.privacymesh.internal' versionCode='35' application-debuggable"):
+            with self.assertRaises(ValueError):
+                identity(None,35)
+
+
 if __name__ == "__main__":
     unittest.main()

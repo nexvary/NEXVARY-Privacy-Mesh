@@ -98,7 +98,7 @@ def main():
         start = time.monotonic()
         try:
             result = subprocess.run(["adb", "-s", args.emulator, "shell", cmd],
-                                    timeout=70, capture_output=True, text=True)
+                                    timeout=70, capture_output=True, encoding="utf-8", errors="replace")
             out = result.stdout
         except subprocess.TimeoutExpired:
             out = "HOST_TIMEOUT"
