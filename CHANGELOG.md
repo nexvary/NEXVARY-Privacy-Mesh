@@ -1,3 +1,7 @@
+# 1.1.0-RC1.1 · private performance candidate (36)
+
+Use a static loading message during vault work. Defer worker creation and combine initial disk reads. Reuse compatible page containers and discard stale callbacks. Expand emulator coverage to API 36 and test manual locking and authenticated return. See [measurements](docs/testing/android-15-16-performance.md).
+
 # 1.1.0-RC1 · internal only
 
 Added an isolated internal ID, responsive bilingual tabs, startup progress and deferred disk access, state expiry, consent-based diagnostics export, guarded vault writes, controlled transport fixtures, a two-device kit, SPDX inventory, native checks and an opt-in CI template. The Android 15 performance investigation is tracked separately. The lab signature applies only to the internal ID.

@@ -1,5 +1,7 @@
 # API 35 performance comparison
 
+See [the RC1.1 follow-up](android-15-16-performance.md) for the paired API 35 and 36 protocol.
+
 The product target is an initial interface within two seconds where possible. Measure both the first displayed frame and the usable login screen. The results below apply only to software-emulated debug builds under host contention. Device and production latency remain unknown.
 
 ## Original 1.1.0 run

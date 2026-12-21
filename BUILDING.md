@@ -1,9 +1,9 @@
-# Restore and verify 1.1.0-RC1
+# Restore and verify 1.1.0-RC1.1
 
 Use an account with read access to the private company repository. Obtain the expected Git revision from the private engineering report. Keep the build folder separate from any historical install or signing workspace.
 
 ```sh
-git clone --branch release/1.1.0-rc1 https://github.com/nexvary/NEXVARY-Privacy-Mesh.git mesh-rc
+git clone --branch release/1.1.0-rc1.1 https://github.com/nexvary/NEXVARY-Privacy-Mesh.git mesh-rc
 cd mesh-rc
 git fsck --full
 test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"

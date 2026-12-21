@@ -18,7 +18,7 @@ First check distribution history, certificate continuity, version availability a
 ```sh
 set -eu
 umask 077
-apk=NEXVARY-Privacy-Mesh-1.1.0-RC1.apk
+apk=NEXVARY-Privacy-Mesh-1.1.0-RC1.1.apk
 test ! -e "$apk"
 zipalign -P 16 4 "$SRC/app/build/outputs/apk/release/app-release-unsigned.apk" aligned.apk
 apksigner sign --min-sdk-version 26 --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --out "$apk" aligned.apk

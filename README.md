@@ -1,6 +1,8 @@
 [العربية](README-AR.md)
 
-# NEXVARY Privacy Mesh 1.1.0-RC1
+# NEXVARY Privacy Mesh 1.1.0-RC1.1
+
+[Android 15 and 16 performance measurements](docs/testing/android-15-16-performance.md)
 
 Private lab build for testing routed requests and local storage with synthetic data. No public download or stable release is available. Keep 1.0.2 installed. Mesh is independent of each network project and provides no device VPN.
 
