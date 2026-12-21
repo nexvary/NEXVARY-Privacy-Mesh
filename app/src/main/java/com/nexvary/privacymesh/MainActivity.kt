@@ -233,8 +233,18 @@ class MainActivity : Activity() {
             2 -> { request(true); identity(record) }
             3 -> {
                 say(S.checks)
-                say(S.retention)
-                label(diagnostics(retained(record.events,System.currentTimeMillis())))
+                label(getString(S.retention,record.days))
+                act(S.change_days) {
+                    val choices = arrayOf("7","30","90","365")
+                    dialog = AlertDialog.Builder(this).setTitle(S.change_days).setItems(choices) { _,i ->
+                        confirm(getString(S.retention,choices[i].toInt())) {
+                            update(record.copy(days = choices[i].toInt()))
+                        }
+                    }.create()
+                    dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    dialog?.show()
+                }
+                label(diagnostics(retained(record.events,System.currentTimeMillis(),record.days)))
                 act(S.export) { picker(3) }
                 act(S.clear) { confirm(getString(S.clear)) { update(record.copy(events = emptyList())) } }
             }
@@ -242,6 +252,8 @@ class MainActivity : Activity() {
                 language()
                 act(S.theme) { prefs.edit().putBoolean("dark",!dark).apply(); recreate() }
                 say(S.migration)
+                act(S.import_backup) { picker(4) }
+                act(S.export_backup) { picker(5) }
                 label(getString(S.about),true)
                 label("NEXVARY Privacy Mesh 1.1.0\nNexvary Inc.")
                 for (url in links) add(button(url.removePrefix("mailto:")) {
@@ -342,42 +354,52 @@ class MainActivity : Activity() {
     }
     private fun identity(record: State) {
         say(S.identity)
-        label(record.id)
+        label(record.id + "\n" + Backup.fingerprint(record.id))
         val qr = add(ImageView(this).apply {
             contentDescription = getString(S.qr_label)
             adjustViewBounds = true
             maxHeight = dp(210)
         })
         async(false,{
-            val matrix = QRCodeWriter().encode(record.id,BarcodeFormat.QR_CODE,320,320)
+            val matrix = QRCodeWriter().encode("nexvary:identity:" + record.id,BarcodeFormat.QR_CODE,320,320)
             Bitmap.createBitmap(IntArray(320*320) { if (matrix[it%320,it/320]) Color.BLACK else Color.WHITE },
                 320,320,Bitmap.Config.ARGB_8888)
         }) { qr.setImageBitmap(it) }
         act(S.rotate) {
-            confirm(getString(S.rotate)) { update(record.copy(id = UUID.randomUUID().toString()).event(Event.ROTATED)) }
+            confirm(getString(S.rotate)) { update(record.copy(id = Backup.identity()).event(Event.ROTATED)) }
         }
-        val name = field(S.name,64)
-        val id = field(S.contact,64).apply { setText(scanned) }
+        val name = field(S.name,40)
+        val id = field(S.contact,529).apply { setText(scanned) }
         act(S.qr) { picker(2) }
         act(S.save) {
             val key = name.text.toString().trim()
-            val value = id.text.toString()
-            if (key.isBlank() || key in record.contacts || record.contacts.size >= 250 || !validId(value)) toast(S.failed)
+            val value = runCatching { Backup.normalize(id.text.toString()) }.getOrNull()
+            if (key.isBlank() || value == null || key.any { it.isISOControl() } || record.contacts.any { it.id == value } || record.contacts.size >= 250) toast(S.failed)
             else {
                 scanned = ""
-                update(record.copy(contacts = record.contacts + (key to value)).event(Event.CONTACT))
+                update(record.copy(contacts = record.contacts + Contact(key,value,System.currentTimeMillis(),false)).event(Event.CONTACT))
             }
         }
         act(S.compare) {
-            toast(if (record.contacts[name.text.toString().trim()] == id.text.toString()) S.match else S.mismatch)
+            val candidate = runCatching { Backup.normalize(id.text.toString()) }.getOrNull()
+            val found = record.contacts.find { it.name == name.text.toString().trim() && it.id == candidate }
+            if (found == null) toast(S.mismatch)
+            else confirm(getString(S.match) + "\n" + Backup.fingerprint(found.id) + "\n" + getString(S.verify)) {
+                update(record.copy(contacts = record.contacts.map {
+                    if (it.id == found.id) it.copy(verified = true) else it
+                }).event(Event.CONTACT))
+            }
         }
-        record.contacts.forEach { (key,value) -> label("$key\n$value") }
+        record.contacts.forEach {
+            label(it.name + "\n" + it.id + "\n" + Backup.fingerprint(it.id) +
+                if (it.verified) " · " + getString(S.local_check) else "")
+        }
     }
-    private fun validId(value: String) = runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)
     private fun picker(code: Int) {
-        val intent = Intent(if (code == 3) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_GET_CONTENT)
+        val intent = Intent(if (code == 3 || code == 5) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_GET_CONTENT)
             .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_LOCAL_ONLY,true)
-        intent.type = when (code) { 2 -> "image/*"; 3 -> "text/plain"; else -> "*/*" }
+        intent.type = when (code) { 2 -> "image/*"; 3,5 -> "text/plain"; else -> "*/*" }
+        if (code == 5) intent.putExtra(Intent.EXTRA_TITLE,"mesh.nxb1")
         if (code == 3) intent.putExtra(Intent.EXTRA_TITLE,"mesh-counts.txt")
         runCatching { startActivityForResult(intent,code) }.onFailure { toast(S.failed) }
     }
@@ -392,7 +414,8 @@ class MainActivity : Activity() {
         if (selection == null) { show(page); return }
         pending = null
         val (code,uri) = selection
-        val report = diagnostics(requireNotNull(state).events)
+        if (code == 4 || code == 5) { backupScreen(uri,code == 4); return }
+        val report = requireNotNull(state).let { diagnostics(retained(it.events,System.currentTimeMillis(),it.days)) }
         async(false,{
             if (code == 3) {
                 requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(report.toByteArray()) }
@@ -420,13 +443,61 @@ class MainActivity : Activity() {
             requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size)).getPixels(pixels,0,w,0,0,w,h)
             val bitmap = BinaryBitmap(HybridBinarizer(RGBLuminanceSource(w,h,pixels)))
             val value = QRCodeReader().decode(bitmap).text
-            check(validId(value))
-            ByteArray(0) to value
+            ByteArray(0) to Backup.normalize(value)
         }) { (bytes,value) ->
             if (code == 1) file = bytes
             if (code == 2) scanned = value
             if (code == 3) toast(S.done)
             show(if (code == 3) 3 else 2)
         }
+    }
+
+    private fun backupScreen(uri: Uri, importing: Boolean) {
+        val current = requireNotNull(state)
+        canvas()
+        say(S.migration)
+        val secret = field(S.passphrase,128).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            transformationMethod = PasswordTransformationMethod.getInstance()
+        }
+        act(if (importing) S.import_backup else S.export_backup) {
+            val pass = CharArray(secret.length())
+            TextUtils.getChars(secret.text,0,secret.length(),pass,0)
+            secret.text.clear()
+            if (pass.size !in 8..128) { pass.fill('\u0000'); toast(S.passphrase); return@act }
+            canvas()
+            say(S.wait_label)
+            async(false,{
+                try {
+                    if (importing) {
+                        val data = requireNotNull(contentResolver.openInputStream(uri)).use { input ->
+                            val buffer = ByteArray(8192)
+                            val out = java.io.ByteArrayOutputStream()
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                require(count > 0 && out.size() + count <= 1048576)
+                                out.write(buffer,0,count)
+                            }
+                            out.toString("US-ASCII")
+                        }
+                        Backup.open(data,pass)
+                    } else {
+                        val data = Backup.seal(Snapshot(current.id,current.contacts),pass)
+                        requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(data.toByteArray()) }
+                        null
+                    }
+                } finally { pass.fill('\u0000') }
+            }) { incoming ->
+                show(4)
+                if (incoming == null) toast(S.done)
+                else {
+                    val preview = getString(S.replace) + "\n" + Backup.fingerprint(current.id) + " → " +
+                        Backup.fingerprint(incoming.id) + "\n" + current.contacts.size + " → " + incoming.people.size
+                    confirm(preview) { update(current.copy(id = incoming.id,contacts = incoming.people)) }
+                }
+            }
+        }
+        act(S.cancel) { show(4) }
     }
 }

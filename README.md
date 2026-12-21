@@ -11,7 +11,7 @@ Private lab build for testing routed requests and local storage with synthetic d
 | Hyphanet | Local gateway on 8888 | HTTP detection only |
 | ZeroNet | Local gateway on 43110 | HTTP detection only |
 
-Read up to 64 KiB of raw HTTPS text or confirm a single POST up to 1 MiB. A trusted TLS certificate is required. Leakage and end-to-end security have no field validation. UUID matching gives no authentication. Reference screenshots are unavailable.
+Read up to 64 KiB of raw HTTPS text or confirm a single POST up to 1 MiB. A trusted TLS certificate is required. Leakage and end-to-end security have no field validation. Identifier matching gives no authentication. Reference screenshots are unavailable.
 
 See [build and verification](BUILD.md), [migration](MIGRATION.md) and [privacy](PRIVACY.md).
 

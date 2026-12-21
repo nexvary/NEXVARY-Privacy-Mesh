@@ -18,16 +18,17 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 
 data class State(
-    val id: String = UUID.randomUUID().toString(),
-    val contacts: Map<String,String> = emptyMap(),
+    val id: String = Backup.identity(),
+    val contacts: List<Contact> = emptyList(),
     val events: List<Record> = emptyList(),
     val salt: String = UUID.randomUUID().toString(),
     val verifier: String = "",
-    val gate: Gate = Gate()
+    val gate: Gate = Gate(),
+    val days: Int = 7
 ) {
     fun event(type: Event): State {
         val now = System.currentTimeMillis()
-        return copy(events = retained(events + Record(now,type), now))
+        return copy(events = retained(events + Record(now,type), now,days))
     }
     fun check(pin: String): Boolean = MessageDigest.isEqual(hash(pin).toByteArray(),verifier.toByteArray())
     fun hash(pin: String): String {
@@ -58,9 +59,11 @@ class Vault(context: Context) {
         return save(state)
     }
     fun save(state: State): State {
-        val clean = state.copy(events = retained(state.events,System.currentTimeMillis()))
-        val json = JSONObject().put("id",clean.id).put("salt",clean.salt).put("hash",clean.verifier)
-            .put("contacts",JSONObject(clean.contacts)).put("failures",clean.gate.failures)
+        val clean = state.copy(events = retained(state.events,System.currentTimeMillis(),state.days))
+        val json = JSONObject().put("days",clean.days).put("id",clean.id).put("salt",clean.salt).put("hash",clean.verifier)
+            .put("people",JSONArray().apply {
+                clean.contacts.forEach { put(JSONArray().put(it.name).put(it.id).put(it.created).put(it.verified)) }
+            }).put("failures",clean.gate.failures)
             .put("until",clean.gate.until).put("events",JSONArray().apply {
                 clean.events.forEach { put(JSONArray().put(it.time).put(it.event.name)) }
             })
@@ -68,6 +71,8 @@ class Vault(context: Context) {
         cipher.init(Cipher.ENCRYPT_MODE,key())
         check(cipher.iv.size == 12)
         val bytes = cipher.iv + cipher.doFinal(json.toString().toByteArray())
+        require(bytes.size <= 1048576)
+        check(file.baseFile.parentFile!!.usableSpace > bytes.size + 65536)
         val out = file.startWrite()
         try { out.write(bytes); out.fd.sync(); file.finishWrite(out) }
         catch (e: Exception) { file.failWrite(out); throw e }
@@ -80,11 +85,20 @@ class Vault(context: Context) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,bytes,0,12))
         val json = JSONObject(String(cipher.doFinal(bytes,12,bytes.size-12), Charsets.UTF_8))
-        val contacts = json.getJSONObject("contacts")
+        val contacts = if (json.has("people")) {
+            val people = json.getJSONArray("people")
+            List(people.length()) { people.getJSONArray(it).run {
+                Contact(getString(0),getString(1),getLong(2),getBoolean(3))
+            } }
+        } else {
+            val old = json.getJSONObject("contacts")
+            old.keys().asSequence().map { Contact(it,old.getString(it),0,false) }.toList()
+        }
         val events = json.getJSONArray("events")
-        return State(json.getString("id"),contacts.keys().asSequence().associateWith { contacts.getString(it) },
+        return State(json.getString("id"),contacts,
             List(events.length()) { events.getJSONArray(it).let { pair ->
                 Record(pair.getLong(0),Event.valueOf(pair.getString(1)))
-            } }, json.getString("salt"),json.getString("hash"),Gate(json.getInt("failures"),json.getLong("until")))
+            } }, json.getString("salt"),json.getString("hash"),Gate(json.getInt("failures"),json.getLong("until")),
+            json.optInt("days",7).also { require(it in setOf(7,30,90,365)) })
     }
 }

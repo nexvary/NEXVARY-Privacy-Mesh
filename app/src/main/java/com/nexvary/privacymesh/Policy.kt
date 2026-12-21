@@ -29,13 +29,15 @@ data class Gate(val failures: Int = 0, val until: Long = 0) {
     fun locked(now: Long) = now < until
     fun reject(now: Long) = when {
         locked(now) -> this
-        failures >= 4 -> Gate(0, now + 60_000)
+        failures >= 9 -> Gate(10, now + 300_000)
+        failures >= 7 -> Gate(failures + 1, now + 120_000)
+        failures >= 4 -> Gate(failures + 1, now + 30_000)
         else -> Gate(failures + 1)
     }
 }
 enum class Event { CREATED, OPENED, CONTACT, ROTATED, REQUEST, FAILED }
 data class Record(val time: Long, val event: Event)
-fun retained(events: List<Record>, now: Long) =
-    events.filter { it.time in (now - 7 * 86400000L)..now }.takeLast(100)
+fun retained(events: List<Record>, now: Long, days: Int = 7) =
+    events.filter { it.time in (now - days * 86400000L)..now }.takeLast(100)
 fun diagnostics(events: List<Record>) = "Mesh 1.1.0\nDNS / WebRTC / IPv6: NOT TESTED\n" +
     Event.entries.joinToString("\n") { type -> "${type.name}=${events.count { it.event == type }}" }

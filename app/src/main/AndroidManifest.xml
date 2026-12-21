@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-    <application android:dataExtractionRules="@xml/exclusions" android:icon="@mipmap/mesh" android:allowBackup="false" android:usesCleartextTraffic="false" android:supportsRtl="true"
+    <application android:dataExtractionRules="@xml/exclusions" android:icon="@mipmap/mesh" android:allowBackup="false" android:fullBackupContent="false" android:usesCleartextTraffic="false" android:supportsRtl="true"
         android:label="@string/app_name" android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <service android:name="org.torproject.jni.TorService" android:exported="false"/>
         <activity android:name=".MainActivity" android:exported="true">

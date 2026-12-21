@@ -23,14 +23,19 @@ class PolicyTest {
     @Test fun throttle() {
         var gate = Gate()
         repeat(5) { gate = gate.reject(100) }
-        assertTrue(gate.locked(60099))
+        assertTrue(gate.locked(30099))
         assertEquals(gate, gate.reject(110))
-        assertFalse(gate.locked(60100))
+        assertFalse(gate.locked(30100))
+        repeat(3) { gate = gate.reject(gate.until) }
+        assertEquals(210100L,gate.until)
+        repeat(2) { gate = gate.reject(gate.until) }
+        assertEquals(630100L,gate.until)
     }
     @Test fun purge() {
         val now = 900000000L
         assertEquals(listOf(Record(now,Event.OPENED)),retained(listOf(Record(1,Event.REQUEST),
             Record(now,Event.OPENED),Record(now+1,Event.FAILED)),now))
+        assertEquals(1,retained(listOf(Record(1,Event.REQUEST)),now,30).size)
         assertEquals(100,retained(List(102){Record(now,Event.OPENED)},now).size)
     }
     @Test fun report() {

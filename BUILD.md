@@ -28,3 +28,7 @@ sha256sum "$apk" > SHA256SUMS.txt
 ```
 
 Install those exact bytes in a clean authorized lab. Repeat migration, route loss, network observations, 16 KiB and physical ARM64 checks before release. No public upload until all required gates pass. Verify the downloaded APK with cmp and the signed check above. See [Android signing](https://developer.android.com/studio/publish/app-signing), [zipalign](https://developer.android.com/tools/zipalign), [page sizes](https://developer.android.com/guide/practices/page-sizes) and [Guardian Project](https://github.com/guardianproject/tor-android).
+
+## Synthetic regression fixture
+
+The unit test resource synthetic.nxb1 contains fabricated records only. It was created by invoking the 1.0.2 exporter on an offline Android 15 emulator with a fixed synthetic example, local test string and randomized salt and IV. The fixture is encrypted data, with no legacy executable code. BackupTest checks the ID, Arabic alias, timestamp, peer ID and local comparison flag. The test string is public synthetic input and must never protect real data.
