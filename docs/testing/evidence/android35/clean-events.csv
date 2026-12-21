@@ -1,0 +1,3 @@
+phase,guest_clock,event,scope,duration_ms
+baseline,13:01:33.773,am_anr,com.android.systemui,
+baseline,13:01:44.197,system_watchdog,Android,

@@ -1,0 +1,5 @@
+elapsed_s,trial,iteration,status,launch_state,wait_ms,total_ms,shell_ms,rss_kib,threads,fd_count,cpu_ticks,same_pid,focus
+62.31,cold,1,TIMEOUT,UNKNOWN,33820,,59699,137128,18,114,1650,,UNKNOWN
+101.36,warm,1,UNCONFIRMED,WARM,15100,14945,34845,149416,22,115,3337,True,ANR_DIALOG
+140.01,resume,1,UNCONFIRMED,HOT,4728,4453,35477,156456,22,124,4576,True,ANR_DIALOG
+163.73,rotate,1,UNCONFIRMED,,,,20747,161064,22,117,5448,True,ANR_DIALOG

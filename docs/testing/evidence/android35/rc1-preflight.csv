@@ -1,0 +1,2 @@
+elapsed_s,trial,iteration,status,launch_state,wait_ms,total_ms,shell_ms,rss_kib,threads,fd_count,cpu_ticks,same_pid,focus
+32.24,cold,1,OBSERVED,COLD,13788,13628,30235,141348,20,124,1091,,APP
