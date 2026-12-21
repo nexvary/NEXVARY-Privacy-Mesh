@@ -32,6 +32,9 @@ if [[ "$mode" == unsigned ]]; then
 else
   report=$(apksigner verify --min-sdk-version 26 --verbose --print-certs "$apk")
   echo "$report"
-  grep -Fx "Signer #1 certificate SHA-256 digest: $expected" <<< "$report"
+  [[ "$expected" =~ ^[a-f0-9]{64}$ ]]
+  actual=$(awk '/certificate SHA-256 digest:/ {print $NF}' <<< "$report" | sort -u)
+  [[ "$actual" == "$expected" ]]
+  if [[ "$mode" == signed ]] && grep -qi 'CN=Android Debug' <<< "$report"; then exit 1; fi
   grep -Fx 'Number of signers: 1' <<< "$report"
 fi
