@@ -77,6 +77,7 @@ class MainActivity : Activity() {
     private fun canvas() {
         status = null
         val root = ScrollView(this).apply {
+            layoutDirection = resources.configuration.layoutDirection
             setBackgroundColor(paper)
             setOnApplyWindowInsetsListener { view, ins ->
                 @Suppress("DEPRECATION")
@@ -194,13 +195,30 @@ class MainActivity : Activity() {
         val record = state ?: return
         page = index
         canvas()
-        val row = LinearLayout(this)
-        tabs.forEachIndexed { i,id ->
-            row.addView(button(getString(id)) { show(i) }.apply {
-                if (i == index) { setTextColor(accent); background = card(panel) }
-            },LinearLayout.LayoutParams(-2,-2).apply { marginEnd = dp(6) })
+        val config = resources.configuration
+        val perLine = when {
+            config.screenWidthDp / config.fontScale >= 610 -> 5
+            config.screenWidthDp / config.fontScale >= 310 -> 3
+            else -> 2
         }
-        add(HorizontalScrollView(this).apply { addView(row) })
+        tabs.withIndex().chunked(perLine).forEach { group ->
+            val row = add(LinearLayout(this))
+            for ((i,id) in group) {
+                val tab = button(getString(id)) { show(i) }.apply {
+                    setPadding(dp(4),dp(8),dp(4),dp(8))
+                    isSelected = i == index
+                    if (isSelected) {
+                        setTextColor(accent)
+                        background = card(panel)
+                        setTypeface(null,Typeface.BOLD)
+                    }
+                }
+                row.addView(tab,LinearLayout.LayoutParams(0,-2,1f).apply {
+                    marginStart = dp(2)
+                    marginEnd = dp(2)
+                })
+            }
+        }
         label(getString(tabs[page]),true)
         when (page) {
             0 -> {
