@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure one synthetic Mesh package on one explicitly named API 35 AVD.
+"""Measure one synthetic Mesh package on one explicitly named API 35 or 36 AVD.
 
 Only numeric observations are saved. Run alongside lab35.py. A missing process
 or inaccessible counter produces an empty cell rather than a zero or a pass.
@@ -32,6 +32,7 @@ def metrics(raw):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emulator", required=True)
+    parser.add_argument("--api", type=int, choices=(35,36), default=35)
     parser.add_argument("--package", default=PKG + ".debug")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--minutes", type=int, default=60)
@@ -53,9 +54,9 @@ def main():
         except subprocess.TimeoutExpired:
             return ""
 
-    if not re.search(r"^1\s+35\s+enabled\s+package:", shell(
+    if not re.search(rf"^1\s+{args.api}\s+enabled\s+package:", shell(
             f"getprop ro.kernel.qemu; getprop ro.build.version.sdk; cmd connectivity airplane-mode; pm path {package}")):
-        parser.error("Require API 35 emulator in airplane mode with the lab package installed")
+        parser.error(f"Require API {args.api} emulator in airplane mode with the lab package installed")
     os.umask(0o077)
     # run-as only works with debuggable test builds. Never attempt privilege escalation.
     command = (

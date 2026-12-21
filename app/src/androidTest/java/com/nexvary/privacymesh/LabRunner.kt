@@ -39,6 +39,11 @@ class LabRunner : Instrumentation() {
 
     override fun onStart() {
         var step = "guard"
+        val started = SystemClock.elapsedRealtime()
+        val times = StringBuilder()
+        fun mark(name: String) {
+            times.append(" ").append(name).append("=").append(SystemClock.elapsedRealtime() - started)
+        }
         try {
             val ctx = targetContext
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
@@ -81,6 +86,14 @@ class LabRunner : Instrumentation() {
                 root().tree().filterIsInstance<EditText>().single().setText(pin)
                 b.performClick()
             }
+            mark("submitted_ms")
+            step = "open-home"
+            await(step) {
+                val tree = root().tree()
+                check(tree.none { it is ProgressBar && it.isIndeterminate })
+                button(ctx.getString(R.string.home))?.isSelected == true
+            }
+            mark("home_ms")
             val tabs = listOf(R.string.home,R.string.networks,R.string.share,R.string.audit,R.string.settings)
             for (lang in listOf(initial, if (initial == "en") "ar" else "en")) {
                 val config = Configuration(ctx.resources.configuration).apply { setLocale(Locale.forLanguageTag(lang)) }
@@ -103,6 +116,7 @@ class LabRunner : Instrumentation() {
                         }
                         true
                     }
+                    mark(step)
                     File(ctx.filesDir,"$step.png").outputStream().use {
                         check(bitmap!!.compress(Bitmap.CompressFormat.PNG,100,it))
                     }
@@ -110,9 +124,31 @@ class LabRunner : Instrumentation() {
                 }
                 if (lang == initial) await("language") { button(ui.getString(R.string.language))?.performClick() == true }
             }
-            finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_LAB_OK 10") })
+            // The lock action must remove every old page and credential before re-entry.
+            step = "lock"
+            val last = Configuration(ctx.resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(if (initial == "en") "ar" else "en"))
+            }
+            val localized = ctx.createConfigurationContext(last)
+            await(step) { button(localized.getString(R.string.lock))?.performClick() == true }
+            await(step) {
+                check(button(localized.getString(R.string.home)) == null)
+                val unlock = button(localized.getString(R.string.unlock)) ?: return@await false
+                val field = root().tree().filterIsInstance<EditText>().single()
+                check(field.text.isEmpty())
+                field.setText(pin)
+                unlock.performClick()
+            }
+            mark("unlock_ms")
+            step = "reentry"
+            await(step) {
+                check(root().tree().none { it is ProgressBar && it.isIndeterminate })
+                button(localized.getString(R.string.settings))?.isSelected == true
+            }
+            mark("unlocked_ms")
+            finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_LAB_OK 10 $times") })
         } catch (e: Throwable) {
-            finish(Activity.RESULT_CANCELED, Bundle().apply { putString("stream","MESH_LAB_FAIL $step "+e.javaClass.simpleName) })
+            finish(Activity.RESULT_CANCELED, Bundle().apply { putString("stream","MESH_LAB_FAIL $step $times "+e.javaClass.simpleName) })
         }
     }
 }

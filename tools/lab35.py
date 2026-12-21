@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run redacted API 35 launch and lifecycle trials on a dedicated, offline emulator."""
+"""Run redacted API 35/36 launch and lifecycle trials on a dedicated, offline emulator."""
 import argparse
 from collections import Counter
 import csv
@@ -77,6 +77,7 @@ def command(package, trial, iteration):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emulator", required=True)
+    parser.add_argument("--api", type=int, choices=(35,36), default=35)
     parser.add_argument("--package", default=PKG + ".debug")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--counts", type=int, nargs=4, default=[30,30,30,20], metavar=("COLD","WARM","RESUME","ROTATE"))
@@ -104,8 +105,8 @@ def main():
         return out + f"\nShell: {int((time.monotonic()-start)*1000)}\n"
 
     pre = shell(f"getprop ro.kernel.qemu; getprop ro.build.version.sdk; cmd connectivity airplane-mode; pm path {args.package}; wm user-rotation")
-    if not re.search(r"^1\s+35\s+enabled\s+package:", pre):
-        parser.error("Require API 35 emulator, airplane mode enabled and laboratory package installed")
+    if not re.search(rf"^1\s+{args.api}\s+enabled\s+package:", pre):
+        parser.error(f"Require API {args.api} emulator, airplane mode enabled and laboratory package installed")
     rotation = re.search(r"^(free|lock [0-3])$", pre, re.M)
     if args.counts[3] and not rotation:
         parser.error("Cannot determine original rotation lock")
