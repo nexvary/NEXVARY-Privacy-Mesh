@@ -22,8 +22,8 @@ class MainActivity : Activity() {
     companion object {
         // Serialize persistent operations across Activity recreation; keep connectivity away from this lane.
         private val disk = Executors.newSingleThreadExecutor()
-        private val worker = Executors.newFixedThreadPool(3)
-        private val monitor = Executors.newSingleThreadExecutor()
+        private val worker by lazy { Executors.newFixedThreadPool(3) }
+        private val monitor by lazy { Executors.newSingleThreadExecutor() }
     }
 
     private var ui: Context = this
@@ -48,7 +48,7 @@ class MainActivity : Activity() {
     private var pending: Pair<Int,Uri>? = null
     private var file: ByteArray? = null
     private var scanned = ""
-    private val tabs = listOf(S.home,S.networks,S.share,S.audit,S.settings)
+    private val tabs = intArrayOf(S.home,S.networks,S.share,S.audit,S.settings)
     private var backupStatus = Finding.UNKNOWN
     private val probes = ProbeHistory()
     private var gatewayView: TextView? = null
@@ -57,7 +57,7 @@ class MainActivity : Activity() {
     private var startTor: Button? = null
     private var tabsVisible = false
     private var fullyDrawn = false
-    private var checkId = 0L
+    @Volatile private var checkId = 0L
     private var requestPending = false
     private var cancelAction: (() -> Unit)? = null
     private var watched: ConnectivityManager.NetworkCallback? = null
@@ -98,9 +98,15 @@ class MainActivity : Activity() {
         }
         page = savedInstanceState?.getInt("tab")?.takeIf { it in tabs.indices } ?: 0
         restoreY = savedInstanceState?.getInt("offset") ?: 0
-        // First render never opens preferences, keystore, a network service or the vault.
-        canvas()
-        progress(S.opening)
+        // Draw one opaque, non-sensitive placeholder. No spinner competing with Keystore.
+        setContentView(TextView(this).apply {
+            setBackgroundColor(paper)
+            setTextColor(ink)
+            gravity = Gravity.CENTER
+            textSize = 18f
+            setText(S.opening)
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        })
     }
 
     @Deprecated("Android 8–12 back dispatch")
@@ -127,8 +133,11 @@ class MainActivity : Activity() {
         if (ui === this) {
             async(true,{
                 val prefs = applicationContext.getSharedPreferences("ui",MODE_PRIVATE)
-                prefs.getString("lang",null) to prefs.getBoolean("dark",true)
-            }) { (lang,night) -> renderAppearance(lang,night); login() }
+                Triple(prefs.getString("lang",null), prefs.getBoolean("dark",true), vault.exists())
+            }) { (lang,night,existing) ->
+                renderAppearance(lang,night)
+                loginForm(existing)
+            }
         } else login()
     }
 
@@ -201,7 +210,7 @@ class MainActivity : Activity() {
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
     private fun progress(message: Int) {
         say(message).accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        add(ProgressBar(ui).apply { isIndeterminate = true })
+        // Static accessible status keeps the renderer idle during expensive local work.
     }
 
     private fun canvas() {
@@ -213,6 +222,12 @@ class MainActivity : Activity() {
         gatewayView = null
         tabsVisible = false
         cancelAction = null
+        if (::scroll.isInitialized && scroll.context === ui) {
+            // Keep only the non-sensitive brand heading. Never reuse fields across pages.
+            column.removeViews(1, column.childCount - 1)
+            scroll.scrollTo(0,0)
+            return
+        }
         val root = ScrollView(ui).apply {
             layoutDirection = ui.resources.configuration.layoutDirection
             setBackgroundColor(paper)
@@ -308,37 +323,39 @@ class MainActivity : Activity() {
     private fun login() {
         canvas()
         progress(S.opening)
-        async(true,{ vault.exists() }) { existing ->
-            canvas()
-            say(S.migration)
-            val pin = field(S.pin,12).apply {
-                inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-                transformationMethod = PasswordTransformationMethod.getInstance()
-            }
-            act(if (existing) S.unlock else S.create) {
-                val input = pin.text.toString()
-                pin.text.clear()
-                if (!input.matches(Regex("[0-9]{6,12}"))) { toast(S.pin); return@act }
-                canvas()
-                progress(S.wait_label)
-                async(true,{
-                    if (!existing) vault.create(input) to true else {
-                        val old = vault.read()
-                        val now = System.currentTimeMillis()
-                        when {
-                            old.gate.locked(now) -> old to false
-                            !old.check(input) -> vault.save(old.copy(gate = old.gate.reject(now))) to false
-                            else -> vault.save(old.copy(gate = Gate()).event(Event.OPENED)) to true
-                        }
-                    }
-                }) { (record,ok) ->
-                    if (ok) { state = record; watchNetwork(); resumePicker() }
-                    else { toast(if (record.gate.locked(System.currentTimeMillis())) S.locked else S.denied_pin); login() }
-                }
-            }
-            language()
-            fullyDrawn()
+        async(true,{ vault.exists() }) { loginForm(it) }
+    }
+
+    private fun loginForm(existing: Boolean) {
+        canvas()
+        say(S.migration)
+        val pin = field(S.pin,12).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            transformationMethod = PasswordTransformationMethod.getInstance()
         }
+        act(if (existing) S.unlock else S.create) {
+            val input = pin.text.toString()
+            pin.text.clear()
+            if (!input.matches(Regex("[0-9]{6,12}"))) { toast(S.pin); return@act }
+            canvas()
+            progress(S.wait_label)
+            async(true,{
+                if (!existing) vault.create(input) to true else {
+                    val old = vault.read()
+                    val now = System.currentTimeMillis()
+                    when {
+                        old.gate.locked(now) -> old to false
+                        !old.check(input) -> vault.save(old.copy(gate = old.gate.reject(now))) to false
+                        else -> vault.save(old.copy(gate = Gate()).event(Event.OPENED)) to true
+                    }
+                }
+            }) { (record,ok) ->
+                if (ok) { state = record; watchNetwork(); resumePicker() }
+                else { toast(if (record.gate.locked(System.currentTimeMillis())) S.locked else S.denied_pin); login() }
+            }
+        }
+        language()
+        fullyDrawn()
     }
     private fun update(next: State) {
         canvas()
@@ -420,7 +437,7 @@ class MainActivity : Activity() {
                 act(S.export_backup) { picker(5) }
                 label(tr(S.about),true)
                 label(tr(S.about_build,BuildConfig.VERSION_NAME))
-                for (url in links) add(button(url.removePrefix("mailto:")) {
+                for (url in links()) add(button(url.removePrefix("mailto:")) {
                     confirm(tr(S.leave) + "\n" + url) {
                         runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }.onFailure { toast(S.failed) }
                     }
@@ -432,10 +449,11 @@ class MainActivity : Activity() {
             val y = restoreY
             restoreY = 0
             val root = scroll
-            root.post { root.scrollTo(0,y) }
+            val shown = epoch
+            root.post { if (shown == epoch) root.scrollTo(0,y) }
         }
     }
-    private val links = listOf("https://github.com/nexvary/NEXVARY-Privacy-Mesh","https://nexvary.com/",
+    private fun links() = listOf("https://github.com/nexvary/NEXVARY-Privacy-Mesh","https://nexvary.com/",
         "https://nexvary.net/","https://github.com/nexvary","https://x.com/Nexvary",
         "https://www.youtube.com/@NexvaryInc","https://www.facebook.com/share/14p9krEn5ij/","mailto:info@nexvary.com")
     private fun findLabel(value: Finding): String = tr(when(value) {
@@ -537,6 +555,7 @@ class MainActivity : Activity() {
         val full = diagnosticView != null
         val tor = torStatus()
         worker.execute {
+            if (epoch != generation || id != checkId) return@execute
             val reading = if (full) runCatching { observe(tor,backup,values) }.getOrNull() else null
             val online = if (full) reading?.online else isOnline()
             runOnUiThread {
@@ -550,11 +569,14 @@ class MainActivity : Activity() {
                     tor == TorState.STARTING -> S.starting
                     else -> S.ready
                 }
-                status?.text = tr(connection)
+                status?.let { view ->
+                    val message = tr(connection)
+                    if (view.text != message) view.text = message
+                }
                 diagnosticView?.text = if (reading == null) tr(S.unverified) else diagnosticsText(reading)
                 submit?.isEnabled = available
                 startTor?.isEnabled = available && session.supported && !session.started
-                if (full || tor != TorState.STOPPED) {
+                if (full || tor == TorState.STARTING || tor == TorState.CIRCUIT) {
                     val view = diagnosticView ?: status
                     view?.postDelayed({
                         if (generation == epoch && id == checkId) refresh()
