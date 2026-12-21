@@ -1,8 +1,8 @@
 [English](README.md)
 
-# NEXVARY Privacy Mesh 1.1.0-RC1.1
+# NEXVARY Privacy Mesh 1.1.0-RC1.2
 
-[نتائج الأداء على Android 15 و16](docs/testing/android-15-16-performance.md)
+[نتائج الأداء على Android 15 و16](docs/release/1.1.0-RC1.2-AR.md)
 
 بناء مختبري خاص لاختبار التوجيه والخزنة ببيانات اصطناعية. الإصدار العام والتنزيل غير متاحين. لا تستخدم بيانات شخصية ولا تحذف تطبيق 1.0.2. هذا التطبيق مستقل عن مشاريع الشبكات ولا يوفّر VPN للجهاز.
 
