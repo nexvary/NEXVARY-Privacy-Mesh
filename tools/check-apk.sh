@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 apk=$(realpath "${1:?supply APK}")
-mode=${2:?use reference, unsigned or signed}
+mode=${2:?use reference, internal, unsigned or signed}
 pkg=com.nexvary.privacymesh
-version=1.1.0
-code=34
+version=1.1.0-RC1
+code=35
 if [[ "$mode" == reference ]]; then
   version=1.0.2
   code=33
   [[ $(stat -c %s "$apk") == 38582340 ]]
   echo "68919afb78e7cc786b92f97a6d6b553c41ee8e62130d76afb05a58d3fa32f65e  $apk" | sha256sum -c
   expected=68dfa5c4b73ea01b5fae3dd13af6cd58184d2017ad58eec749944d2091779398
-elif [[ "$mode" == signed ]]; then
+elif [[ "$mode" == signed || "$mode" == internal ]]; then
+  if [[ "$mode" == internal ]]; then pkg="$pkg.internal"; fi
   expected=${EXPECTED_CERT_SHA256:?require trusted lowercase hex certificate digest}
   [[ "$expected" != 68dfa5c4b73ea01b5fae3dd13af6cd58184d2017ad58eec749944d2091779398 ]]
 else
@@ -35,6 +36,6 @@ else
   [[ "$expected" =~ ^[a-f0-9]{64}$ ]]
   actual=$(awk '/certificate SHA-256 digest:/ {print $NF}' <<< "$report" | sort -u)
   [[ "$actual" == "$expected" ]]
-  if [[ "$mode" == signed ]] && grep -qi 'CN=Android Debug' <<< "$report"; then exit 1; fi
+  if [[ "$mode" != reference ]] && grep -qi 'CN=Android Debug' <<< "$report"; then exit 1; fi
   grep -Fx 'Number of signers: 1' <<< "$report"
 fi

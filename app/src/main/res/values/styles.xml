@@ -1,0 +1,14 @@
+<resources>
+    <style name="MeshTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0B1929</item>
+        <item name="android:statusBarColor">#0B1929</item>
+        <item name="android:navigationBarColor">#0B1929</item>
+        <item name="android:colorAccent">#67E4C7</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+    <style name="MeshDay" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F1F6FA</item>
+        <item name="android:colorAccent">#006653</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>
