@@ -9,7 +9,7 @@ Use a clean checkout on Linux, Temurin JDK 17, Android SDK platform 37.2, Build 
 tools/check-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk unsigned
 ```
 
-AGP 9.2.1 with built-in Kotlin 2.2.10 and Gradle 9.4.1 replaces the old AGP 8.7.3 marker because the Guardian Project 0.4.9.18.1 AAR requires compile API 37.2. AGP warns about testing through 37.0. Resolve that warning before qualification. Target 35 retains the reference behavior baseline. Version code 34 is provisional. Only arm64-v8a, armeabi-v7a and x86_64 are packaged. No signing configuration is present in Release. Debug uses the SDK lab key only.
+AGP 9.2.1 with built-in Kotlin 2.2.10 and Gradle 9.4.1 replaces the old AGP 8.7.3 marker because the Guardian Project 0.4.9.18.1 AAR requires compile API 37.2. AGP warns about testing through 37.0. Resolve that warning before qualification. Target 35 retains the reference behavior baseline. Version code 35 is provisional. Only arm64-v8a, armeabi-v7a and x86_64 are packaged. No signing configuration is present in Release. Debug uses the SDK lab key only.
 
 ## Owner workstation only
 
@@ -18,7 +18,7 @@ First check distribution history, certificate continuity, version availability a
 ```sh
 set -eu
 umask 077
-apk=NEXVARY-Privacy-Mesh-1.1.0.apk
+apk=NEXVARY-Privacy-Mesh-1.1.0-RC1.apk
 test ! -e "$apk"
 zipalign -P 16 4 "$SRC/app/build/outputs/apk/release/app-release-unsigned.apk" aligned.apk
 apksigner sign --min-sdk-version 26 --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --out "$apk" aligned.apk

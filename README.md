@@ -1,6 +1,6 @@
 [العربية](README-AR.md)
 
-# NEXVARY Privacy Mesh 1.1.0
+# NEXVARY Privacy Mesh 1.1.0-RC1
 
 Private lab build for testing routed requests and local storage with synthetic data. No public download or stable release is available. Keep 1.0.2 installed. Mesh is independent of each network project and provides no device VPN.
 
@@ -13,7 +13,7 @@ Private lab build for testing routed requests and local storage with synthetic d
 
 Read up to 64 KiB of raw HTTPS text or confirm a single POST up to 1 MiB. A trusted TLS certificate is required. Leakage and end-to-end security have no field validation. Identifier matching gives no authentication. Reference screenshots are unavailable.
 
-See [build and verification](BUILD.md), [migration](MIGRATION.md) and [privacy](PRIVACY.md).
+See [build and verification](BUILDING.md), [migration](MIGRATION.md) and [privacy](PRIVACY.md).
 
 ```sh
 ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleDebug :app:assembleRelease
