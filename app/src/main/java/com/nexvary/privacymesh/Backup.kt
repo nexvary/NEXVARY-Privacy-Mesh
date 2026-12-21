@@ -10,8 +10,12 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-data class Contact(val name: String, val id: String, val created: Long, val verified: Boolean)
-data class Snapshot(val id: String, val people: List<Contact>)
+data class Contact(val name: String, val id: String, val created: Long, val verified: Boolean) {
+    override fun toString() = "Contact(redacted)"
+}
+data class Snapshot(val id: String, val people: List<Contact>) {
+    override fun toString() = "Snapshot(redacted)"
+}
 
 object Backup {
     private val random = SecureRandom()
@@ -20,21 +24,33 @@ object Backup {
     private fun decode(value: String) = Base64.getUrlDecoder().decode(value).also { require(encode(it) == value) }
     private fun text(value: ByteArray) = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(value)).toString()
     fun identity() = "nx-" + encode(randomBytes(18))
+    private const val QR_PREFIX = "nexvary:identity:"
+    private val generatedId = Regex("nx-[A-Za-z0-9_-]{24}")
+    private fun displaySafe(value: String): Boolean =
+        value.none { it.isISOControl() || it.category == CharCategory.FORMAT } &&
+            Charsets.UTF_8.newEncoder().canEncode(value)
+
+    fun validAlias(alias: String) = alias.length in 1..40 && alias == alias.trim() && displaySafe(alias)
+
+    fun qrIdentity(raw: String): String {
+        require(raw.startsWith(QR_PREFIX,true))
+        return raw.substring(QR_PREFIX.length).also { require(generatedId.matches(it)) }
+    }
+
     fun normalize(raw: String): String {
         val trimmed = raw.trim()
-        val id = if (trimmed.startsWith("nexvary:identity:",true)) trimmed.drop(17).trim() else trimmed
-        require(id.length in 3..512 && id.none { it.isWhitespace() || it.isISOControl() || it.category == CharCategory.FORMAT })
+        val id = if (trimmed.startsWith(QR_PREFIX,true)) trimmed.drop(QR_PREFIX.length).trim() else trimmed
+        require(id.length in 3..512 && !id.startsWith(QR_PREFIX,true) && id.none { it.isWhitespace() } && displaySafe(id))
         return id
     }
     fun fingerprint(id: String) = MessageDigest.getInstance("SHA-256").digest(normalize(id).toByteArray())
         .take(6).joinToString(":") { "%02X".format(it) }
 
-    private fun validate(data: Snapshot): Snapshot {
+    internal fun validate(data: Snapshot): Snapshot {
         require(normalize(data.id) == data.id && data.people.size <= 250)
         val seen = HashSet<String>()
         for (contact in data.people) {
-            require(contact.name.length in 1..40 && contact.name == contact.name.trim() &&
-                contact.name.none { it.isISOControl() || it.category == CharCategory.FORMAT })
+            require(validAlias(contact.name))
             require(normalize(contact.id) == contact.id && seen.add(contact.id) && contact.created >= 0)
         }
         return data
@@ -55,7 +71,7 @@ object Backup {
     }
 
     fun seal(snapshot: Snapshot, pass: CharArray): String {
-        val data = validate(snapshot)
+        val data = validate(snapshot.copy(people = snapshot.people.toList()))
         val lines = data.people.joinToString("\n") {
             listOf(encode(it.name.toByteArray()),encode(it.id.toByteArray()),it.created,if (it.verified) 1 else 0).joinToString("|")
         }
@@ -70,8 +86,10 @@ object Backup {
 
     fun open(raw: String, pass: CharArray): Snapshot {
         require(raw.length in 1..1048576)
+        require(raw.all { it.code in 32..126 || it == '\n' || it == '\r' || it == '\t' })
         val parts = raw.trim().split('.',limit=5)
         require(parts.size == 4 && parts.first() == "NXB1")
+        require(parts[1].length == 22 && parts[2].length == 16 && parts[3].length >= 22)
         val plain = crypt(Cipher.DECRYPT_MODE,pass,decode(parts[1]),decode(parts[2]),decode(parts[3]))
         try {
             val payload = text(plain)
