@@ -68,6 +68,19 @@ class ClassifierTest(unittest.TestCase):
         self.assertEqual(dict(attempts=4,confirmed=2,timeout=1,median_ms=105), report["cold"])
         self.assertIsNone(report["warm"]["median_ms"])
 
+    def test_ordered_display_pairs_can_repeat_a_duration(self):
+        from display_metrics import compare
+        rows = [dict(trial="cold", status="OBSERVED", total_ms="820")] * 2
+        events = [dict(phase=p, ms=t, build="36") for p,t in
+                  [("Displayed","820"),("Fully drawn","930"),("Displayed","820"),("Fully drawn","2100")]]
+        stats = compare(rows, events, 36)["cold"]["ttfd"]
+        self.assertEqual(dict(n=2, median_ms=1515, p95_ms=2100, within_2s=1), stats)
+        for bad in [events[:-1], events*2, events[::-1], [dict(events[0], ms="822")] + events[1:]]:
+            with self.assertRaises(ValueError):
+                compare(rows, bad, 36)
+        with self.assertRaises(ValueError):
+            compare(rows, events, 35)
+
     def test_pair_requires_exact_debug_id_and_build(self):
         from lab_pair import identity
         from unittest.mock import patch
