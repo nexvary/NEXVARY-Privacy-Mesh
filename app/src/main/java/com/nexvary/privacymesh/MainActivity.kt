@@ -27,6 +27,7 @@ class MainActivity : Activity() {
     }
 
     private var ui: Context = this
+    private var appearanceReady = false
     private var languageCode: String? = null
     private var dark = true
     private val ink get() = if (dark) 0xFFF1FAFF.toInt() else 0xFF10263B.toInt()
@@ -73,10 +74,13 @@ class MainActivity : Activity() {
     private fun renderAppearance(lang: String?, night: Boolean) {
         languageCode = lang
         dark = night
-        val config = Configuration(resources.configuration)
-        if (lang != null) config.setLocale(Locale.forLanguageTag(lang))
-        ui = ContextThemeWrapper(this, if (night) R.style.MeshTheme else R.style.MeshDay).apply {
-            applyOverrideConfiguration(config)
+        appearanceReady = true
+        ui = if (lang == null && night) this else {
+            val config = Configuration(resources.configuration)
+            if (lang != null) config.setLocale(Locale.forLanguageTag(lang))
+            ContextThemeWrapper(this, if (night) R.style.MeshTheme else R.style.MeshDay).apply {
+                applyOverrideConfiguration(config)
+            }
         }
         if (Build.VERSION.SDK_INT >= 30) {
             val bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
@@ -102,6 +106,9 @@ class MainActivity : Activity() {
         }
         page = savedInstanceState?.getInt("tab")?.takeIf { it in tabs.indices } ?: 0
         restoreY = savedInstanceState?.getInt("offset") ?: 0
+        // Start the storage task before inflating the first view. Its callback runs on
+        // the next main-loop turn, after resume, or is discarded on pause.
+        prepareLogin()
         // Draw one opaque, non-sensitive placeholder. No spinner competing with Keystore.
         setContentView(TextView(this).apply {
             setBackgroundColor(paper)
@@ -141,15 +148,21 @@ class MainActivity : Activity() {
             reportLogin(field)
             return
         }
-        if (ui === this) {
-            async(true,{
-                val prefs = applicationContext.getSharedPreferences("ui",MODE_PRIVATE)
-                Triple(prefs.getString("lang",null), prefs.getBoolean("dark",true), vault.exists())
-            }) { (lang,night,existing) ->
-                renderAppearance(lang,night)
-                loginForm(existing)
-            }
+        if (!appearanceReady) {
+            if (preparing != epoch) prepareLogin()
         } else login()
+    }
+
+    private var preparing = -1L
+    private fun prepareLogin() {
+        preparing = epoch
+        async(true,{
+            val prefs = applicationContext.getSharedPreferences("ui",MODE_PRIVATE)
+            Triple(prefs.getString("lang",null), prefs.getBoolean("dark",true), vault.exists())
+        }) { (lang,night,existing) ->
+            renderAppearance(lang,night)
+            loginForm(existing)
+        }
     }
 
     override fun onPause() {
@@ -323,12 +336,13 @@ class MainActivity : Activity() {
         (if (storage) disk else worker).execute {
             val result = runCatching { job() }
             runOnUiThread {
+                if (!foreground && preparing == generation) preparing = -1L
                 if (foreground && epoch == generation && !isDestroyed && !isFinishing) result.fold(success) {
                     requestPending = false
                     if (storage) {
                         shield()
                         say(S.vault_error)
-                        act(S.retry) { login() }
+                        act(S.retry) { if (appearanceReady) login() else prepareLogin() }
 
                     } else { toast(error); if (state != null) show(page) }
                 }
