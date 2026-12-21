@@ -6,7 +6,7 @@
     "component": {
       "type": "application",
       "name": "NEXVARY Privacy Mesh",
-      "version": "1.1.0"
+      "version": "1.1.0-RC1"
     }
   },
   "components": [
@@ -21,6 +21,13 @@
           "alg": "SHA-256",
           "content": "85083f2e4dcffdda46849b10cda81cbfaf7e484fb0fad3c23b91ee5f7c9ab061"
         }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
       ]
     },
     {
@@ -33,6 +40,13 @@
         {
           "alg": "SHA-256",
           "content": "b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
         }
       ]
     },
@@ -47,6 +61,13 @@
           "alg": "SHA-256",
           "content": "67543f0736fc422ae927ed0e504b98bc5e269fda0d3500579337cb713da28412"
         }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
       ]
     },
     {
@@ -59,6 +80,13 @@
         {
           "alg": "SHA-256",
           "content": "a4c74d94d64ce1abe53760fe0389dd941f6fc558d0dab35e47c085a11ec80f28"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
         }
       ]
     },
@@ -73,6 +101,13 @@
           "alg": "SHA-256",
           "content": "ac6361bf9ad1ed382c2103d9712c47cdec166232b4903ed596e8876b0681c9b7"
         }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
       ]
     },
     {
@@ -85,6 +120,13 @@
         {
           "alg": "SHA-256",
           "content": "9c67cc79efd6b9215b49d2a4308f5f3433537376c7c88e89bdd6729bd096e61a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
         }
       ]
     },
@@ -99,6 +141,13 @@
           "alg": "SHA-256",
           "content": "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82"
         }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
       ]
     },
     {
@@ -111,6 +160,13 @@
         {
           "alg": "SHA-256",
           "content": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
         }
       ]
     },
@@ -125,6 +181,13 @@
           "alg": "SHA-256",
           "content": "a22b94a77789f3b34becd24082231300524011ccc83f026142c49ad60131379b"
         }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
       ]
     },
     {
@@ -137,6 +200,13 @@
         {
           "alg": "SHA-256",
           "content": "d38d63edb30f1467818d50aaf05f8a692dea8b31392a049bfa991b159ad5b692"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
         }
       ]
     }

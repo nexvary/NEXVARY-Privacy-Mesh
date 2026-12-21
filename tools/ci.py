@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Local, offline checks for the Mesh repository. Fail closed without logging source lines."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+WRAPPER = {
+    "gradlew": "aed171fb114f82e6eaea4970a245a200e0582a7dcc8ec0891ca41b6e4a62b754",
+    "gradlew.bat": "fedad02c18e266ec094995a5751b7fe1eb6e74f66bf75db64fae2e50eb22c234",
+    "gradle/wrapper/gradle-wrapper.jar": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c",
+    "gradle/wrapper/gradle-wrapper.properties": "032a71c92fc7f3c1cadf8880f0554b71aa6beb411f97ac253aa93932cb3784d5"
+}
+FIXTURE = "app/src/test/resources/synthetic.nxb1"
+SECRET = re.compile(
+    rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|"
+    rb"(?:gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{25,}|AKIA[A-Z0-9]{16}|AIza[0-9A-Za-z_-]{35})|"
+    rb"(?i:(?:storePassword|keyPassword|api[_-]?key|secret[_-]?key|access[_-]?token|password)\s*[:=]\s*[\"'][^\r\n\"']{6,}[\"'])"
+)
+BANNED = re.compile(
+    r"(?i)(?:^|/)(?:local\.properties|\.env(?:\..*)?|signing\.properties|keystore\.properties|"
+    r"reference|\.android|\.gradle|\.idea|build|smali|.*\.(?:p12|pfx|key|keystore|jks|pem|jceks|store|der|pass|b64|apk|aab|dex|so|nxb1|log|dmp|sqlite|zip|jar|aar))(?:$|/)"
+)
+
+
+def check(ok, detail):
+    if not ok:
+        raise SystemExit(detail)
+
+
+def digest(blob):
+    return hashlib.sha256(blob).hexdigest()
+
+
+def command(*argv):
+    return subprocess.check_output(argv, cwd=ROOT)
+
+
+def inspect(path, blob):
+    if path in WRAPPER:
+        check(digest(blob) == WRAPPER[path], "Wrapper mismatch: " + path)
+        return
+    if path == FIXTURE:
+        check(digest(blob) == "8422029c09d4746d945d99c7410b5622fb1f2f9f323256e73604ca2ac27c3973",
+              "Unreviewed backup fixture")
+        return
+    check(not BANNED.search(path), "Forbidden source path: " + path)
+    check(not SECRET.search(blob), "Sensitive pattern in " + path)
+    check(not blob.startswith((b"PK\x03\x04", b"dex\n", b"\x7fELF", b"\xfe\xed\xfe\xed")),
+          "Unreviewed binary: " + path)
+
+
+def history():
+    # Check every reachable tree. Validate path names even when the blob is reused.
+    seen = set()
+    commits = command("git", "rev-list", "--all").splitlines()
+    check(commits, "No commits to scan")
+    for rev in commits:
+        for row in command("git", "ls-tree", "-rz", rev).split(b"\0"):
+            if not row:
+                continue
+            info, name = row.split(b"\t", 1)
+            mode, obj, oid = info.split()
+            check(obj == b"blob" and mode in {b"100644", b"100755"}, "Unexpected Git object")
+            if (oid, name) not in seen:
+                inspect(name.decode(), command("git", "cat-file", "blob", oid))
+                seen.add((oid, name))
+    print(f"Inspected {len(commits)} commits and {len(seen)} path/blob pairs")
+
+
+def manifests():
+    spdx = json.loads((ROOT / "SBOM.spdx.json").read_text())
+    components = json.loads((ROOT / "runtime.cdx.json").read_text())["components"]
+    packages = {x["SPDXID"]: x for x in spdx["packages"]}
+    check(len(packages) == len(spdx["packages"]) and spdx["spdxVersion"] == "SPDX-2.3", "SPDX inventory collision")
+    check(len(components) == 10, "Review inventory size before accepting dependencies")
+    register = (ROOT / "DEPENDENCY_LICENSES.md").read_text()
+    check(len(packages) == 30 and len(spdx["relationships"]) == 30, "Review changed SPDX scope")
+    check(len({(c["group"], c["name"]) for c in components}) == 10, "Duplicate runtime dependency")
+    for c in components:
+        ident = c["group"] + ":" + c["name"]
+        p = packages["SPDXRef-" + c["name"]]
+        check(p["name"] == ident and p["versionInfo"] == c["version"] and ident in register, "Inventory mismatch: " + ident)
+        check(p["checksums"][0]["checksumValue"] == c["hashes"][0]["content"], "Digest mismatch: " + ident)
+        check(c["licenses"][0]["license"]["id"] == p["licenseDeclared"] != "NOASSERTION", "Unclassified license: " + ident)
+    for item in spdx["relationships"]:
+        check(item["relatedSpdxElement"] in packages and
+              item["spdxElementId"] in packages.keys() | {"SPDXRef-DOCUMENT"}, "Broken relationship")
+    for icon in ("mesh", "mono"):
+        expected = packages["SPDXRef-icon-" + icon]["checksums"][0]["checksumValue"]
+        check(digest((ROOT / f"app/src/main/res/drawable/{icon}.xml").read_bytes()) == expected, "Icon changed")
+    notices = (ROOT / "tools/ci-notices.sha256").read_text().splitlines()
+    checked = {line.split("  ", 1)[1] for line in notices}
+    check(len(checked) == 14 and checked == {str(n.relative_to(ROOT)) for n in (ROOT / "licenses").glob("*")},
+          "Notice inventory mismatch")
+    for entry in notices:
+        sha, path = entry.split("  ", 1)
+        check(digest((ROOT / path).read_bytes()) == sha, "Notice changed: " + path)
+    return packages
+
+
+def source():
+    for name in WRAPPER:
+        inspect(name, (ROOT / name).read_bytes())
+    inspect(FIXTURE, (ROOT / FIXTURE).read_bytes())
+    manifests()
+    if (ROOT / ".git").exists():
+        command("git", "fsck", "--no-dangling")
+        history()
+        for name in command("git", "ls-files", "-z", "-c", "-o", "--exclude-standard").split(b"\0"):
+            if name:
+                file = ROOT / name.decode()
+                check(file.is_file() and not file.is_symlink(), "Unexpected workspace entry")
+                inspect(name.decode(), file.read_bytes())
+    else:
+        for path in ROOT.rglob("*"):
+            relative = path.relative_to(ROOT)
+            if not any(part in {"build", ".kotlin", ".gradle"} for part in relative.parts):
+                check(not path.is_symlink(), "Unexpected symlink")
+                if path.is_file():
+                    inspect(str(relative), path.read_bytes())
+        print("Archive only. Git history unavailable.")
+    print("Wrapper, source pattern scan, SPDX, runtime licenses and notices verified")
+
+
+def apk(path):
+    packages = manifests()
+    command("zipalign", "-c", "-P", "16", "4", path)
+    with zipfile.ZipFile(path) as z:
+        import tempfile
+        expected = {f"lib/{abi}/libtor.so" for abi in ("arm64-v8a", "armeabi-v7a", "x86_64")}
+        actual = [name for name in z.namelist() if name.endswith(".so")]
+        check(len(actual) == len(expected) and set(actual) == expected, "Unexpected native contents")
+        for name in sorted(actual):
+            abi = name.split("/")[1]
+            data = z.read(name)
+            expected_hash = packages["SPDXRef-libtor-" + abi.replace("_", "-")]["checksums"][0]["checksumValue"]
+            check(digest(data) == expected_hash, "Unexpected native digest: " + abi)
+            if "64" in abi:
+                with tempfile.NamedTemporaryFile() as f:
+                    f.write(data)
+                    f.flush()
+                    loads = [row.split() for row in command("readelf", "-lW", f.name).decode().splitlines()
+                             if row.strip().startswith("LOAD ")]
+                check(loads and all(int(row[-1], 0) >= 16384 and
+                      (int(row[1], 0) - int(row[2], 0)) % 16384 == 0 for row in loads),
+                      "Incompatible ELF alignment: " + abi)
+        for name in ("geoip", "geoip6"):
+            # Resource shortening may rename files in the optimized APK.
+            value = packages["SPDXRef-" + name]["checksums"][0]["checksumValue"]
+            check(any(digest(z.read(n)) == value for n in z.namelist() if n.startswith("res/")),
+                  "Missing or altered IPFire table: " + name)
+    print("Native inventory, GeoIP tables, ZIP and 64-bit ELF alignment verified (static)")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["source"]:
+        source()
+    elif len(sys.argv) == 3 and sys.argv[1] == "apk":
+        apk(str(Path(sys.argv[2]).resolve()))
+    else:
+        raise SystemExit("Use tools/ci.py source or tools/ci.py apk <APK>")

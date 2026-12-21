@@ -1,0 +1,39 @@
+// This init script resolves original Maven artifacts before Android transforms.
+// Compare the complete runtime graph, including transitive versions and bytes.
+allprojects {
+    afterEvaluate { p ->
+        if (p.path == ':app') {
+            p.tasks.register('ciVerifyRuntime') {
+                doLast {
+                    def manifest = new groovy.json.JsonSlurper().parse(p.rootProject.file('runtime.cdx.json'))
+                    def expected = manifest.components.collectEntries { c ->
+                        [(c.group + ':' + c.name + ':' + c.version): c.hashes.find { it.alg == 'SHA-256' }.content]
+                    }
+                    def testOnly = [
+                        'junit:junit:4.13.2': '8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3',
+                        'org.hamcrest:hamcrest-core:1.3': '66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9'
+                    ]
+                    ['releaseRuntimeClasspath', 'debugRuntimeClasspath', 'internalRcRuntimeClasspath',
+                     'debugUnitTestRuntimeClasspath'].each { cfg ->
+                        def allowed = cfg.contains('UnitTest') ? expected + testOnly : expected
+                        def found = [] as Set
+                        def conf = p.configurations.getByName(cfg)
+                        conf.resolvedConfiguration.resolvedArtifacts.each { a ->
+                            if (a.id.componentIdentifier instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier) return
+                            def id = a.moduleVersion.id.toString()
+                            def hash = java.security.MessageDigest.getInstance('SHA-256').digest(a.file.bytes).encodeHex().toString()
+                            if (allowed[id] != hash) {
+                                throw new GradleException("Unreviewed artifact or hash mismatch: ${id} in ${cfg}")
+                            }
+                            found.add(id)
+                        }
+                        if (found != allowed.keySet()) {
+                            throw new GradleException("Missing reviewed dependencies in ${cfg}: ${allowed.keySet()-found}")
+                        }
+                        println "Verified ${found.size()} external artifacts in ${cfg}."
+                    }
+                }
+            }
+        }
+    }
+}

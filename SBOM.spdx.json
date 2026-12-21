@@ -1,0 +1,714 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "NEXVARY Privacy Mesh 1.1.0-RC1",
+  "documentNamespace": "https://nexvary.com/spdx/mesh/e12e1f26-9c5f-4b95-9709-eaae67dbdc31",
+  "creationInfo": {
+    "created": "2026-12-21T06:31:00Z",
+    "creators": [
+      "Tool: Mesh-dependency-inventory-1.0"
+    ]
+  },
+  "comment": "Private engineering inventory of app runtime, selected test and build tooling, and upstream native components. Build host and build-tool transitives excluded. No product license grant.",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-app",
+      "name": "NEXVARY Privacy Mesh 1.1.0-RC1",
+      "downloadLocation": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "Nexvary Inc. retains its rights in its contributions.",
+      "filesAnalyzed": false,
+      "versionInfo": "1.1.0-RC1"
+    },
+    {
+      "SPDXID": "SPDXRef-tor-android",
+      "name": "info.guardianproject:tor-android",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/info/guardianproject/tor-android/0.4.9.18.1/tor-android-0.4.9.18.1.aar",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "0.4.9.18.1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "85083f2e4dcffdda46849b10cda81cbfaf7e484fb0fad3c23b91ee5f7c9ab061"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/info.guardianproject/tor-android@0.4.9.18.1"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-okhttp",
+      "name": "com.squareup.okhttp3:okhttp",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/4.12.0/okhttp-4.12.0.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "4.12.0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/com.squareup.okhttp3/okhttp@4.12.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-okio-jvm",
+      "name": "com.squareup.okio:okio-jvm",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.6.0/okio-jvm-3.6.0.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "3.6.0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "67543f0736fc422ae927ed0e504b98bc5e269fda0d3500579337cb713da28412"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/com.squareup.okio/okio-jvm@3.6.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-kotlin-stdlib-jdk8",
+      "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.10/kotlin-stdlib-jdk8-1.9.10.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.9.10",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a4c74d94d64ce1abe53760fe0389dd941f6fc558d0dab35e47c085a11ec80f28"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.10"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-kotlin-stdlib-jdk7",
+      "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.9.10/kotlin-stdlib-jdk7-1.9.10.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.9.10",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ac6361bf9ad1ed382c2103d9712c47cdec166232b4903ed596e8876b0681c9b7"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.9.10"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-kotlin-stdlib",
+      "name": "org.jetbrains.kotlin:kotlin-stdlib",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.10/kotlin-stdlib-2.2.10.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "2.2.10",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9c67cc79efd6b9215b49d2a4308f5f3433537376c7c88e89bdd6729bd096e61a"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.2.10"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-core",
+      "name": "com.google.zxing:core",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "3.5.3",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/com.google.zxing/core@3.5.3"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-annotations",
+      "name": "org.jetbrains:annotations",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "13.0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/org.jetbrains/annotations@13.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-localbroadcastmanager",
+      "name": "androidx.localbroadcastmanager:localbroadcastmanager",
+      "downloadLocation": "https://dl.google.com/dl/android/maven2/androidx/localbroadcastmanager/localbroadcastmanager/1.1.0/localbroadcastmanager-1.1.0.aar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.1.0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a22b94a77789f3b34becd24082231300524011ccc83f026142c49ad60131379b"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.1.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-annotation",
+      "name": "androidx.annotation:annotation",
+      "downloadLocation": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.1.0/annotation-1.1.0.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.1.0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d38d63edb30f1467818d50aaf05f8a692dea8b31392a049bfa991b159ad5b692"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/androidx.annotation/annotation@1.1.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-hamcrest-core",
+      "name": "org.hamcrest:hamcrest-core",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.3",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/org.hamcrest/hamcrest-core@1.3"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-junit",
+      "name": "junit:junit",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar",
+      "licenseDeclared": "EPL-1.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "4.13.2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/junit/junit@4.13.2"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-gradle",
+      "name": "com.android.tools.build:gradle",
+      "downloadLocation": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.2.1/gradle-9.2.1.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "9.2.1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "582e85078b60eb80669223b34b58200ba034654b2edb1cf9621e62fde7dfc0a3"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/com.android.tools.build/gradle@9.2.1"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-kotlin-compiler-embeddable",
+      "name": "org.jetbrains.kotlin:kotlin-compiler-embeddable",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.10/kotlin-compiler-embeddable-2.2.10.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "2.2.10",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "79628fd5d64b4692a62f98962baab00e9076a37e2cffd6ace33cd0b7be7d1cdf"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-compiler-embeddable@2.2.10"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-wrapper",
+      "name": "Gradle Wrapper",
+      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.4.1-wrapper.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "9.4.1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-gradle-bin",
+      "name": "Gradle distribution",
+      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "9.4.1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-libtor-arm64-v8a",
+      "name": "libtor.so arm64-v8a",
+      "downloadLocation": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "0.4.9.18",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2b75a5d76ee5baa739c1cf507252ce04f81d39fb3128117cf02e3c110598378e"
+        }
+      ],
+      "comment": "Uncompressed JNI entry in tor-android AAR"
+    },
+    {
+      "SPDXID": "SPDXRef-libtor-armeabi-v7a",
+      "name": "libtor.so armeabi-v7a",
+      "downloadLocation": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "0.4.9.18",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c88855fef9296d3419f6d283a606431d03dc8ea4fd68587a7fe982cd7a64b5fd"
+        }
+      ],
+      "comment": "Uncompressed JNI entry in tor-android AAR"
+    },
+    {
+      "SPDXID": "SPDXRef-libtor-x86-64",
+      "name": "libtor.so x86_64",
+      "downloadLocation": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "0.4.9.18",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7a7bca6c151cba33d36fb46dd7394f0b1a958a19b2d6987cf469d7a473e9b5d0"
+        }
+      ],
+      "comment": "Uncompressed JNI entry in tor-android AAR"
+    },
+    {
+      "SPDXID": "SPDXRef-geoip",
+      "name": "IPFire Location geoip",
+      "downloadLocation": "https://location.ipfire.org/",
+      "licenseDeclared": "CC-BY-SA-4.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7a86edc26ee017a58775a5370b0d27274203288c860134aae23b7fc6ca35801b"
+        }
+      ],
+      "comment": "IPFire Project database converted by Tor to CSV, included unchanged in the reviewed AAR"
+    },
+    {
+      "SPDXID": "SPDXRef-geoip6",
+      "name": "IPFire Location geoip6",
+      "downloadLocation": "https://location.ipfire.org/",
+      "licenseDeclared": "CC-BY-SA-4.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f0ebeade3ff4859d5508654417be7dfd6e93c6570f9aa491399a95c46199e263"
+        }
+      ],
+      "comment": "IPFire Project database converted by Tor to CSV, included unchanged in the reviewed AAR"
+    },
+    {
+      "SPDXID": "SPDXRef-jtorctl",
+      "name": "Tor control classes",
+      "downloadLocation": "https://github.com/guardianproject/jtorctl",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "comment": "Bundled net.freehaven.tor.control classes, upstream revision not individually identified."
+    },
+    {
+      "SPDXID": "SPDXRef-tor",
+      "name": "tor",
+      "downloadLocation": "https://gitlab.com/torproject/tor/-/tree/5c3821948ec0b73c670decad8cfbd07302c56d25",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "0.4.9.18",
+      "comment": "Native component from pinned upstream build inputs, no independent rebuild or per-component digest. Additional notices in licenses/."
+    },
+    {
+      "SPDXID": "SPDXRef-libevent",
+      "name": "libevent",
+      "downloadLocation": "https://github.com/libevent/libevent/tree/79ddfb460847999b807cba76d04e73891f29c6ee",
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "2.1.13",
+      "comment": "Native component from pinned upstream build inputs, no independent rebuild or per-component digest. Additional notices in licenses/."
+    },
+    {
+      "SPDXID": "SPDXRef-openssl",
+      "name": "openssl",
+      "downloadLocation": "https://github.com/openssl/openssl/tree/938b2b47eb2a7c2d12fd0f23aa14b560249883ca",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "3.5.10",
+      "comment": "Native component from pinned upstream build inputs, no independent rebuild or per-component digest. Additional notices in licenses/."
+    },
+    {
+      "SPDXID": "SPDXRef-zlib",
+      "name": "zlib",
+      "downloadLocation": "https://github.com/madler/zlib/tree/99623ef7097352da7993ba614161fd6a311e046e",
+      "licenseDeclared": "Zlib",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.4",
+      "comment": "Native component from pinned upstream build inputs, no independent rebuild or per-component digest. Additional notices in licenses/."
+    },
+    {
+      "SPDXID": "SPDXRef-zstd",
+      "name": "zstd",
+      "downloadLocation": "https://github.com/facebook/zstd/tree/916e8e70b33317d469a41ee837e47317807815c8",
+      "licenseDeclared": "BSD-3-Clause OR GPL-2.0-only",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.6.0",
+      "comment": "Native component from pinned upstream build inputs, no independent rebuild or per-component digest. Additional notices in licenses/."
+    },
+    {
+      "SPDXID": "SPDXRef-icon-mesh",
+      "name": "Nexvary launcher mesh",
+      "downloadLocation": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.0.2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "087a7b456eccf1fc56582cd1c065826a01701fd9c5d0e3b09489d8ea80c42beb"
+        }
+      ],
+      "comment": "Private reference vector with redistribution review pending"
+    },
+    {
+      "SPDXID": "SPDXRef-icon-mono",
+      "name": "Nexvary launcher mono",
+      "downloadLocation": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.0.2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "087a7b456eccf1fc56582cd1c065826a01701fd9c5d0e3b09489d8ea80c42beb"
+        }
+      ],
+      "comment": "Private reference vector with redistribution review pending"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-app"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-tor-android"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-okhttp"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-okio-jvm"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-kotlin-stdlib-jdk8"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-kotlin-stdlib-jdk7"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-kotlin-stdlib"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-core"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-annotations"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-localbroadcastmanager"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-annotation"
+    },
+    {
+      "spdxElementId": "SPDXRef-hamcrest-core",
+      "relationshipType": "TEST_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-app"
+    },
+    {
+      "spdxElementId": "SPDXRef-junit",
+      "relationshipType": "TEST_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-app"
+    },
+    {
+      "spdxElementId": "SPDXRef-gradle",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-app"
+    },
+    {
+      "spdxElementId": "SPDXRef-kotlin-compiler-embeddable",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-app"
+    },
+    {
+      "spdxElementId": "SPDXRef-wrapper",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-app"
+    },
+    {
+      "spdxElementId": "SPDXRef-gradle-bin",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-app"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-libtor-arm64-v8a"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-libtor-armeabi-v7a"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-libtor-x86-64"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-geoip"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-geoip6"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-jtorctl"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-tor"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-libevent"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-openssl"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-zlib"
+    },
+    {
+      "spdxElementId": "SPDXRef-tor-android",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-zstd"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-icon-mesh"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-icon-mono"
+    }
+  ]
+}
