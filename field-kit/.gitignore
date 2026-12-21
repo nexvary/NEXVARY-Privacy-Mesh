@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.apk
+*.log
+*.json
+*.jsonl
+*.csv
