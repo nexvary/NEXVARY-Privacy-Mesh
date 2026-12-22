@@ -85,11 +85,6 @@ class MainActivity : Activity() {
                 applyOverrideConfiguration(config)
             }
         }
-        if (Build.VERSION.SDK_INT >= 30) {
-            val bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(if (night) 0 else bars,bars)
-        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -312,6 +307,13 @@ class MainActivity : Activity() {
         scroll = root
         root.addView(column)
         setContentView(root)
+        // PhoneWindow needs its decor installed before looking up the insets controller.
+        // A warm recreation can reach this path without ever drawing the placeholder.
+        if (Build.VERSION.SDK_INT >= 30) {
+            val bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (night) 0 else bars,bars)
+        }
         label("NEXVARY  /  MESH",true)
     }
     private fun <V: View> add(view: V): V {

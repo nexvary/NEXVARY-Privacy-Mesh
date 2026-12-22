@@ -48,9 +48,61 @@ class LabRunner : Instrumentation() {
             val ctx = targetContext
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
             check(Build.HARDWARE in listOf("ranchu","goldfish"))
+            if (scenario == "recreate") {
+                step = "recreate"
+                check(Vault(ctx).exists())
+                var current = startActivitySync(Intent(ctx,MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                repeat(4) { index ->
+                    await("locked-window") {
+                        val content = current.findViewById<ViewGroup>(android.R.id.content)
+                        val field = content.tree().filterIsInstance<EditText>().singleOrNull()
+                            ?: return@await false
+                        check(field.text.isEmpty() && !field.isSaveEnabled)
+                        check(current.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+                        if (Build.VERSION.SDK_INT >= 30) check(current.window.insetsController != null)
+                        field.isShown && field.isLaidOut && content.isAttachedToWindow
+                    }
+                    if (index < 3) {
+                        val previous = current
+                        val monitor = addMonitor(MainActivity::class.java.name,null,false)
+                        runOnMainSync { previous.recreate() }
+                        current = checkNotNull(waitForMonitorWithTimeout(monitor,240000))
+                        check(previous !== current)
+                    }
+                }
+                finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_LAB_OK recreated 3") })
+                return
+            }
             if (scenario == "idle" || scenario == "independent" || scenario == "slim") {
                 step = scenario
-                if (scenario == "idle") SystemClock.sleep(45000) else {
+                if (scenario == "recreate") {
+                step = "recreate"
+                check(Vault(ctx).exists())
+                var current = startActivitySync(Intent(ctx,MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                repeat(4) { index ->
+                    await("locked-window") {
+                        val content = current.findViewById<ViewGroup>(android.R.id.content)
+                        val field = content.tree().filterIsInstance<EditText>().singleOrNull()
+                            ?: return@await false
+                        check(field.text.isEmpty() && !field.isSaveEnabled)
+                        check(current.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+                        if (Build.VERSION.SDK_INT >= 30) check(current.window.insetsController != null)
+                        field.isShown && field.isLaidOut && content.isAttachedToWindow
+                    }
+                    if (index < 3) {
+                        val previous = current
+                        val monitor = addMonitor(MainActivity::class.java.name,null,false)
+                        runOnMainSync { previous.recreate() }
+                        current = checkNotNull(waitForMonitorWithTimeout(monitor,240000))
+                        check(previous !== current)
+                    }
+                }
+                finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_LAB_OK recreated 3") })
+                return
+            }
+            if (scenario == "idle") SystemClock.sleep(45000) else {
                     val count = if (scenario == "slim") 1 else 10
                     val file = File(ctx.filesDir,"$scenario.csv")
                     check(file.createNewFile())
