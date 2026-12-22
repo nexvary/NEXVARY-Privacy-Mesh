@@ -21,18 +21,21 @@ import com.nexvary.privacymesh.R.string as S
 class MainActivity : Activity() {
     companion object {
         // Serialize persistent operations across Activity recreation; keep connectivity away from this lane.
+        // Main-thread hint only. Never cache credentials, key handles or unlocked state.
+        private var knownLogin: Pair<String?,Boolean>? = null
         private val disk = Executors.newSingleThreadExecutor()
         private val worker by lazy { Executors.newFixedThreadPool(3) }
         private val monitor by lazy { Executors.newSingleThreadExecutor() }
     }
 
     private var ui: Context = this
+    private var appearanceReady = false
     private var languageCode: String? = null
     private var dark = true
-    private val ink get() = Color.parseColor(if (dark) "#F1FAFF" else "#10263B")
-    private val paper get() = Color.parseColor(if (dark) "#0B1929" else "#F1F6FA")
-    private val panel get() = Color.parseColor(if (dark) "#172F46" else "#FFFFFF")
-    private val accent get() = Color.parseColor(if (dark) "#67E4C7" else "#006653")
+    private val ink get() = if (dark) 0xFFF1FAFF.toInt() else 0xFF10263B.toInt()
+    private val paper get() = if (dark) 0xFF0B1929.toInt() else 0xFFF1F6FA.toInt()
+    private val panel get() = if (dark) 0xFF172F46.toInt() else 0xFFFFFFFF.toInt()
+    private val accent get() = if (dark) 0xFF67E4C7.toInt() else 0xFF006653.toInt()
     private val vault by lazy { Vault(applicationContext) }
     private val sessionHolder = lazy { Session(this) { runOnUiThread { invalidateRoute() } } }
     private val session get() = sessionHolder.value
@@ -57,6 +60,11 @@ class MainActivity : Activity() {
     private var startTor: Button? = null
     private var tabsVisible = false
     private var fullyDrawn = false
+    private var backupPassword: PendingPin? = null
+    private var pendingPin: PendingPin? = null
+    private var loginInput: EditText? = null
+    private var foreground = false
+    private val createdAt = System.nanoTime()
     @Volatile private var checkId = 0L
     private var requestPending = false
     private var cancelAction: (() -> Unit)? = null
@@ -69,15 +77,13 @@ class MainActivity : Activity() {
     private fun renderAppearance(lang: String?, night: Boolean) {
         languageCode = lang
         dark = night
-        val config = Configuration(resources.configuration)
-        if (lang != null) config.setLocale(Locale.forLanguageTag(lang))
-        ui = ContextThemeWrapper(this, if (night) R.style.MeshTheme else R.style.MeshDay).apply {
-            applyOverrideConfiguration(config)
-        }
-        if (Build.VERSION.SDK_INT >= 30) {
-            val bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(if (night) 0 else bars,bars)
+        appearanceReady = true
+        ui = if (lang == null && night) this else {
+            val config = Configuration(resources.configuration)
+            if (lang != null) config.setLocale(Locale.forLanguageTag(lang))
+            ContextThemeWrapper(this, if (night) R.style.MeshTheme else R.style.MeshDay).apply {
+                applyOverrideConfiguration(config)
+            }
         }
     }
 
@@ -88,7 +94,10 @@ class MainActivity : Activity() {
                 .detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build())
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
+        // Edge to edge is enforced from target 35. Older versions need the explicit opt-in.
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT in 30..34) window.setDecorFitsSystemWindows(false)
         @Suppress("DEPRECATION")
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -98,6 +107,14 @@ class MainActivity : Activity() {
         }
         page = savedInstanceState?.getInt("tab")?.takeIf { it in tabs.indices } ?: 0
         restoreY = savedInstanceState?.getInt("offset") ?: 0
+        // Start the storage task before inflating the first view. Its callback runs on
+        // the next main-loop turn, after resume, or is discarded on pause.
+        knownLogin?.let { (lang,night) ->
+            renderAppearance(lang,night)
+            loginForm(true)
+            return
+        }
+        prepareLogin()
         // Draw one opaque, non-sensitive placeholder. No spinner competing with Keystore.
         setContentView(TextView(this).apply {
             setBackgroundColor(paper)
@@ -113,6 +130,11 @@ class MainActivity : Activity() {
     override fun onBackPressed() { back() }
 
     private fun back() {
+        if (pendingPin != null) {
+            shield()
+            login()
+            return
+        }
         val cancel = cancelAction
         when {
             cancel != null -> cancel()
@@ -130,20 +152,41 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (ui === this) {
-            async(true,{
-                val prefs = applicationContext.getSharedPreferences("ui",MODE_PRIVATE)
-                Triple(prefs.getString("lang",null), prefs.getBoolean("dark",true), vault.exists())
-            }) { (lang,night,existing) ->
-                renderAppearance(lang,night)
-                loginForm(existing)
-            }
+        foreground = true
+        loginInput?.let { field ->
+            // A locked screen contains no record. Resume with an empty credential.
+            field.text.clear()
+            reportLogin(field)
+            return
+        }
+        if (!appearanceReady) {
+            if (preparing != epoch) prepareLogin()
         } else login()
     }
 
+    private var preparing = -1L
+    private fun prepareLogin() {
+        val ticket = epoch
+        preparing = ticket
+        async(true,{
+            check(ticket == epoch)
+            val prefs = applicationContext.getSharedPreferences("ui",MODE_PRIVATE)
+            Triple(prefs.getString("lang",null), prefs.getBoolean("dark",true), vault.exists())
+        }) { (lang,night,existing) ->
+            renderAppearance(lang,night)
+            loginForm(existing)
+        }
+    }
+
     override fun onPause() {
+        foreground = false
         if (tabsVisible) restoreY = scroll.scrollY
-        shield()
+        val field = loginInput
+        if (field != null && state == null && dialog == null) {
+            epoch++
+            field.text.clear()
+            field.clearFocus()
+        } else shield()
         super.onPause()
     }
 
@@ -180,6 +223,10 @@ class MainActivity : Activity() {
 
     private fun shield() {
         epoch++
+        backupPassword?.cancel()
+        backupPassword = null
+        pendingPin?.cancel()
+        pendingPin = null
         dialog?.dismiss()
         dialog = null
         state = null
@@ -193,8 +240,8 @@ class MainActivity : Activity() {
         file = null
         scanned = ""
         probes.invalidate()
+        if (::column.isInitialized) canvas()
         if (sessionHolder.isInitialized()) session.stop()
-        canvas()
     }
 
     private fun changeAppearance(lang: String?, night: Boolean) {
@@ -203,17 +250,29 @@ class MainActivity : Activity() {
             context.getSharedPreferences("ui",MODE_PRIVATE).edit().putString("lang",lang)
                 .putBoolean("dark",night).apply()
         }
+        if (knownLogin != null) knownLogin = lang to night
         renderAppearance(lang,night)
         if (state == null) login() else show(page)
     }
 
-    private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
+    private val density by lazy { resources.displayMetrics.density }
+    private fun dp(n: Int) = (n * density).toInt()
     private fun progress(message: Int) {
         say(message).accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         // Static accessible status keeps the renderer idle during expensive local work.
     }
 
-    private fun canvas() {
+    private val navigation = ArrayList<Button>(5)
+    private var headerCount = 1
+
+    private fun canvas(keepTabs: Boolean = false) {
+        val reuse = keepTabs && tabsVisible && scroll.context === ui
+        if (!reuse) {
+            navigation.clear()
+            headerCount = 1
+        }
+        loginInput?.text?.clear()
+        loginInput = null
         epoch++
         status = null
         diagnosticView = null
@@ -223,8 +282,8 @@ class MainActivity : Activity() {
         tabsVisible = false
         cancelAction = null
         if (::scroll.isInitialized && scroll.context === ui) {
-            // Keep only the non-sensitive brand heading. Never reuse fields across pages.
-            column.removeViews(1, column.childCount - 1)
+            // Only non-sensitive headings and tab buttons survive a page switch.
+            column.removeViews(headerCount, column.childCount - headerCount)
             scroll.scrollTo(0,0)
             return
         }
@@ -248,6 +307,13 @@ class MainActivity : Activity() {
         scroll = root
         root.addView(column)
         setContentView(root)
+        // PhoneWindow needs its decor installed before looking up the insets controller.
+        // A warm recreation can reach this path without ever drawing the placeholder.
+        if (Build.VERSION.SDK_INT >= 30) {
+            val bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (dark) 0 else bars,bars)
+        }
         label("NEXVARY  /  MESH",true)
     }
     private fun <V: View> add(view: V): V {
@@ -301,61 +367,105 @@ class MainActivity : Activity() {
         (if (storage) disk else worker).execute {
             val result = runCatching { job() }
             runOnUiThread {
-                if (epoch == generation && !isDestroyed && !isFinishing) result.fold(success) {
+                if (!foreground && preparing == generation) preparing = -1L
+                if (foreground && epoch == generation && !isDestroyed && !isFinishing) result.fold(success) {
                     requestPending = false
                     if (storage) {
                         shield()
                         say(S.vault_error)
-                        act(S.retry) { login() }
-                        fullyDrawn()
+                        act(S.retry) { if (appearanceReady) login() else prepareLogin() }
+
                     } else { toast(error); if (state != null) show(page) }
                 }
             }
         }
     }
-    private fun fullyDrawn() {
-        if (!fullyDrawn) {
-            fullyDrawn = true
-            column.post { if (!isDestroyed && !isFinishing) reportFullyDrawn() }
+    private fun afterDraw(view: View, action: () -> Unit) {
+        val generation = epoch
+        view.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                view.viewTreeObserver.removeOnPreDrawListener(this)
+                view.post {
+                    if (foreground && generation == epoch && !isDestroyed && !isFinishing &&
+                        view.isAttachedToWindow && view.isShown && view.width > 0 && view.height > 0) action()
+                }
+                return true
+            }
+        })
+        view.invalidate()
+    }
+
+    private fun reportLogin(field: EditText) {
+        if (fullyDrawn) return
+        afterDraw(field) {
+            if (!fullyDrawn && loginInput === field && field.isEnabled && field.isFocusable) {
+                fullyDrawn = true
+                elapsed(Phase.READY,createdAt)
+                reportFullyDrawn()
+            }
         }
     }
 
     private fun login() {
+        if (knownLogin != null) return loginForm(true)
         canvas()
         progress(S.opening)
         async(true,{ vault.exists() }) { loginForm(it) }
     }
 
     private fun loginForm(existing: Boolean) {
+        if (existing) knownLogin = languageCode to dark
         canvas()
         say(S.migration)
         val pin = field(S.pin,12).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             transformationMethod = PasswordTransformationMethod.getInstance()
         }
+        loginInput = pin
         act(if (existing) S.unlock else S.create) {
-            val input = pin.text.toString()
-            pin.text.clear()
-            if (!input.matches(Regex("[0-9]{6,12}"))) { toast(S.pin); return@act }
+            if (!foreground || loginInput !== pin || pendingPin != null) return@act
+            val request = System.nanoTime()
+            val input = measured(Phase.INPUT) {
+                val value = pin.text
+                try {
+                    if (validPin(value)) CharArray(value.length) { value[it] } else null
+                } finally { value.clear() }
+            }
+            if (input == null) { toast(S.pin); return@act }
             canvas()
             progress(S.wait_label)
+            afterDraw(column) { elapsed(Phase.FEEDBACK,request) }
+            val ticket = epoch
+            val secret = PendingPin(input)
+            pendingPin = secret
+            val queued = System.nanoTime()
             async(true,{
-                if (!existing) vault.create(input) to true else {
-                    val old = vault.read()
-                    val now = System.currentTimeMillis()
-                    when {
-                        old.gate.locked(now) -> old to false
-                        !old.check(input) -> vault.save(old.copy(gate = old.gate.reject(now))) to false
-                        else -> vault.save(old.copy(gate = Gate()).event(Event.OPENED)) to true
+                secret.consume { chars ->
+                    elapsed(Phase.QUEUE,queued)
+                    check(ticket == epoch)
+                    if (existing) vault.unlock(chars) else Access.Open(vault.create(chars))
+                }
+            }) { result ->
+                pendingPin = null
+                when (result) {
+                    is Access.Open -> {
+                        measured(Phase.UI) {
+                            knownLogin = languageCode to dark
+                            state = result.record
+                            watchNetwork()
+                            resumePicker()
+                        }
+                        afterDraw(column) { elapsed(Phase.VISIBLE,request) }
+                    }
+                    is Access.Denied -> {
+                        toast(if (result.locked) S.locked else S.denied_pin)
+                        loginForm(true)
                     }
                 }
-            }) { (record,ok) ->
-                if (ok) { state = record; watchNetwork(); resumePicker() }
-                else { toast(if (record.gate.locked(System.currentTimeMillis())) S.locked else S.denied_pin); login() }
             }
         }
         language()
-        fullyDrawn()
+        reportLogin(pin)
     }
     private fun update(next: State) {
         canvas()
@@ -370,30 +480,37 @@ class MainActivity : Activity() {
     private fun show(index: Int) {
         val record = state ?: return
         page = index
-        canvas()
+        canvas(keepTabs = true)
         tabsVisible = true
-        val config = ui.resources.configuration
-        val perLine = when {
-            config.screenWidthDp / config.fontScale >= 610 -> 5
-            config.screenWidthDp / config.fontScale >= 310 -> 3
-            else -> 2
-        }
-        tabs.withIndex().chunked(perLine).forEach { group ->
-            val row = add(LinearLayout(ui))
-            for ((i,id) in group) {
-                val tab = button(tr(id)) { show(i) }.apply {
-                    setPadding(dp(4),dp(8),dp(4),dp(8))
-                    isSelected = i == index
-                    if (isSelected) {
-                        setTextColor(accent)
-                        background = card(panel)
-                        setTypeface(null,Typeface.BOLD)
+        if (navigation.isEmpty()) {
+            val config = ui.resources.configuration
+            val perLine = when {
+                config.screenWidthDp / config.fontScale >= 610 -> 5
+                config.screenWidthDp / config.fontScale >= 310 -> 3
+                else -> 2
+            }
+            tabs.withIndex().chunked(perLine).forEach { group ->
+                val row = add(LinearLayout(ui))
+                for ((i,id) in group) {
+                    val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
+                        setPadding(dp(4),dp(8),dp(4),dp(8))
                     }
+                    navigation.add(tab)
+                    row.addView(tab,LinearLayout.LayoutParams(0,-2,1f).apply {
+                        marginStart = dp(2)
+                        marginEnd = dp(2)
+                    })
                 }
-                row.addView(tab,LinearLayout.LayoutParams(0,-2,1f).apply {
-                    marginStart = dp(2)
-                    marginEnd = dp(2)
-                })
+            }
+            headerCount = column.childCount
+        }
+        navigation.forEachIndexed { i, tab ->
+            val selected = i == index
+            if (tab.isSelected != selected) {
+                tab.isSelected = selected
+                tab.setTextColor(if (selected) accent else paper)
+                tab.background = card(if (selected) panel else accent)
+                tab.setTypeface(null,if (selected) Typeface.BOLD else Typeface.NORMAL)
             }
         }
         label(tr(tabs[page]),true)
@@ -703,7 +820,7 @@ class MainActivity : Activity() {
             Backup.fingerprint(record.id) to Bitmap.createBitmap(IntArray(320*320) { if (matrix[it%320,it/320]) Color.BLACK else Color.WHITE },
                 320,320,Bitmap.Config.ARGB_8888)
         }) { (print,bitmap) ->
-            identifier.text = record.id + "\n" + print
+            identifier.text = tr(S.identity_lines,record.id,print)
             qr.setImageBitmap(bitmap)
         }
         act(S.rotate) {
@@ -746,8 +863,8 @@ class MainActivity : Activity() {
             async(false,{ contacts.map { Backup.fingerprint(it.id) } }) { prints ->
                 rows.forEachIndexed { i,row ->
                     val item = contacts[i]
-                    row.text = item.name + "\n" + item.id + "\n" + prints[i] +
-                        if (item.verified) " · " + tr(S.local_check) else ""
+                    row.text = if (item.verified) tr(S.verified_lines,item.name,item.id,prints[i],tr(S.local_check))
+                        else tr(S.contact_lines,item.name,item.id,prints[i])
                 }
             }
         }
@@ -833,12 +950,15 @@ class MainActivity : Activity() {
             canvas()
             progress(S.wait_label)
             val generation = epoch
+            val credential = PendingPin(pass)
+            backupPassword = credential
             if (importing) {
-                cancelAction = { show(4) }
+                cancelAction = { credential.cancel(); backupPassword = null; show(4) }
                 act(S.cancel) { cancelAction?.invoke() }
             }
             async(false,{
-                try {
+                credential.consume { password ->
+                    check(generation == epoch)
                     if (importing) {
                         val data = requireNotNull(contentResolver.openInputStream(uri)).use { input ->
                             val buffer = ByteArray(8192)
@@ -851,9 +971,10 @@ class MainActivity : Activity() {
                             }
                             out.toString("US-ASCII")
                         }
-                        Backup.open(data,pass) to Finding.UNKNOWN
+                        check(generation == epoch)
+                        Backup.open(data,password) to Finding.UNKNOWN
                     } else {
-                        val data = Backup.seal(Snapshot(current.id,current.contacts),pass)
+                        val data = Backup.seal(Snapshot(current.id,current.contacts),password)
                         check(generation == epoch)
                         val encoded = data.toByteArray()
                         requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(encoded) }
@@ -867,8 +988,9 @@ class MainActivity : Activity() {
                         }.getOrDefault(Finding.UNKNOWN)
                         null to readback
                     }
-                } finally { pass.fill('\u0000') }
+                }
             }, S.backup_failed) { (incoming,readback) ->
+                backupPassword = null
                 show(4)
                 if (incoming == null) {
                     backupStatus = readback

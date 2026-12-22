@@ -1,0 +1,58 @@
+22:13:57 starting MeshR35
+22:15:30 booted, airplane enabled. page 4096, animator null
+22:16:15 initial am_anr app=0 all=0
+22:16:15 initial am_crash app=0 all=3
+22:16:15 initial load 5.04 2.00 0.73 1/1403 2268 MemAvailable:    1615304 kB
+22:16:16 debug ef713e545b5f04c766c2484f4459e9110d090117b511f017ca7de3c7a512fc0b
+22:19:11 launch duration=166.23 exit=0
+22:19:11 launch Total frames rendered: 33
+22:19:11 launch Janky frames: 16 (48.48%)
+22:19:11 launch 50th percentile: 34ms
+22:19:11 launch 90th percentile: 150ms
+22:19:11 launch 95th percentile: 650ms
+22:19:11 launch 99th percentile: 700ms
+22:19:12 launch am_anr app=0 all=0
+22:19:12 launch am_crash app=0 all=3
+22:19:12 launch load 6.58 3.66 1.56 2/1402 4479 MemAvailable:    1566544 kB
+22:27:08 return duration=475.52 exit=0
+22:27:08 return Total frames rendered: 1905
+22:27:08 return Janky frames: 603 (31.65%)
+22:27:08 return 50th percentile: 25ms
+22:27:08 return 90th percentile: 77ms
+22:27:08 return 95th percentile: 121ms
+22:27:08 return 99th percentile: 200ms
+22:27:08 return am_anr app=0 all=0
+22:27:08 return am_crash app=0 all=0
+22:27:09 return load 3.33 3.59 2.41 1/1200 7486 MemAvailable:    1646968 kB
+22:30:01 rotate duration=172.14 exit=0
+22:30:01 rotate Total frames rendered: 995
+22:30:01 rotate Janky frames: 221 (22.21%)
+22:30:01 rotate 50th percentile: 16ms
+22:30:01 rotate 90th percentile: 44ms
+22:30:01 rotate 95th percentile: 101ms
+22:30:01 rotate 99th percentile: 150ms
+22:30:01 rotate am_anr app=0 all=0
+22:30:01 rotate am_crash app=0 all=0
+22:30:01 rotate load 2.44 2.90 2.33 2/1203 8985 MemAvailable:    1617060 kB
+22:30:01 waiting for common test instrumentation
+22:35:33 capture fps 60.000004
+22:35:33 capture exit-reasons debug 10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10
+22:35:33 capture exit-reasons capture
+22:35:33 capture begin
+23:03:06 MESH_LAB_OK 10  submitted_ms=2136 home_ms=10161 en-0=10280 en-1=10372 en-2=10478 en-3=10657 en-4=10731 ar-0=10890 ar-1=11028 ar-2=11148 ar-3=11447 ar-4=11532 unlock_ms=11661 unlocked_ms=17778 pause_safe_ms=1652078
+23:03:08 endurance am_anr app=0 all=0
+23:03:08 endurance am_crash app=0 all=0
+23:03:08 endurance load 1.79 1.75 1.70 3/1223 10759 MemAvailable:    1614388 kB
+23:03:43 MESH_MIGRATION_OK restore
+23:03:44 restore am_anr app=0 all=0
+23:03:44 restore am_crash app=0 all=0
+23:03:44 restore load 1.59 1.70 1.68 1/1223 10836 MemAvailable:    1597736 kB
+23:03:57 MESH_MIGRATION_OK reopen
+23:03:58 reopen am_anr app=0 all=0
+23:03:58 reopen am_crash app=0 all=0
+23:03:59 reopen load 1.54 1.68 1.67 1/1224 10871 MemAvailable:    1639888 kB
+23:04:00 system_and_app_strictmode 10
+23:04:00 capture exit-reasons debug 10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10
+23:04:00 capture exit-reasons capture 10,10,10
+23:04:00 workload_s=2855.7
+23:04:00 FINISHED

@@ -1,0 +1,9 @@
+1.3
+    userId=10066
+    versionCode=37 minSdk=26 targetSdk=35
+    firstInstallTime=2026-12-22 02:19:48
+MESH_LAB_OK 10  submitted_ms=3396 home_ms=48789 en-0=51142 en-1=52198 en-2=53452 en-3=54786 en-4=55604 ar-0=57086 ar-1=58242 ar-2=59344 ar-3=60266 ar-4=60725 unlock_ms=61109 unlocked_ms=99697
+MESH_MIGRATION_OK restore
+MESH_MIGRATION_OK reopen
+MESH_RECORDS_OK seed 250
+MESH_RECORDS_OK check-records 250

@@ -1,0 +1,8 @@
+Displayed 18s120ms
+Fully drawn 18s614ms
+Displayed 2s356ms
+Fully drawn 2s896ms
+Displayed 25s699ms
+Fully drawn 25s699ms
+Displayed 4s748ms
+Fully drawn 5s968ms

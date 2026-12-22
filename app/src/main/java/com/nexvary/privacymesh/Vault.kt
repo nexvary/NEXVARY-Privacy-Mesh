@@ -41,50 +41,71 @@ data class State(
         return copy(id = incoming.id, contacts = incoming.people)
     }
 
-    fun check(pin: String): Boolean {
+    fun check(pin: CharArray): Boolean {
         val candidate = derive(pin)
         return try {
-            MessageDigest.isEqual(candidate, Base64.getDecoder().decode(verifier))
+            measured(Phase.VERIFY) {
+                val expected = Base64.getDecoder().decode(verifier)
+                try { MessageDigest.isEqual(candidate, expected) } finally { expected.fill(0) }
+            }
         } finally { candidate.fill(0) }
     }
 
-    fun hash(pin: String): String {
+    fun hash(pin: CharArray): String {
         val bytes = derive(pin)
         return try { Base64.getEncoder().encodeToString(bytes) } finally { bytes.fill(0) }
     }
 
-    private fun derive(pin: String): ByteArray {
-        require(pin.matches(Regex("[0-9]{6,12}")))
-        val chars = pin.toCharArray()
+    private fun derive(pin: CharArray): ByteArray {
+        require(validPin(java.nio.CharBuffer.wrap(pin)))
+        val chars = pin
         val spec = try { PBEKeySpec(chars,salt.toByteArray(),600000,256) } finally { chars.fill('\u0000') }
         return try {
-            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+            measured(Phase.KDF) { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded }
         } finally { spec.clearPassword() }
     }
 }
 
 // Storage executor only. The lock also covers separate Activities inside this single-process app.
-class Vault(context: Context) {
+class Vault internal constructor(context: Context, slot: Int) {
+    constructor(context: Context) : this(context,0)
+    init {
+        require(slot == 0 || (BuildConfig.DEBUG && BuildConfig.APPLICATION_ID.endsWith(".capture") && slot in 1..10))
+    }
+    private val suffix = if (slot == 0) "" else "-$slot"
+    private val alias = "mesh-v2$suffix"
     private companion object {
         val lock = Any()
-        const val ALIAS = "mesh-v2"
     }
 
-    private val file by lazy { VaultFile(File(context.noBackupFilesDir,"vault2")) }
+    private val file by lazy { VaultFile(File(context.noBackupFilesDir,"vault2$suffix")) }
     private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
-    fun exists(): Boolean = synchronized(lock) { file.exists() || store().containsAlias(ALIAS) }
-    private fun key() = store().getKey(ALIAS,null) as SecretKey
+    fun exists(): Boolean = synchronized(lock) { file.exists() || store().containsAlias(alias) }
+    private fun key() = measured(Phase.STORE) { store().getKey(alias,null) as SecretKey }
 
-    fun create(pin: String): State = synchronized(lock) {
+    // One transaction and one transient Keystore handle. Never cache a key between attempts.
+    internal fun unlock(pin: CharArray): Access = synchronized(lock) {
+        try {
+            val handle = key()
+            val old = readWith(handle)
+            decide(old, System.currentTimeMillis(), { old.check(pin) }) { persist(it,handle) }
+        } finally { pin.fill(0.toChar()) }
+    }
+
+    fun create(pin: CharArray): State = try {
+        synchronized(lock) { createLocked(pin) }
+    } finally { pin.fill(0.toChar()) }
+
+    private fun createLocked(pin: CharArray): State {
         check(!exists())
         file.checkSpace(4096)
         val initial = State().event(Event.CREATED)
         val state = initial.copy(verifier = initial.hash(pin))
         val generator = KeyGenerator.getInstance("AES","AndroidKeyStore")
-        generator.init(KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+        generator.init(KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes("GCM").setEncryptionPaddings("NoPadding").setKeySize(256).build())
-        persist(state, generator.generateKey())
+        return persist(state, measured(Phase.STORE) { generator.generateKey() })
     }
 
     fun save(state: State): State = synchronized(lock) {
@@ -108,17 +129,22 @@ class Vault(context: Context) {
         check(cipher.iv.size == 12)
         val plain = json.toString().toByteArray()
         val encrypted = try { cipher.iv + cipher.doFinal(plain) } finally { plain.fill(0) }
-        return clean.copy(revision = file.commit(encrypted, clean.revision))
+        return clean.copy(revision = measured(Phase.WRITE) { file.commit(encrypted, clean.revision) })
     }
 
-    fun read(): State = synchronized(lock) {
+    fun read(): State = synchronized(lock) { readWith(key()) }
+
+    private fun readWith(handle: SecretKey): State = measured(Phase.READ) {
         file.load { bytes, revision ->
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,bytes,0,12))
-            val plain = cipher.doFinal(bytes,12,bytes.size-12)
+            cipher.init(Cipher.DECRYPT_MODE,handle,GCMParameterSpec(128,bytes,0,12))
+            val plain = measured(Phase.DECRYPT_AND_VERIFY) { cipher.doFinal(bytes,12,bytes.size-12) }
             try {
-                val text = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(plain)).toString()
-                parse(JSONObject(text), revision).also { validate(it) }
+                val chars = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(plain))
+                val text = try { chars.toString() } finally {
+                    if (chars.hasArray()) chars.array().fill(0.toChar())
+                }
+                measured(Phase.PARSE) { parse(JSONObject(text), revision).also { validate(it) } }
             } finally { plain.fill(0) }
         }
     }
@@ -126,7 +152,9 @@ class Vault(context: Context) {
     private fun validate(state: State) {
         Backup.validate(Snapshot(state.id,state.contacts))
         require(state.days in setOf(7,30,90,365))
-        require(state.salt.isNotEmpty() && Base64.getDecoder().decode(state.verifier).size == 32)
+        require(state.salt.isNotEmpty())
+        val checkBytes = Base64.getDecoder().decode(state.verifier)
+        try { require(checkBytes.size == 32) } finally { checkBytes.fill(0) }
         require(state.gate.failures in 0..10 && state.gate.until >= 0)
         require(state.events.size <= 100)
     }

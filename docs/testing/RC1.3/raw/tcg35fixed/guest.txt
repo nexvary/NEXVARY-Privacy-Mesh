@@ -1,0 +1,6 @@
+16384
+MemTotal:        4014392 kB
+Physical size: 480x854
+Physical density: 240
+x86_64
+null

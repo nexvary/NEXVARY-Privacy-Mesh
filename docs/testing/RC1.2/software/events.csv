@@ -1,0 +1,10 @@
+event,package,count
+am_anr,com.android.systemui,3
+am_anr,com.android.networkstack.process,1
+am_anr,com.android.phone,15
+am_crash,system_server,1
+am_anr,com.android.providers.media.module,8
+am_anr,com.android.messaging,1
+am_anr,android.process.media,1
+am_anr,system,4
+am_crash,com.android.bluetooth,4

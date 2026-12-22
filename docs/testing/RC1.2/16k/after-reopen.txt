@@ -1,0 +1,5 @@
+16384
+0
+          process=com.nexvary.privacymesh.capture reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.capture reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.capture reason=3 (LOW_MEMORY) subreason=0 (UNKNOWN) status=0

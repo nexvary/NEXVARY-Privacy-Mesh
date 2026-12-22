@@ -71,7 +71,6 @@
     <string name="tor_failed">Tor service failed. Check the network and retry.</string>
     <string name="tor_stopped">Tor service stopped</string>
     <string name="unverified">Unable to verify the connection</string>
-    <string name="required">Requires a configured local proxy</string>
     <string name="backup_failed">Unable to process this backup. Check the password, file, permissions and free space.</string>
     <string name="file_failed">Cannot use this file. Check its format, size and access.</string>
     <string name="contact_failed">Check the contact name and identifier. Duplicate identifiers are not allowed.</string>
@@ -115,7 +114,9 @@
     <string name="cancelled">Request cancelled</string>
     <string name="next">More contacts</string>
     <string name="previous">Previous contacts</string>
-    <string name="select">Select</string>
     <string name="about_build">NEXVARY Privacy Mesh %1$s · Nexvary Inc.</string>
     <string name="tor_unsupported">Tor requires Android 10 or later and a supported CPU architecture.</string>
+    <string name="identity_lines">%1$s\n%2$s</string>
+    <string name="contact_lines">%1$s\n%2$s\n%3$s</string>
+    <string name="verified_lines">%1$s\n%2$s\n%3$s · %4$s</string>
 </resources>

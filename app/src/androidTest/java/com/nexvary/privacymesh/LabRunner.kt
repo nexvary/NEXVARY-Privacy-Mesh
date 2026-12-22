@@ -25,14 +25,14 @@ class LabRunner : Instrumentation() {
         (0 until childCount).flatMap { getChildAt(it).tree() } else emptyList()
 
     private fun await(step: String, action: () -> Boolean) {
-        val deadline = SystemClock.elapsedRealtime() + 360000
+        val deadline = SystemClock.elapsedRealtime() + 1200000
         do {
             var ok = false
             var failure: Throwable? = null
             runOnMainSync { try { ok = action() } catch (e: Throwable) { failure = e } }
             failure?.let { throw it }
             if (ok) return
-            SystemClock.sleep(300)
+            SystemClock.sleep(if (scenario == "endurance") 65 else 300)
         } while (SystemClock.elapsedRealtime() < deadline)
         error(step)
     }
@@ -48,6 +48,110 @@ class LabRunner : Instrumentation() {
             val ctx = targetContext
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
             check(Build.HARDWARE in listOf("ranchu","goldfish"))
+            if (scenario == "recreate") {
+                step = "recreate"
+                check(Vault(ctx).exists())
+                var current = startActivitySync(Intent(ctx,MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                repeat(4) { index ->
+                    await("locked-window") {
+                        val content = current.findViewById<ViewGroup>(android.R.id.content)
+                        val field = content.tree().filterIsInstance<EditText>().singleOrNull()
+                            ?: return@await false
+                        check(field.text.isEmpty() && !field.isSaveEnabled)
+                        check(current.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+                        if (Build.VERSION.SDK_INT >= 30) check(current.window.insetsController != null)
+                        field.isShown && field.isLaidOut && content.isAttachedToWindow
+                    }
+                    if (index < 3) {
+                        val previous = current
+                        val monitor = addMonitor(MainActivity::class.java.name,null,false)
+                        runOnMainSync { previous.recreate() }
+                        current = checkNotNull(waitForMonitorWithTimeout(monitor,240000))
+                        check(previous !== current)
+                    }
+                }
+                finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_LAB_OK recreated 3") })
+                return
+            }
+            if (scenario == "idle" || scenario == "independent" || scenario == "slim") {
+                step = scenario
+                if (scenario == "idle") SystemClock.sleep(45000) else {
+                    val count = if (scenario == "slim") 1 else 10
+                    val file = File(ctx.filesDir,"$scenario.csv")
+                    check(file.createNewFile())
+                    file.appendText("slot,create_ms,unlock_ms,restores,fields\n")
+                    val random = SecureRandom()
+                    for (slot in 1..count) {
+                        val vault = Vault(ctx,slot)
+                        check(!vault.exists())
+                        val code = CharArray(8) { '0' + random.nextInt(10) }
+                        val t = SystemClock.elapsedRealtime()
+                        val fresh = vault.create(code.copyOf())
+                        val saved = SystemClock.elapsedRealtime()
+                        val access = vault.unlock(code)
+                        val opened = SystemClock.elapsedRealtime()
+                        check(access is Access.Open && access.record.id == fresh.id && code.all { it.code == 0 })
+                        val phrase = CharArray(20) { 'a' + random.nextInt(26) }
+                        val rows = List(250) { Contact("مثال + Mesh 🌿".padEnd(40,'x'),Backup.identity(),it.toLong(),it%2==0) }
+                        val sizes = if (count == 1) listOf(250) else listOf(10,100,250)
+                        for (size in sizes) {
+                            val expected = Snapshot(fresh.id,rows.take(size))
+                            val backup = Backup.seal(expected,phrase)
+                            val copy = Backup.open(backup,phrase)
+                            check(copy == expected)
+                            vault.save(vault.read().restored(copy))
+                            val read = Vault(ctx,slot).read()
+                            check(read.id == fresh.id && read.contacts == rows.take(size))
+                        }
+                        phrase.fill(0.toChar())
+                        file.appendText("$slot,${saved-t},${opened-saved},${sizes.size},${sizes.sum()*4}\n")
+                    }
+                }
+                finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_LAB_OK $scenario") })
+                return
+            }
+            if (scenario == "seed" || scenario == "check-records") {
+                step = scenario
+                val marker = File(ctx.filesDir, "synthetic-check")
+                val store = Vault(ctx)
+                val ui = ctx.getSharedPreferences("ui",android.content.Context.MODE_PRIVATE)
+                val old = store.read()
+                // Only a lab vault that completed the synthetic legacy restore.
+                if (scenario == "seed") {
+                    val legacy = Backup.open(context.assets.open("synthetic.nxb1").bufferedReader().use {
+                        it.readText().trim()
+                    }, "example-only".toCharArray())
+                    check(old.contacts == legacy.people && old.id == legacy.id && !marker.exists())
+                    val contacts = List(250) {
+                        Contact("رفيق 🌿 Mesh $it".padEnd(40,'x'),Backup.identity(),it.toLong(),it%2==0)
+                    }
+                    for (count in listOf(10,100,250)) {
+                        val saved = store.save(store.read().copy(contacts=contacts.take(count), days=90))
+                        check(store.read() == saved && saved.contacts == contacts.take(count))
+                    }
+                }
+                val current = store.read()
+                check(current.days == 90 && current.contacts.size == 250)
+                check(ui.getString("lang", null) == "ar")
+                val fingerprint = java.security.MessageDigest.getInstance("SHA-256")
+                for (person in current.contacts) {
+                    fingerprint.update(person.name.toByteArray())
+                    fingerprint.update(person.id.toByteArray())
+                    fingerprint.update(person.created.toString().toByteArray())
+                    fingerprint.update(person.verified.toString().toByteArray())
+                }
+                fingerprint.update(current.id.toByteArray())
+                fingerprint.update(ui.getBoolean("dark",true).toString().toByteArray())
+                val digest = fingerprint.digest()
+                if (scenario == "seed") {
+                    check(marker.createNewFile())
+                    marker.writeBytes(digest)
+                }
+                check(marker.readBytes().contentEquals(digest))
+                finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_RECORDS_OK $scenario 250") })
+                return
+            }
             if (scenario in listOf("restore","reopen")) {
                 step = scenario
                 // Only the synthetic installation created by the preceding ten-view test.
@@ -74,11 +178,24 @@ class LabRunner : Instrumentation() {
                 finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_MIGRATION_OK $scenario") })
                 return
             }
-            check(scenario == "views" && !Vault(ctx).exists())
+            check(scenario in listOf("views","endurance","quick","light") && !Vault(ctx).exists())
             val activity = startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             fun root() = activity.findViewById<ViewGroup>(android.R.id.content)
             fun button(label: String) = root().tree().filterIsInstance<Button>().firstOrNull { it.text.toString() == label }
             val initial = if (ctx.resources.configuration.locales[0].language == "ar") "ar" else "en"
+            step = "input"
+            await(step) {
+                val field = root().tree().filterIsInstance<EditText>().singleOrNull() ?: return@await false
+                if (!field.isShown || !field.isLaidOut || !field.hasWindowFocus()) return@await false
+                field.requestFocusFromTouch() && field.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_4))
+            }
+            await("accepted") {
+                val field = root().tree().filterIsInstance<EditText>().single()
+                check(!field.isSaveEnabled && field.text.length == 1)
+                field.text.clear()
+                true
+            }
+            mark("input_confirmed_ms")
             step = "create"
             val pin = (100000 + SecureRandom().nextInt(900000)).toString()
             await(step) {
@@ -95,6 +212,12 @@ class LabRunner : Instrumentation() {
             }
             mark("home_ms")
             val tabs = listOf(R.string.home,R.string.networks,R.string.share,R.string.audit,R.string.settings)
+            if (scenario == "light") {
+                step = "switch-theme"
+                await(step) { button(ctx.getString(R.string.settings))?.performClick() == true }
+                await(step) { button(ctx.getString(R.string.theme))?.performClick() == true }
+                check(ctx.resources.configuration.fontScale >= 1.25f)
+            }
             for (lang in listOf(initial, if (initial == "en") "ar" else "en")) {
                 val config = Configuration(ctx.resources.configuration).apply { setLocale(Locale.forLanguageTag(lang)) }
                 val ui = ctx.createConfigurationContext(config)
@@ -124,6 +247,9 @@ class LabRunner : Instrumentation() {
                 }
                 if (lang == initial) await("language") { button(ui.getString(R.string.language))?.performClick() == true }
             }
+            if (scenario == "light") {
+                check(!ctx.getSharedPreferences("ui",android.content.Context.MODE_PRIVATE).getBoolean("dark",true))
+            }
             // The lock action must remove every old page and credential before re-entry.
             step = "lock"
             val last = Configuration(ctx.resources.configuration).apply {
@@ -146,6 +272,95 @@ class LabRunner : Instrumentation() {
                 button(localized.getString(R.string.settings))?.isSelected == true
             }
             mark("unlocked_ms")
+            if (scenario == "endurance" || scenario == "quick") {
+                // Same instrumentation may be installed over either fresh capture build.
+                // Only synthetic values on a disposable guest, no actual credentials or IDs in files.
+                val data = File(ctx.filesDir,"cycles.csv")
+                check(data.createNewFile())
+                data.appendText("trial,index,ms,rss_kib,threads,fd\n")
+                fun record(name: String,index: Int,t0: Long) {
+                    val dt = SystemClock.elapsedRealtime() - t0
+                    val rss = File("/proc/self/status").useLines { lines ->
+                        lines.firstOrNull { it.startsWith("VmRSS:") }?.filter { it.isDigit() }
+                    }.orEmpty()
+                    val threads = File("/proc/self/task").list()?.size ?: -1
+                    val fds = File("/proc/self/fd").list()?.size ?: -1
+                    data.appendText("$name,$index,$dt,$rss,$threads,$fds\n")
+                }
+                val full = scenario == "endurance"
+                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3")
+                val correct = if (full) 200 else 2
+                fun submit(value: String, iCheck: Boolean = false): Long {
+                    var t = 0L
+                    await("submit") {
+                        val b = button(localized.getString(R.string.unlock)) ?: return@await false
+                        val field = root().tree().filterIsInstance<EditText>().single()
+                        check(field.text.isEmpty())
+                        field.setText(value)
+                        t = SystemClock.elapsedRealtime()
+                        check(b.performClick())
+                        // A detached button cannot enqueue a second auth operation.
+                        if (candidate && iCheck) b.performClick()
+                        true
+                    }
+                    return t
+                }
+                repeat(correct) { i ->
+                    step = "lock-$i"
+                    await(step) { button(localized.getString(R.string.lock))?.performClick() == true }
+                    if (i < (if (full) 50 else 1)) {
+                        step = "deny-$i"
+                        val t = submit((if (pin.first()=='1') "2" else "1") + pin.drop(1))
+                        await(step) {
+                            check(button(localized.getString(R.string.home)) == null)
+                            button(localized.getString(R.string.unlock)) != null
+                        }
+                        check(Vault(ctx).read().gate.failures == 1)
+                        record("denied",i,t)
+                    }
+                    step = "open-$i"
+                    val t = submit(pin, i == 0)
+                    await(step) {
+                        val tab = button(localized.getString(R.string.settings))
+                        tab?.isSelected == true && tab.isLaidOut && tab.isShown && !root().isLayoutRequested
+                    }
+                    record("unlock",i,t)
+                    check(Vault(ctx).read().gate == Gate())
+                    val pair = listOf(R.string.home,R.string.settings)
+                    for (target in if (full && i < 50) pair + pair else pair) {
+                        step = "navigate-$i"
+                        val nav = SystemClock.elapsedRealtime()
+                        await(step) { button(localized.getString(target))?.performClick() == true }
+                        await(step) {
+                            val b = button(localized.getString(target))
+                            b?.isSelected == true && b.isLaidOut && !root().isLayoutRequested
+                        }
+                        record(if (target == R.string.home) "home" else "settings",i,nav)
+                    }
+                }
+                step = "pause-during-auth"
+                await(step) { button(localized.getString(R.string.lock))?.performClick() == true }
+                await(step) {
+                    val b = button(localized.getString(R.string.unlock)) ?: return@await false
+                    root().tree().filterIsInstance<EditText>().single().setText(pin)
+                    b.performClick()
+                    callActivityOnPause(activity)
+                    check(button(localized.getString(R.string.home)) == null)
+                    callActivityOnResume(activity)
+                    true
+                }
+                await(step) {
+                    check(button(localized.getString(R.string.home)) == null)
+                    button(localized.getString(R.string.unlock)) != null
+                }
+                waitForIdleSync()
+                runOnMainSync {
+                    check(button(localized.getString(R.string.settings)) == null)
+                    check(root().tree().filterIsInstance<EditText>().single().text.isEmpty())
+                    check(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+                }
+                mark("pause_safe_ms")
+            }
             finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_LAB_OK 10 $times") })
         } catch (e: Throwable) {
             finish(Activity.RESULT_CANCELED, Bundle().apply { putString("stream","MESH_LAB_FAIL $step $times "+e.javaClass.simpleName) })

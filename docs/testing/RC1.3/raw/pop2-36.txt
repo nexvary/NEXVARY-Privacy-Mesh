@@ -1,0 +1,22 @@
+16:55:15 Synthetic encrypted fixture 250 x 4
+16:55:16 APK 36 ca31d64774e47a2a47ebccd8b120616168254e916cf119dcb24aee1c126fbec5
+16:55:40 ('10065', '2026-12-22 16:55:37')
+16:56:13 SUBMITTED
+16:56:54 AUTHENTICATED
+16:57:48 Local file selected
+16:58:07 Picker reauthentication
+16:58:54 Backup request
+16:59:01 Restore preview count visible False positive=False
+16:59:08 Restore preview count visible True positive=True
+16:59:24 Confirmed restore
+16:59:24 PASS 36
+16:59:25 APK 38 94b44f805b81171a2af7dbcb6f80b9bb81983c0ed5472c937d320ab5d4a7fcc2
+16:59:40 ('10065', '2026-12-22 16:55:37')
+17:00:09 SUBMITTED
+17:00:49 AUTHENTICATED
+17:01:17 Local file selected
+17:01:35 Picker reauthentication
+17:02:23 Backup request
+17:02:28 Export independent exact match 250 rows 1000 fields and identity
+17:02:28 PASS 38
+17:02:28 CHAIN_COMPLETE

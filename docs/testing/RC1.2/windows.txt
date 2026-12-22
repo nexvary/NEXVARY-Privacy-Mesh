@@ -1,0 +1,9 @@
+Windows WHPX, 8 logical processors. Fresh private clone verified at f6f48432843be90ee6b428ae5dd68d1ca4fed7f2.
+Offline build, release lint, tests, runtime validation and three APK variants. BUILD SUCCESSFUL in 2m 52s. 147 tasks executed.
+Capture and instrumented test build. BUILD SUCCESSFUL in 1m 4s. 72 tasks, 47 executed and 25 up to date.
+Unsigned internal SHA256 639bae509ec9c809c2c032aeb0a8517f64d72dbd45b60b4457a58bfcf23120d0
+Unsigned release SHA256 d2c197f37bd37f5b5a47c3ac57e95545cf9ae5edadb50e7b4163829bc4b4f3f5
+Debug SHA256 9542d54941dd41c50222396504b659e1fd1c107819fd44cd627ef57196eac08c
+Internal signed digest matched GitHub draft asset 918599288, verified v2 and v3. Private prerelease draft 492043942.
+The original API 36 boot attempts for both versions ended before app installation. Three subsequent reservations expired due to resource contention. A fresh candidate session started at 01:25:39 after three checks with sufficient spare resources. Another guest belonging to a different project was present. No other guest was operated by this runner.
+Confirmed checkpoint from the last remote status read, 02:49:19 extra37 am_anr app=0 all=0, am_crash app=0 all=0. The saved status file is an earlier snapshot. The final two-hour marker, fresh 36 baseline, and same-guest repeat measurements were not retrieved before the remote session went offline. Missing results are not passes.

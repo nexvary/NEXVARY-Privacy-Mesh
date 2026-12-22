@@ -1,0 +1,5 @@
+﻿ID,Check,Status,Attempts,Confirmed,Value,Unit,Redacted evidence
+Results-1,A,NOT RUN,,,,,
+Results-2,B,NOT RUN,,,,,
+Results-3,A to B,NOT RUN,,,,,
+Results-4,B to A,NOT RUN,,,,,

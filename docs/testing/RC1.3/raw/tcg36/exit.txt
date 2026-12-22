@@ -1,0 +1,18 @@
+mCurrentFocus=Window{f791b3d u0 Application Not Responding: com.android.launcher3}
+12-22 15:34:58.240  1514  1969 I am_anr  : [0,2000,com.android.permissioncontroller,549993989,Process
+12-22 15:35:15.956  1514  1969 I am_anr  : [0,1929,com.android.settings,952876613,Input dispatching timed out (3f54d9f co
+12-22 15:36:12.657  1514  1969 I am_anr  : [0,2332,com.android.phone,952647245,Broadcast of Intent { act=android.safetyce
+12-22 15:36:27.165  1514  1969 I am_anr  : [0,2388,com.android.launcher3,885767749,executing service com.android.launcher
+12-22 15:37:30.526  1514  1969 I am_anr  : [0,2502,com.android.permissioncontroller,549993989,Process
+12-22 15:37:48.933  1514  1969 I am_anr  : [0,2644,com.android.phone,952647245,Process
+12-22 15:38:09.565  1514  1969 I am_anr  : [0,2846,com.android.providers.media.module,751484485,Process
+12-22 15:38:55.465  1514  3291 I am_anr  : [0,3118,com.android.phone,952647245,Process
+12-22 15:39:14.700  1514  3377 I am_anr  : [0,3220,com.android.providers.media.module,751484485,Process
+12-22 15:40:00.547  1514  3575 I am_anr  : [0,3457,com.android.phone,952647245,Process
+12-22 15:40:26.367  1514  3684 I am_anr  : [0,3521,com.android.phone,952647245,Process
+12-22 15:41:13.929  1514  3941 I am_anr  : [0,3823,com.android.phone,952647245,Process
+12-22 15:41:36.620  1514  4029 I am_anr  : [0,3927,com.android.phone,952647245,Process
+12-22 15:41:49.704  1514  4029 I am_anr  : [0,3866,com.android.providers.media.module,751484485,Process
+12-22 15:42:09.640  1514  4193 I am_anr  : [0,3999,com.android.phone,952647245,Process
+          timestamp=2026-12-22 15:41:19.006 pid=3032 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0

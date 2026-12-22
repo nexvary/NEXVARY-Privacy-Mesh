@@ -1,0 +1,50 @@
+timestamp=2026-12-22 17:42:26.124 pid=20494 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 20776 state=empty trace=null
+          timestamp=2026-12-22 17:39:56.446 pid=20188 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 20487 state=empty trace=null
+          timestamp=2026-12-22 17:37:55.474 pid=19900 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 20183 state=empty trace=null
+          timestamp=2026-12-22 17:35:43.959 pid=19593 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=140MB description=stop com.nexvary.privacymesh.internal due to from pid 19894 state=empty trace=null
+          timestamp=2026-12-22 17:33:19.988 pid=19288 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=140MB description=stop com.nexvary.privacymesh.internal due to from pid 19587 state=empty trace=null
+          timestamp=2026-12-22 17:30:35.757 pid=19001 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 19282 state=empty trace=null
+          timestamp=2026-12-22 17:28:21.362 pid=18709 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=137MB description=stop com.nexvary.privacymesh.internal due to from pid 18989 state=empty trace=null
+          timestamp=2026-12-22 17:25:59.738 pid=18419 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 18704 state=empty trace=null
+          timestamp=2026-12-22 17:24:05.849 pid=18113 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 18413 state=empty trace=null
+          timestamp=2026-12-22 17:21:35.895 pid=17820 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=140MB description=stop com.nexvary.privacymesh.internal due to from pid 18109 state=empty trace=null
+          timestamp=2026-12-22 17:19:15.676 pid=17516 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=142MB description=stop com.nexvary.privacymesh.internal due to from pid 17814 state=empty trace=null
+          timestamp=2026-12-22 17:16:36.865 pid=17223 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 17510 state=empty trace=null
+          timestamp=2026-12-22 17:14:30.359 pid=16937 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 17217 state=empty trace=null
+          timestamp=2026-12-22 17:12:15.237 pid=16646 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 16932 state=empty trace=null
+          timestamp=2026-12-22 17:10:11.926 pid=16341 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 16640 state=empty trace=null
+          timestamp=2026-12-22 17:07:56.040 pid=16071 realUid=10150 packageUid=10150 definingUid=10150 user=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=139MB description=stop com.nexvary.privacymesh.internal due to from pid 16333 state=empty trace=null
+--------- beginning of events
+12-22 17:43:37.808  1514 20939 I am_anr  : [0,5299,com.android.launcher3,885767749,Input di

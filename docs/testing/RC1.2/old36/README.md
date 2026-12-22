@@ -1,0 +1,1 @@
+Historical RC1.1 WHPX data retained before this run. This is a previous paired upgrade session. Build 36 launch rows and its display events have been revalidated. This file has zero confirmed HOT rows. It is not a fresh independent RC1.1 run. Do not calculate improvement percentages against another guest.

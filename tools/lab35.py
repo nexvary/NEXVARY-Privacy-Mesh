@@ -92,7 +92,7 @@ def main():
     parser.add_argument("--dedicated-offline-lab", action="store_true", required=True)
     args = parser.parse_args()
     if not re.fullmatch(r"emulator-\d+", args.emulator) or not re.fullmatch(
-            re.escape(PKG) + r"\.(debug|internal|rc|internalrc)", args.package):
+            re.escape(PKG) + r"\.(debug|capture|internal|rc|internalrc)", args.package):
         parser.error("Use a dedicated emulator with an isolated laboratory package")
     if min(args.counts) < 0 or max(args.counts) < 1 or args.minutes < 0 or args.sample_gap < 0 or args.stop_after < 1:
         parser.error("Invalid trial counts or duration")

@@ -1,0 +1,17 @@
+1
+16384
+35
+../r12/internal.apk: 1 file pushed, 0 skipped. 22.3 MB/s (28780719 bytes in 1.233s)
+Performing Push Install
+Success
+Starting: Intent { cmp=com.nexvary.privacymesh.internal/com.nexvary.privacymesh.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.nexvary.privacymesh.internal/com.nexvary.privacymesh.MainActivity
+TotalTime: 18699
+WaitTime: 18978
+Complete
+16384
+  mCurrentFocus=Window{com.nexvary.privacymesh.internal/com.nexvary.privacymesh.MainActivity}
+    versionCode=37 minSdk=26 targetSdk=35
+0

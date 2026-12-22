@@ -5,3 +5,9 @@ __pycache__/
 *.json
 *.jsonl
 *.csv
+!Connection.csv
+!PhoneOne.csv
+!PhoneTwo.csv
+!Results.csv
+!Synthetic.csv
+LocalReports/

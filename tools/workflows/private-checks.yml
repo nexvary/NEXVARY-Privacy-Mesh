@@ -8,10 +8,15 @@ on:
         type: boolean
         default: false
       emulator:
-        description: "Run instrumentation in a new Android 15 AVD (requires writable KVM)"
+        description: "Run instrumentation in a new Android 15 or 16 AVD (requires writable KVM)"
         required: true
         type: boolean
         default: false
+      api:
+        description: "Disposable guest API"
+        type: choice
+        options: ["35", "36"]
+        default: "35"
 permissions:
   contents: read
 concurrency:
@@ -41,4 +46,6 @@ jobs:
         run: bash tools/ci.sh
       - name: Exercise a dedicated disposable AVD
         if: inputs.emulator
+        env:
+          MESH_API: ${{ inputs.api }}
         run: bash tools/ci-emulator.sh

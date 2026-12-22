@@ -13,9 +13,9 @@ import qualification as q
 
 A, B = "fake-device-a", "fake-device-b"
 PAYLOAD = b"unreal fixture"
-APK = q.APK(q.INTERNAL, 36, "1.1.0-RC1.1", 26, ("arm64-v8a", "x86_64"),
+APK = q.APK(q.INTERNAL, 37, "1.1.0-RC1.2", 26, ("arm64-v8a", "x86_64"),
             hashlib.sha256(PAYLOAD).hexdigest(), "a" * 64, len(PAYLOAD), False)
-OLD = dataclasses.replace(APK, code=35, version="1.1.0-RC1", sha256="c" * 64)
+OLD = dataclasses.replace(APK, code=36, version="1.1.0-RC1.1", sha256="c" * 64)
 
 class MockSDK:
     aapt = Path("37.0.0/aapt2")
@@ -77,6 +77,8 @@ class MockSDK:
             return "serial: hidden\n  level: 75"
         if action[1:3] == ("dumpsys", "meminfo"):
             return "secret user data\n TOTAL PSS: 23,456 TOTAL RSS: 1789"
+        if action[1:3] == ("dumpsys", "gfxinfo") and action[3] == q.INTERNAL:
+            return "secret user data\nTotal frames rendered: 100\nJanky frames: 5 (5%)"
         raise AssertionError(action)
 
 class KitTest(unittest.TestCase):
@@ -154,7 +156,7 @@ class KitTest(unittest.TestCase):
         self.assertTrue(all(row["install"] == "verified" for row in rows))
 
     def test_both_checked_before_mutation(self):
-        for bad, msg in [(dict(code=37), "downgrade"), (dict(code=36), "same_code"),
+        for bad, msg in [(dict(code=38), "downgrade"), (dict(code=37), "same_code"),
                          (dict(certificate="b"*64), "signer")]:
             self.sdk.installed["2"] = dataclasses.replace(OLD, **bad)
             with self.assertRaisesRegex(q.Blocked, msg):
@@ -237,6 +239,11 @@ class KitTest(unittest.TestCase):
             self.assertNotIn(sensitive, text)
         self.assertEqual(json.loads(text)["metrics"]["devices"][0]["pss_kib"], 23456)
 
+    def test_only_frame_counts_leave_diagnostics(self):
+        data = q.observe(self.sdk, [A, B])["devices"]
+        self.assertEqual([(100,5),(100,5)],[(row["frames"],row["janky"]) for row in data])
+        self.assertNotIn("secret",json.dumps(data))
+
     def test_pin_and_attestation_required(self):
         for sha, cert, reason in [("d"*64, APK.certificate, "apk_pin"), (APK.sha256, "b"*64, "certificate_pin"),
                                   (APK.sha256, APK.certificate, "lab_attestation")]:
@@ -248,7 +255,7 @@ class KitTest(unittest.TestCase):
         self.assertFalse(self.sdk.commands)
 
     def test_modern_and_classic_signer_format(self):
-        badging = (f"package: name='{q.INTERNAL}' versionCode='36' versionName='1.1.0-RC1.1'\n"
+        badging = (f"package: name='{q.INTERNAL}' versionCode='37' versionName='1.1.0-RC1.2'\n"
                    "minSdkVersion:'26'\nnative-code: 'arm64-v8a' 'x86_64'")
         for name in ("V2 Signer:", "Signer #1"):
             signer = ("Verified using v2 scheme (APK Signature Scheme v2): true\nNumber of signers: 1\n"

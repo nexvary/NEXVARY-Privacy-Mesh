@@ -1,0 +1,16 @@
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: FATAL EXCEPTION: main
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: Process: com.nexvary.privacymesh.capture, PID: 9636
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.nexvary.privacymesh.capture/com.nexvary.privacymesh.MainActivity}: java.lang.NullPointerException: Attempt to invoke virtual method 'android.view.WindowInsetsController com.android.internal.policy.DecorView.getWindowInsetsController()' on a null object reference
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4048)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4235)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at android.app.ActivityThread.handleRelaunchActivityInner(ActivityThread.java:6304)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at android.app.ActivityThread.handleRelaunchActivity(ActivityThread.java:6195)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to invoke virtual method 'android.view.WindowInsetsController com.android.internal.policy.DecorView.getWindowInsetsController()' on a null object reference
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at com.android.internal.policy.PhoneWindow.getInsetsController(PhoneWindow.java:4092)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at com.nexvary.privacymesh.MainActivity.renderAppearance(MainActivity.kt:91)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at com.nexvary.privacymesh.MainActivity.onCreate(MainActivity.kt:118)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:9002)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8980)
+12-22 13:22:29.196  9636  9636 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4030)

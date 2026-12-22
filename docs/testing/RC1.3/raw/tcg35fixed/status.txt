@@ -1,0 +1,3 @@
+{'OBSERVED': 246, 'UNCONFIRMED': 25}
+Airplane mode state changed or unavailable
+1

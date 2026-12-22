@@ -81,12 +81,81 @@ class ClassifierTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(rows, events, 35)
 
+    def test_summary_order_and_small_sample_limit(self):
+        from rc12_metrics import stats
+        self.assertEqual([2.5, 4, 4, "", 2.5, 1, 4], stats([4, 1, 2, 3]))
+        self.assertEqual([""]*7, stats([]))
+        self.assertEqual([50.5, 90, 95, 99], stats(range(1,101))[:4])
+
+    def test_candidate_requires_real_display_and_correct_version(self):
+        from display_metrics import compare
+        rows = [dict(trial="warm", status="OBSERVED", total_ms="397")]
+        events = [dict(phase=p, ms=t, build="37") for p,t in
+                  [("Displayed","397"),("Fully drawn","460")]]
+        self.assertEqual(460, compare(rows, events, 37)["warm"]["ttfd"]["median_ms"])
+        for changed in [dict(rows[0], status="TIMEOUT"), dict(rows[0], total_ms="0")]:
+            with self.assertRaises(ValueError):
+                compare([changed], events, 37)
+
+    def test_archived_pairs_skip_unrelated_events_and_trials(self):
+        from rc12_metrics import collect
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'display.csv').write_text('build,phase,ms\n35,Displayed,1\n36,Displayed,20\n36,Fully drawn,31\n')
+            (root/'build-36.csv').write_text('trial,launch_state,total_ms,status\nresume,UNKNOWN,,UNCONFIRMED\ncold,COLD,20,OBSERVED\n')
+            (root/'status.txt').write_text(' submitted_ms=2 home_ms=9 unlock_ms=12 unlocked_ms=18')
+            data = collect(root,36)
+            self.assertEqual(31,data['cold_TTFD_ms'][3])
+            self.assertEqual([1,0,1],data['hot_ms'][:3])
+            self.assertEqual(7,data['create_to_home_ms'][3])
+
     def test_pair_requires_exact_debug_id_and_build(self):
         from lab_pair import identity
         from unittest.mock import patch
         with patch("lab_pair.run", return_value="package: name='com.nexvary.privacymesh.internal' versionCode='35' application-debuggable"):
             with self.assertRaises(ValueError):
                 identity(None,35)
+
+
+class QualificationMetrics(unittest.TestCase):
+    def test_percentiles_and_unknown(self):
+        from rc13_metrics import stats
+        self.assertEqual([4,0,4]+['']*8,stats([],4))
+        self.assertEqual('',stats(range(99),99)[8])
+        self.assertEqual(99,stats(range(1,101),102)[8])
+        self.assertEqual(2,stats(range(1,101),102)[2])
+        self.assertEqual(95,stats(range(1,101),102)[7])
+        with self.assertRaises(ValueError):
+            stats([1,2],1)
+
+    def test_mismatch_never_confirms_display(self):
+        from rc13_metrics import summarize
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path/'status.txt').write_text('')
+            (path/'launch38.csv').write_text('trial,status,launch_state,total_ms\ncold,OBSERVED,COLD,400\n')
+            (path/'display38.csv').write_text('build,phase,ms\n38,Displayed,399\n38,Fully drawn,430\n')
+            rows = []
+            summarize(path,rows.append)
+            record = next(r for r in rows if r[2:4]==[38,'cold_TTFD_ms'])
+            self.assertEqual([1,0,1,''],record[4:8])
+
+
+class TcgEventTest(unittest.TestCase):
+    def test_display_matching_drops_previous_session_and_duplicates(self):
+        from rc13_tcg import displays
+        row = dict(trial="cold",total_ms="15000",elapsed_s="30",shell_ms="25000")
+        shown = dict(timestamp="08:00:20.000",phase="Displayed",ms="15000")
+        ready = dict(timestamp="08:00:21.500",phase="Fully drawn",ms="16500")
+        self.assertEqual({0:(15000,16500)},displays(28800,[row],[shown,ready]))
+        self.assertEqual({},displays(28800,[row,row],[shown,ready]))
+        self.assertEqual({},displays(28800,[row],[shown,ready,shown,ready]))
+        self.assertEqual({},displays(28800,[row],[dict(shown,timestamp="07:59:57.000"),ready]))
+        self.assertEqual({},displays(28800,[row],[shown,dict(ready,ms="1")]))
 
 
 if __name__ == "__main__":
