@@ -72,10 +72,40 @@ def collect(root,api,emit):
     put('jank_snapshot_pct',ratios,count)
 
 
+def history(root,api,emit):
+    # Independently validate that each series has 30 pairs and no reused timestamps.
+    from rc12_metrics import paired
+    from display_metrics import compare
+    paired(root)
+    for code,name,source in [(36,'launch','display'),(37,'second','next')]:
+        trials=read(root/(name+'.csv'))
+        events=read(root/(source+'.csv'))[-2*len(trials):]
+        compare(trials,events,code)
+        for trial in ['cold','warm']:
+            for pos,label in enumerate(['TTID','TTFD']):
+                values=[int(events[2*i+pos]['ms']) for i,r in enumerate(trials) if r['trial']==trial]
+                emit(['WHPX_pair_debug',api,code,trial+'_'+label+'_ms',*stats(values,30)])
+
+
+def cycles(root,emit):
+    data=read(root/'cycles.csv')
+    for kind,count in [('denied',50),('unlock',200),('home',250),('settings',250)]:
+        rows=[r for r in data if r['trial']==kind]
+        for field in ['ms','rss_kib','threads','fd']:
+            values=[int(r[field]) for r in rows if r[field].isdigit()]
+            emit([root.name,26,38,kind+'_'+field,*stats(values,count)])
+
+
 def main(folder):
     out=csv.writer(sys.stdout)
     out.writerow(HEADER)
-    for name,api in [('tcg35fixed',35),('tcg36',36)]:
+    for api in (35,36):
+        old=folder/f'pair{api}'
+        if old.exists():
+            history(old,api,out.writerow)
+    if (folder/'long26').exists():
+        cycles(folder/'long26',out.writerow)
+    for name,api in [('tcg35fixed',35),('tcg36',36),('soak35',35),('soak36',36)]:
         root=folder/name
         if (root/'trials.csv').exists():
             collect(root,api,out.writerow)
