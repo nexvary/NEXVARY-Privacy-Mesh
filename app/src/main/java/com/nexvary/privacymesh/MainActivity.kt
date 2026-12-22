@@ -60,6 +60,7 @@ class MainActivity : Activity() {
     private var startTor: Button? = null
     private var tabsVisible = false
     private var fullyDrawn = false
+    private var backupPassword: PendingPin? = null
     private var pendingPin: PendingPin? = null
     private var loginInput: EditText? = null
     private var foreground = false
@@ -227,6 +228,8 @@ class MainActivity : Activity() {
 
     private fun shield() {
         epoch++
+        backupPassword?.cancel()
+        backupPassword = null
         pendingPin?.cancel()
         pendingPin = null
         dialog?.dismiss()
@@ -815,7 +818,7 @@ class MainActivity : Activity() {
             Backup.fingerprint(record.id) to Bitmap.createBitmap(IntArray(320*320) { if (matrix[it%320,it/320]) Color.BLACK else Color.WHITE },
                 320,320,Bitmap.Config.ARGB_8888)
         }) { (print,bitmap) ->
-            identifier.text = record.id + "\n" + print
+            identifier.text = tr(S.identity_lines,record.id,print)
             qr.setImageBitmap(bitmap)
         }
         act(S.rotate) {
@@ -858,8 +861,8 @@ class MainActivity : Activity() {
             async(false,{ contacts.map { Backup.fingerprint(it.id) } }) { prints ->
                 rows.forEachIndexed { i,row ->
                     val item = contacts[i]
-                    row.text = item.name + "\n" + item.id + "\n" + prints[i] +
-                        if (item.verified) " · " + tr(S.local_check) else ""
+                    row.text = if (item.verified) tr(S.verified_lines,item.name,item.id,prints[i],tr(S.local_check))
+                        else tr(S.contact_lines,item.name,item.id,prints[i])
                 }
             }
         }
@@ -945,12 +948,15 @@ class MainActivity : Activity() {
             canvas()
             progress(S.wait_label)
             val generation = epoch
+            val credential = PendingPin(pass)
+            backupPassword = credential
             if (importing) {
-                cancelAction = { show(4) }
+                cancelAction = { credential.cancel(); backupPassword = null; show(4) }
                 act(S.cancel) { cancelAction?.invoke() }
             }
             async(false,{
-                try {
+                credential.consume { password ->
+                    check(generation == epoch)
                     if (importing) {
                         val data = requireNotNull(contentResolver.openInputStream(uri)).use { input ->
                             val buffer = ByteArray(8192)
@@ -963,9 +969,10 @@ class MainActivity : Activity() {
                             }
                             out.toString("US-ASCII")
                         }
-                        Backup.open(data,pass) to Finding.UNKNOWN
+                        check(generation == epoch)
+                        Backup.open(data,password) to Finding.UNKNOWN
                     } else {
-                        val data = Backup.seal(Snapshot(current.id,current.contacts),pass)
+                        val data = Backup.seal(Snapshot(current.id,current.contacts),password)
                         check(generation == epoch)
                         val encoded = data.toByteArray()
                         requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(encoded) }
@@ -979,8 +986,9 @@ class MainActivity : Activity() {
                         }.getOrDefault(Finding.UNKNOWN)
                         null to readback
                     }
-                } finally { pass.fill('\u0000') }
+                }
             }, S.backup_failed) { (incoming,readback) ->
+                backupPassword = null
                 show(4)
                 if (incoming == null) {
                     backupStatus = readback

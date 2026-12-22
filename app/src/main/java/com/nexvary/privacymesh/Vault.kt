@@ -67,7 +67,8 @@ data class State(
 }
 
 // Storage executor only. The lock also covers separate Activities inside this single-process app.
-class Vault internal constructor(context: Context, slot: Int = 0) {
+class Vault internal constructor(context: Context, slot: Int) {
+    constructor(context: Context) : this(context,0)
     init {
         require(slot == 0 || (BuildConfig.DEBUG && BuildConfig.APPLICATION_ID.endsWith(".capture") && slot in 1..10))
     }
