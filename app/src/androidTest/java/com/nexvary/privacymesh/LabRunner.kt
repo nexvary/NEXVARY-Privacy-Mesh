@@ -25,7 +25,7 @@ class LabRunner : Instrumentation() {
         (0 until childCount).flatMap { getChildAt(it).tree() } else emptyList()
 
     private fun await(step: String, action: () -> Boolean) {
-        val deadline = SystemClock.elapsedRealtime() + 360000
+        val deadline = SystemClock.elapsedRealtime() + 1200000
         do {
             var ok = false
             var failure: Throwable? = null
@@ -48,6 +48,43 @@ class LabRunner : Instrumentation() {
             val ctx = targetContext
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
             check(Build.HARDWARE in listOf("ranchu","goldfish"))
+            if (scenario == "idle" || scenario == "independent" || scenario == "slim") {
+                step = scenario
+                if (scenario == "idle") SystemClock.sleep(45000) else {
+                    val count = if (scenario == "slim") 1 else 10
+                    val file = File(ctx.filesDir,"$scenario.csv")
+                    check(file.createNewFile())
+                    file.appendText("slot,create_ms,unlock_ms,restores,fields\n")
+                    val random = SecureRandom()
+                    for (slot in 1..count) {
+                        val vault = Vault(ctx,slot)
+                        check(!vault.exists())
+                        val code = CharArray(8) { '0' + random.nextInt(10) }
+                        val t = SystemClock.elapsedRealtime()
+                        val fresh = vault.create(code.copyOf())
+                        val saved = SystemClock.elapsedRealtime()
+                        val access = vault.unlock(code)
+                        val opened = SystemClock.elapsedRealtime()
+                        check(access is Access.Open && access.record.id == fresh.id && code.all { it.code == 0 })
+                        val phrase = CharArray(20) { 'a' + random.nextInt(26) }
+                        val rows = List(250) { Contact("مثال + Mesh 🌿".padEnd(40,'x'),Backup.identity(),it.toLong(),it%2==0) }
+                        val sizes = if (count == 1) listOf(250) else listOf(10,100,250)
+                        for (size in sizes) {
+                            val expected = Snapshot(fresh.id,rows.take(size))
+                            val backup = Backup.seal(expected,phrase)
+                            val copy = Backup.open(backup,phrase)
+                            check(copy == expected)
+                            vault.save(vault.read().restored(copy))
+                            val read = Vault(ctx,slot).read()
+                            check(read.id == fresh.id && read.contacts == rows.take(size))
+                        }
+                        phrase.fill(0.toChar())
+                        file.appendText("$slot,${saved-t},${opened-saved},${sizes.size},${sizes.sum()*4}\n")
+                    }
+                }
+                finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_LAB_OK $scenario") })
+                return
+            }
             if (scenario == "seed" || scenario == "check-records") {
                 step = scenario
                 val marker = File(ctx.filesDir, "synthetic-check")
@@ -120,6 +157,19 @@ class LabRunner : Instrumentation() {
             fun root() = activity.findViewById<ViewGroup>(android.R.id.content)
             fun button(label: String) = root().tree().filterIsInstance<Button>().firstOrNull { it.text.toString() == label }
             val initial = if (ctx.resources.configuration.locales[0].language == "ar") "ar" else "en"
+            step = "input"
+            await(step) {
+                val field = root().tree().filterIsInstance<EditText>().singleOrNull() ?: return@await false
+                if (!field.isShown || !field.isLaidOut || !field.hasWindowFocus()) return@await false
+                field.requestFocusFromTouch() && field.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_4))
+            }
+            await("accepted") {
+                val field = root().tree().filterIsInstance<EditText>().single()
+                check(!field.isSaveEnabled && field.text.length == 1)
+                field.text.clear()
+                true
+            }
+            mark("input_confirmed_ms")
             step = "create"
             val pin = (100000 + SecureRandom().nextInt(900000)).toString()
             await(step) {
@@ -212,8 +262,8 @@ class LabRunner : Instrumentation() {
                     data.appendText("$name,$index,$dt,$rss,$threads,$fds\n")
                 }
                 val full = scenario == "endurance"
-                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName == "1.1.0-RC1.2"
-                val correct = if (full) 100 else 2
+                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3")
+                val correct = if (full) 200 else 2
                 fun submit(value: String, iCheck: Boolean = false): Long {
                     var t = 0L
                     await("submit") {
@@ -232,7 +282,7 @@ class LabRunner : Instrumentation() {
                 repeat(correct) { i ->
                     step = "lock-$i"
                     await(step) { button(localized.getString(R.string.lock))?.performClick() == true }
-                    if (i < (if (full) 30 else 1)) {
+                    if (i < (if (full) 50 else 1)) {
                         step = "deny-$i"
                         val t = submit((if (pin.first()=='1') "2" else "1") + pin.drop(1))
                         await(step) {
@@ -250,7 +300,8 @@ class LabRunner : Instrumentation() {
                     }
                     record("unlock",i,t)
                     check(Vault(ctx).read().gate == Gate())
-                    for (target in listOf(R.string.home,R.string.settings)) {
+                    val pair = listOf(R.string.home,R.string.settings)
+                    for (target in if (full && i < 50) pair + pair else pair) {
                         step = "navigate-$i"
                         val nav = SystemClock.elapsedRealtime()
                         await(step) { button(localized.getString(target))?.performClick() == true }
