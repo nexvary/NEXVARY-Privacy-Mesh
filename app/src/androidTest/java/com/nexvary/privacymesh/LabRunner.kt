@@ -48,6 +48,47 @@ class LabRunner : Instrumentation() {
             val ctx = targetContext
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
             check(Build.HARDWARE in listOf("ranchu","goldfish"))
+            if (scenario == "seed" || scenario == "check-records") {
+                step = scenario
+                val marker = File(ctx.filesDir, "synthetic-check")
+                val store = Vault(ctx)
+                val ui = ctx.getSharedPreferences("ui",android.content.Context.MODE_PRIVATE)
+                val old = store.read()
+                // Only a lab vault that completed the synthetic legacy restore.
+                if (scenario == "seed") {
+                    val legacy = Backup.open(context.assets.open("synthetic.nxb1").bufferedReader().use {
+                        it.readText().trim()
+                    }, "example-only".toCharArray())
+                    check(old.contacts == legacy.people && old.id == legacy.id && !marker.exists())
+                    val contacts = List(250) {
+                        Contact("رفيق 🌿 Mesh $it".padEnd(40,'x'),Backup.identity(),it.toLong(),it%2==0)
+                    }
+                    for (count in listOf(10,100,250)) {
+                        val saved = store.save(store.read().copy(contacts=contacts.take(count), days=90))
+                        check(store.read() == saved && saved.contacts == contacts.take(count))
+                    }
+                }
+                val current = store.read()
+                check(current.days == 90 && current.contacts.size == 250)
+                check(ui.getString("lang", null) == "ar")
+                val fingerprint = java.security.MessageDigest.getInstance("SHA-256")
+                for (person in current.contacts) {
+                    fingerprint.update(person.name.toByteArray())
+                    fingerprint.update(person.id.toByteArray())
+                    fingerprint.update(person.created.toString().toByteArray())
+                    fingerprint.update(person.verified.toString().toByteArray())
+                }
+                fingerprint.update(current.id.toByteArray())
+                fingerprint.update(ui.getBoolean("dark",true).toString().toByteArray())
+                val digest = fingerprint.digest()
+                if (scenario == "seed") {
+                    check(marker.createNewFile())
+                    marker.writeBytes(digest)
+                }
+                check(marker.readBytes().contentEquals(digest))
+                finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_RECORDS_OK $scenario 250") })
+                return
+            }
             if (scenario in listOf("restore","reopen")) {
                 step = scenario
                 // Only the synthetic installation created by the preceding ten-view test.
@@ -74,7 +115,7 @@ class LabRunner : Instrumentation() {
                 finish(Activity.RESULT_OK,Bundle().apply { putString("stream","MESH_MIGRATION_OK $scenario") })
                 return
             }
-            check(scenario in listOf("views","endurance","quick") && !Vault(ctx).exists())
+            check(scenario in listOf("views","endurance","quick","light") && !Vault(ctx).exists())
             val activity = startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             fun root() = activity.findViewById<ViewGroup>(android.R.id.content)
             fun button(label: String) = root().tree().filterIsInstance<Button>().firstOrNull { it.text.toString() == label }
@@ -95,6 +136,12 @@ class LabRunner : Instrumentation() {
             }
             mark("home_ms")
             val tabs = listOf(R.string.home,R.string.networks,R.string.share,R.string.audit,R.string.settings)
+            if (scenario == "light") {
+                step = "switch-theme"
+                await(step) { button(ctx.getString(R.string.settings))?.performClick() == true }
+                await(step) { button(ctx.getString(R.string.theme))?.performClick() == true }
+                check(ctx.resources.configuration.fontScale >= 1.25f)
+            }
             for (lang in listOf(initial, if (initial == "en") "ar" else "en")) {
                 val config = Configuration(ctx.resources.configuration).apply { setLocale(Locale.forLanguageTag(lang)) }
                 val ui = ctx.createConfigurationContext(config)
@@ -123,6 +170,9 @@ class LabRunner : Instrumentation() {
                     bitmap!!.recycle()
                 }
                 if (lang == initial) await("language") { button(ui.getString(R.string.language))?.performClick() == true }
+            }
+            if (scenario == "light") {
+                check(!ctx.getSharedPreferences("ui",android.content.Context.MODE_PRIVATE).getBoolean("dark",true))
             }
             // The lock action must remove every old page and credential before re-entry.
             step = "lock"
