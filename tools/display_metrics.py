@@ -32,7 +32,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('launches', type=Path)
     parser.add_argument('events', type=Path)
-    parser.add_argument('code', type=int, choices=[35, 36, 37])
+    parser.add_argument('code', type=int, choices=[35, 36, 37, 38])
     args = parser.parse_args()
     with args.launches.open(newline='') as rows, args.events.open(newline='') as events:
         print(json.dumps(compare(csv.DictReader(rows), csv.DictReader(events), args.code), indent=2))

@@ -119,5 +119,31 @@ class ClassifierTest(unittest.TestCase):
                 identity(None,35)
 
 
+class QualificationMetrics(unittest.TestCase):
+    def test_percentiles_and_unknown(self):
+        from rc13_metrics import stats
+        self.assertEqual([4,0,4]+['']*8,stats([],4))
+        self.assertEqual('',stats(range(99),99)[8])
+        self.assertEqual(99,stats(range(1,101),102)[8])
+        self.assertEqual(2,stats(range(1,101),102)[2])
+        self.assertEqual(95,stats(range(1,101),102)[7])
+        with self.assertRaises(ValueError):
+            stats([1,2],1)
+
+    def test_mismatch_never_confirms_display(self):
+        from rc13_metrics import summarize
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path/'status.txt').write_text('')
+            (path/'launch38.csv').write_text('trial,status,launch_state,total_ms\ncold,OBSERVED,COLD,400\n')
+            (path/'display38.csv').write_text('build,phase,ms\n38,Displayed,399\n38,Fully drawn,430\n')
+            rows = []
+            summarize(path,rows.append)
+            record = next(r for r in rows if r[2:4]==[38,'cold_TTFD_ms'])
+            self.assertEqual([1,0,1,''],record[4:8])
+
+
 if __name__ == "__main__":
     unittest.main()
