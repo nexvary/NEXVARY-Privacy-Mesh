@@ -1,0 +1,118 @@
+01:25:39 starting MeshR36
+01:27:51 booted, airplane enabled. page 4096, animator null
+01:28:36 initial am_anr app=0 all=2
+01:28:36 initial am_crash app=0 all=5
+01:28:36 initial load 12.75 4.39 1.58 1/1511 2519 MemAvailable:    1479020 kB
+01:28:36 System dialog before run
+01:28:45 System dialog before run
+01:28:53 System dialog before run
+01:29:04 debug 9542d54941dd41c50222396504b659e1fd1c107819fd44cd627ef57196eac08c
+01:32:11 launch duration=177.26 exit=0
+01:32:11 launch Total frames rendered: 38
+01:32:11 launch Janky frames: 8 (21.05%)
+01:32:11 launch 50th percentile: 22ms
+01:32:11 launch 90th percentile: 133ms
+01:32:11 launch 95th percentile: 550ms
+01:32:11 launch 99th percentile: 600ms
+01:32:11 launch am_anr app=0 all=2
+01:32:11 launch am_crash app=0 all=6
+01:32:11 launch load 7.28 5.49 2.57 1/1594 4782 MemAvailable:    1498252 kB
+01:38:32 return duration=380.17 exit=0
+01:38:32 return Total frames rendered: 1711
+01:38:32 return Janky frames: 664 (38.81%)
+01:38:32 return 50th percentile: 32ms
+01:38:32 return 90th percentile: 57ms
+01:38:32 return 95th percentile: 69ms
+01:38:32 return 99th percentile: 97ms
+01:38:32 return am_anr app=0 all=0
+01:38:32 return am_crash app=0 all=5
+01:38:32 return load 4.05 4.15 2.86 1/1655 7799 MemAvailable:    1489448 kB
+01:41:21 rotate duration=168.98 exit=0
+01:41:21 rotate Total frames rendered: 1045
+01:41:21 rotate Janky frames: 194 (18.56%)
+01:41:21 rotate 50th percentile: 9ms
+01:41:21 rotate 90th percentile: 34ms
+01:41:21 rotate 95th percentile: 81ms
+01:41:21 rotate 99th percentile: 101ms
+01:41:22 rotate am_anr app=0 all=0
+01:41:22 rotate am_crash app=0 all=0
+01:41:22 rotate load 1.19 2.90 2.59 1/1699 9288 MemAvailable:    1460736 kB
+01:41:38 capture fps 60.000004
+01:41:38 capture exit-reasons debug 10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10
+01:41:38 capture exit-reasons capture
+01:41:38 capture begin
+01:55:32 MESH_LAB_OK 10  submitted_ms=1868 home_ms=9656 en-0=9695 en-1=9819 en-2=9921 en-3=10024 en-4=10128 ar-0=10288 ar-1=10383 ar-2=10472 ar-3=10686 ar-4=10768 unlock_ms=10861 unlocked_ms=16980 pause_safe_ms=832594
+01:55:32 endurance am_anr app=0 all=0
+01:55:32 endurance am_crash app=0 all=0
+01:55:32 endurance load 1.51 1.49 1.88 2/1739 10337 MemAvailable:    1464952 kB
+01:55:39 MESH_MIGRATION_OK restore
+01:55:39 restore am_anr app=0 all=0
+01:55:39 restore am_crash app=0 all=0
+01:55:39 restore load 1.55 1.50 1.88 1/1740 10412 MemAvailable:    1478916 kB
+01:55:42 MESH_MIGRATION_OK reopen
+01:55:42 reopen am_anr app=0 all=0
+01:55:42 reopen am_crash app=0 all=0
+01:55:42 reopen load 1.58 1.51 1.88 1/1740 10446 MemAvailable:    1458040 kB
+01:55:42 system_and_app_strictmode 10
+01:55:42 capture exit-reasons debug 10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10
+01:55:42 capture exit-reasons capture 10,10,10
+01:57:07 extra1 duration=84.42 exit=1
+01:57:07 extra1 Total frames rendered: 247
+01:57:07 extra1 Janky frames: 68 (27.53%)
+01:57:07 extra1 50th percentile: 24ms
+01:57:07 extra1 90th percentile: 61ms
+01:57:07 extra1 95th percentile: 89ms
+01:57:07 extra1 99th percentile: 500ms
+01:57:07 extra1 am_anr app=0 all=0
+01:57:07 extra1 am_crash app=0 all=0
+01:57:07 extra1 load 2.15 1.76 1.94 1/1814 11311 MemAvailable:    1436816 kB
+01:58:32 extra2 duration=84.77 exit=1
+01:58:33 extra2 Total frames rendered: 244
+01:58:33 extra2 Janky frames: 75 (30.74%)
+01:58:33 extra2 50th percentile: 22ms
+01:58:33 extra2 90th percentile: 65ms
+01:58:33 extra2 95th percentile: 85ms
+01:58:33 extra2 99th percentile: 400ms
+01:58:33 extra2 am_anr app=0 all=0
+01:58:33 extra2 am_crash app=0 all=0
+01:58:33 extra2 load 3.94 2.48 2.18 1/1849 12122 MemAvailable:    1469576 kB
+01:59:58 extra3 duration=84.84 exit=1
+01:59:58 extra3 Total frames rendered: 248
+01:59:58 extra3 Janky frames: 71 (28.63%)
+01:59:58 extra3 50th percentile: 24ms
+01:59:58 extra3 90th percentile: 61ms
+01:59:58 extra3 95th percentile: 85ms
+01:59:58 extra3 99th percentile: 400ms
+01:59:58 extra3 am_anr app=0 all=0
+01:59:58 extra3 am_crash app=0 all=0
+01:59:59 extra3 load 3.49 2.89 2.36 1/1881 12932 MemAvailable:    1431192 kB
+02:01:23 extra4 duration=84.44 exit=1
+02:01:23 extra4 Total frames rendered: 243
+02:01:23 extra4 Janky frames: 68 (27.98%)
+02:01:23 extra4 50th percentile: 21ms
+02:01:23 extra4 90th percentile: 57ms
+02:01:23 extra4 95th percentile: 85ms
+02:01:23 extra4 99th percentile: 350ms
+02:01:24 extra4 am_anr app=0 all=0
+02:01:24 extra4 am_crash app=0 all=0
+02:01:24 extra4 load 2.59 2.80 2.38 1/1905 13737 MemAvailable:    1468160 kB
+02:02:48 extra5 duration=84.34 exit=1
+02:02:48 extra5 Total frames rendered: 258
+02:02:48 extra5 Janky frames: 80 (31.01%)
+02:02:48 extra5 50th percentile: 24ms
+02:02:48 extra5 90th percentile: 65ms
+02:02:48 extra5 95th percentile: 93ms
+02:02:48 extra5 99th percentile: 300ms
+02:02:49 extra5 am_anr app=0 all=0
+02:02:49 extra5 am_crash app=0 all=0
+02:02:49 extra5 load 3.00 3.00 2.49 1/1924 14532 MemAvailable:    1430968 kB
+02:04:14 extra6 duration=84.52 exit=1
+02:04:14 extra6 Total frames rendered: 252
+02:04:14 extra6 Janky frames: 71 (28.17%)
+02:04:14 extra6 50th percentile: 22ms
+02:04:14 extra6 90th percentile: 61ms
+02:04:14 extra6 95th percentile: 81ms
+02:04:14 extra6 99th percentile: 400ms
+02:04:14 extra6 am_anr app=0 all=0
+02:04:14 extra6 am_crash app=0 all=0
+02:04:14 extra6 load 2.69 2.98 2.53 1/1936 15320 MemAvailable:    1439684 kB

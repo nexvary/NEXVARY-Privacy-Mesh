@@ -1,0 +1,17 @@
+Ran 15 tests in 0.061s
+OK
+Ran 20 tests in 0.012s
+OK
+WARNING: BuildType(internalRc): resValue 'string/app_name' value is being replaced.
+BUILD SUCCESSFUL in 9s
+WARNING: BuildType(internalRc): resValue 'string/app_name' value is being replaced.
+WARNING: We recommend using a newer Android Gradle plugin to use compile SDK version 37.2
+BUILD SUCCESSFUL in 1m 8s
+155 actionable tasks: 155 executed
+Verification successful
+Native inventory, GeoIP tables, ZIP and 64-bit ELF alignment verified (static)
+Native inventory, GeoIP tables, ZIP and 64-bit ELF alignment verified (static)
+Native inventory, GeoIP tables, ZIP and 64-bit ELF alignment verified (static)
+e5ff02894af65dea9bb30c4cc0f542289ee8fb77
+{'tests': 57, 'failures': 0, 'errors': 0, 'skipped': 0}
+Unsigned differences vs tested product ['META-INF/version-control-info.textproto']

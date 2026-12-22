@@ -1,0 +1,7 @@
+20:07:23 booted, airplane enabled. page 4096, animator null
+20:18:26 pair: launch_events=104, system+app_events=0, Mesh_events=0
+20:18:52 MESH_LAB_OK 10  submitted_ms=2519 home_ms=12917 en-0=12995 en-1=13110 en-2=13219 en-3=13314 en-4=13444 ar-0=13626 ar-1=13728 ar-2=13840 ar-3=13948 ar-4=14173 unlock_ms=14747 unlocked_ms=22638
+20:18:59 MESH_MIGRATION_OK restore
+20:19:02 MESH_MIGRATION_OK reopen
+20:19:02 after views and migration: launch_events=104, system+app_events=0, Mesh_events=0
+20:19:02 FINISHED
