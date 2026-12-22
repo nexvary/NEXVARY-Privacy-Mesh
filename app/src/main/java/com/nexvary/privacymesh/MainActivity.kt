@@ -21,6 +21,8 @@ import com.nexvary.privacymesh.R.string as S
 class MainActivity : Activity() {
     companion object {
         // Serialize persistent operations across Activity recreation; keep connectivity away from this lane.
+        // Main-thread hint only. Never cache credentials, key handles or unlocked state.
+        private var knownLogin: Pair<String?,Boolean>? = null
         private val disk = Executors.newSingleThreadExecutor()
         private val worker by lazy { Executors.newFixedThreadPool(3) }
         private val monitor by lazy { Executors.newSingleThreadExecutor() }
@@ -96,7 +98,10 @@ class MainActivity : Activity() {
                 .detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build())
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
+        // Edge to edge is enforced from target 35. Older versions need the explicit opt-in.
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT in 30..34) window.setDecorFitsSystemWindows(false)
         @Suppress("DEPRECATION")
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -108,6 +113,11 @@ class MainActivity : Activity() {
         restoreY = savedInstanceState?.getInt("offset") ?: 0
         // Start the storage task before inflating the first view. Its callback runs on
         // the next main-loop turn, after resume, or is discarded on pause.
+        knownLogin?.let { (lang,night) ->
+            renderAppearance(lang,night)
+            loginForm(true)
+            return
+        }
         prepareLogin()
         // Draw one opaque, non-sensitive placeholder. No spinner competing with Keystore.
         setContentView(TextView(this).apply {
@@ -124,6 +134,11 @@ class MainActivity : Activity() {
     override fun onBackPressed() { back() }
 
     private fun back() {
+        if (pendingPin != null) {
+            shield()
+            login()
+            return
+        }
         val cancel = cancelAction
         when {
             cancel != null -> cancel()
@@ -155,8 +170,10 @@ class MainActivity : Activity() {
 
     private var preparing = -1L
     private fun prepareLogin() {
-        preparing = epoch
+        val ticket = epoch
+        preparing = ticket
         async(true,{
+            check(ticket == epoch)
             val prefs = applicationContext.getSharedPreferences("ui",MODE_PRIVATE)
             Triple(prefs.getString("lang",null), prefs.getBoolean("dark",true), vault.exists())
         }) { (lang,night,existing) ->
@@ -235,6 +252,7 @@ class MainActivity : Activity() {
             context.getSharedPreferences("ui",MODE_PRIVATE).edit().putString("lang",lang)
                 .putBoolean("dark",night).apply()
         }
+        if (knownLogin != null) knownLogin = lang to night
         renderAppearance(lang,night)
         if (state == null) login() else show(page)
     }
@@ -246,7 +264,15 @@ class MainActivity : Activity() {
         // Static accessible status keeps the renderer idle during expensive local work.
     }
 
-    private fun canvas() {
+    private val navigation = ArrayList<Button>(5)
+    private var headerCount = 1
+
+    private fun canvas(keepTabs: Boolean = false) {
+        val reuse = keepTabs && tabsVisible && scroll.context === ui
+        if (!reuse) {
+            navigation.clear()
+            headerCount = 1
+        }
         loginInput?.text?.clear()
         loginInput = null
         epoch++
@@ -258,8 +284,8 @@ class MainActivity : Activity() {
         tabsVisible = false
         cancelAction = null
         if (::scroll.isInitialized && scroll.context === ui) {
-            // Keep only the non-sensitive brand heading. Never reuse fields across pages.
-            column.removeViews(1, column.childCount - 1)
+            // Only non-sensitive headings and tab buttons survive a page switch.
+            column.removeViews(headerCount, column.childCount - headerCount)
             scroll.scrollTo(0,0)
             return
         }
@@ -376,12 +402,14 @@ class MainActivity : Activity() {
     }
 
     private fun login() {
+        if (knownLogin != null) return loginForm(true)
         canvas()
         progress(S.opening)
         async(true,{ vault.exists() }) { loginForm(it) }
     }
 
     private fun loginForm(existing: Boolean) {
+        if (existing) knownLogin = languageCode to dark
         canvas()
         say(S.migration)
         val pin = field(S.pin,12).apply {
@@ -390,7 +418,7 @@ class MainActivity : Activity() {
         }
         loginInput = pin
         act(if (existing) S.unlock else S.create) {
-            if (!foreground || loginInput !== pin) return@act
+            if (!foreground || loginInput !== pin || pendingPin != null) return@act
             val request = System.nanoTime()
             val input = measured(Phase.INPUT) {
                 val value = pin.text
@@ -417,6 +445,7 @@ class MainActivity : Activity() {
                 when (result) {
                     is Access.Open -> {
                         measured(Phase.UI) {
+                            knownLogin = languageCode to dark
                             state = result.record
                             watchNetwork()
                             resumePicker()
@@ -446,30 +475,37 @@ class MainActivity : Activity() {
     private fun show(index: Int) {
         val record = state ?: return
         page = index
-        canvas()
+        canvas(keepTabs = true)
         tabsVisible = true
-        val config = ui.resources.configuration
-        val perLine = when {
-            config.screenWidthDp / config.fontScale >= 610 -> 5
-            config.screenWidthDp / config.fontScale >= 310 -> 3
-            else -> 2
-        }
-        tabs.withIndex().chunked(perLine).forEach { group ->
-            val row = add(LinearLayout(ui))
-            for ((i,id) in group) {
-                val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
-                    setPadding(dp(4),dp(8),dp(4),dp(8))
-                    isSelected = i == index
-                    if (isSelected) {
-                        setTextColor(accent)
-                        background = card(panel)
-                        setTypeface(null,Typeface.BOLD)
+        if (navigation.isEmpty()) {
+            val config = ui.resources.configuration
+            val perLine = when {
+                config.screenWidthDp / config.fontScale >= 610 -> 5
+                config.screenWidthDp / config.fontScale >= 310 -> 3
+                else -> 2
+            }
+            tabs.withIndex().chunked(perLine).forEach { group ->
+                val row = add(LinearLayout(ui))
+                for ((i,id) in group) {
+                    val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
+                        setPadding(dp(4),dp(8),dp(4),dp(8))
                     }
+                    navigation.add(tab)
+                    row.addView(tab,LinearLayout.LayoutParams(0,-2,1f).apply {
+                        marginStart = dp(2)
+                        marginEnd = dp(2)
+                    })
                 }
-                row.addView(tab,LinearLayout.LayoutParams(0,-2,1f).apply {
-                    marginStart = dp(2)
-                    marginEnd = dp(2)
-                })
+            }
+            headerCount = column.childCount
+        }
+        navigation.forEachIndexed { i, tab ->
+            val selected = i == index
+            if (tab.isSelected != selected) {
+                tab.isSelected = selected
+                tab.setTextColor(if (selected) accent else paper)
+                tab.background = card(if (selected) panel else accent)
+                tab.setTypeface(null,if (selected) Typeface.BOLD else Typeface.NORMAL)
             }
         }
         label(tr(tabs[page]),true)

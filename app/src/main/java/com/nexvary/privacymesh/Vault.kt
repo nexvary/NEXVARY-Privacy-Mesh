@@ -67,17 +67,21 @@ data class State(
 }
 
 // Storage executor only. The lock also covers separate Activities inside this single-process app.
-class Vault(context: Context) {
+class Vault internal constructor(context: Context, slot: Int = 0) {
+    init {
+        require(slot == 0 || (BuildConfig.DEBUG && BuildConfig.APPLICATION_ID.endsWith(".capture") && slot in 1..10))
+    }
+    private val suffix = if (slot == 0) "" else "-$slot"
+    private val alias = "mesh-v2$suffix"
     private companion object {
         val lock = Any()
-        const val ALIAS = "mesh-v2"
     }
 
-    private val file by lazy { VaultFile(File(context.noBackupFilesDir,"vault2")) }
+    private val file by lazy { VaultFile(File(context.noBackupFilesDir,"vault2$suffix")) }
     private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
-    fun exists(): Boolean = synchronized(lock) { file.exists() || store().containsAlias(ALIAS) }
-    private fun key() = measured(Phase.STORE) { store().getKey(ALIAS,null) as SecretKey }
+    fun exists(): Boolean = synchronized(lock) { file.exists() || store().containsAlias(alias) }
+    private fun key() = measured(Phase.STORE) { store().getKey(alias,null) as SecretKey }
 
     // One transaction and one transient Keystore handle. Never cache a key between attempts.
     internal fun unlock(pin: CharArray): Access = synchronized(lock) {
@@ -98,7 +102,7 @@ class Vault(context: Context) {
         val initial = State().event(Event.CREATED)
         val state = initial.copy(verifier = initial.hash(pin))
         val generator = KeyGenerator.getInstance("AES","AndroidKeyStore")
-        generator.init(KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+        generator.init(KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes("GCM").setEncryptionPaddings("NoPadding").setKeySize(256).build())
         return persist(state, measured(Phase.STORE) { generator.generateKey() })
     }
@@ -135,7 +139,10 @@ class Vault(context: Context) {
             cipher.init(Cipher.DECRYPT_MODE,handle,GCMParameterSpec(128,bytes,0,12))
             val plain = measured(Phase.DECRYPT_AND_VERIFY) { cipher.doFinal(bytes,12,bytes.size-12) }
             try {
-                val text = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(plain)).toString()
+                val chars = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(plain))
+                val text = try { chars.toString() } finally {
+                    if (chars.hasArray()) chars.array().fill(0.toChar())
+                }
                 measured(Phase.PARSE) { parse(JSONObject(text), revision).also { validate(it) } }
             } finally { plain.fill(0) }
         }
@@ -144,7 +151,9 @@ class Vault(context: Context) {
     private fun validate(state: State) {
         Backup.validate(Snapshot(state.id,state.contacts))
         require(state.days in setOf(7,30,90,365))
-        require(state.salt.isNotEmpty() && Base64.getDecoder().decode(state.verifier).size == 32)
+        require(state.salt.isNotEmpty())
+        val checkBytes = Base64.getDecoder().decode(state.verifier)
+        try { require(checkBytes.size == 32) } finally { checkBytes.fill(0) }
         require(state.gate.failures in 0..10 && state.gate.until >= 0)
         require(state.events.size <= 100)
     }

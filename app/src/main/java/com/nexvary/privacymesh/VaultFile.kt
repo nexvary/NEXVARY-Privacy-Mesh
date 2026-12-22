@@ -36,7 +36,7 @@ internal class VaultFile(
     private fun boundedRead(file: File): ByteArray {
         require(file.isFile && file.length() in 29L..1048576L)
         val bytes = ByteArray(file.length().toInt())
-        file.inputStream().buffered().use { input ->
+        file.inputStream().use { input ->
             java.io.DataInputStream(input).readFully(bytes)
             check(input.read() == -1)
         }
