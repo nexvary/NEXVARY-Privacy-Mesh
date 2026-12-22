@@ -1,0 +1,16 @@
+23:12:57 starting MeshR36
+23:15:34 booted, airplane enabled. page 4096, animator null
+23:16:19 initial am_anr app=0 all=3
+23:16:19 initial am_crash app=0 all=5
+23:16:19 initial load 11.25 4.26 1.57 4/1517 2537 MemAvailable:    1470436 kB
+23:16:19 System dialog before run
+23:16:27 System dialog before run
+23:16:36 System dialog before run
+23:16:44 System dialog before run
+23:16:52 System dialog before run
+23:17:00 System dialog before run
+23:17:09 System dialog before run
+23:17:17 System dialog before run
+23:17:25 System dialog before run
+23:17:33 System dialog before run
+23:17:44 FAILED Guest not ready

@@ -1,0 +1,10 @@
+lib,offset,address,align,congruent16k
+lib/arm64-v8a/libtor.so,0x000000,0x0000000000000000,0x4000,True
+lib/arm64-v8a/libtor.so,0x6bef60,0x00000000006c2f60,0x4000,True
+lib/arm64-v8a/libtor.so,0x719168,0x0000000000721168,0x4000,True
+lib/armeabi-v7a/libtor.so,0x000000,0x00000000,0x1000,False
+lib/armeabi-v7a/libtor.so,0x630bd0,0x00631bd0,0x1000,False
+lib/armeabi-v7a/libtor.so,0x661ca0,0x00663ca0,0x1000,False
+lib/x86_64/libtor.so,0x000000,0x0000000000000000,0x4000,True
+lib/x86_64/libtor.so,0x78c4c0,0x00000000007904c0,0x4000,True
+lib/x86_64/libtor.so,0x7e8b80,0x00000000007f0b80,0x4000,True

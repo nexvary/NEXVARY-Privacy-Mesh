@@ -1,0 +1,17 @@
+package: name='com.nexvary.privacymesh.internal' versionCode='37' versionName='1.1.0-RC1.2' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'26'
+targetSdkVersion:'35'
+Verification successful
+minSdkVersion:'26'
+targetSdkVersion:'35'
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Number of signers: 1
+V3.0 Signer: certificate SHA-256 digest: ca76514fe15e22648dd38c2c76861744c45be6b1cda812c1f9c16108cc28daff
+V3.0 Signer: key algorithm: RSA
+V3.0 Signer: key size (bits): 3072
+Number of signers: 1

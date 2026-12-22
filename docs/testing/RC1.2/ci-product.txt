@@ -1,0 +1,24 @@
+Ran 12 tests in 0.082s
+OK
+Ran 20 tests in 0.012s
+OK
+WARNING: BuildType(internalRc): resValue 'string/app_name' value is being replaced.
+BUILD SUCCESSFUL in 9s
+WARNING: BuildType(internalRc): resValue 'string/app_name' value is being replaced.
+WARNING: We recommend using a newer Android Gradle plugin to use compile SDK version 37.2
+BUILD SUCCESSFUL in 1m 5s
+155 actionable tasks: 155 executed
+Verification successful
+Native inventory, GeoIP tables, ZIP and 64-bit ELF alignment verified (static)
+Native inventory, GeoIP tables, ZIP and 64-bit ELF alignment verified (static)
+Native inventory, GeoIP tables, ZIP and 64-bit ELF alignment verified (static)
+f6f48432843be90ee6b428ae5dd68d1ca4fed7f2
+f3c66c2db7ae4c97e0e5f1af673dcc898d002d70bd0a9a4370ee93fccff200d4  app/build/outputs/apk/debug/app-debug.apk
+639bae509ec9c809c2c032aeb0a8517f64d72dbd45b60b4457a58bfcf23120d0  app/build/outputs/apk/internalRc/app-internalRc-unsigned.apk
+d2c197f37bd37f5b5a47c3ac57e95545cf9ae5edadb50e7b4163829bc4b4f3f5  app/build/outputs/apk/release/app-release-unsigned.apk
+dd60458fd6843ab7f70ceb4715af6f968075669d9a491910cbce2c6d3e02653e  ../repro-internal.apk
+SAME_SIGNED
+Native inventory, GeoIP tables, ZIP and 64-bit ELF alignment verified (static)
+{'tests': 57, 'failures': 0, 'errors': 0, 'skipped': 0}
+lint-results-debug.xml Counter({'Warning': 18})
+lint-results-release.xml Counter({'Warning': 18})
