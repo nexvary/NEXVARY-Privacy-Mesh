@@ -145,5 +145,18 @@ class QualificationMetrics(unittest.TestCase):
             self.assertEqual([1,0,1,''],record[4:8])
 
 
+class TcgEventTest(unittest.TestCase):
+    def test_display_matching_drops_previous_session_and_duplicates(self):
+        from rc13_tcg import displays
+        row = dict(trial="cold",total_ms="15000",elapsed_s="30",shell_ms="25000")
+        shown = dict(timestamp="08:00:20.000",phase="Displayed",ms="15000")
+        ready = dict(timestamp="08:00:21.500",phase="Fully drawn",ms="16500")
+        self.assertEqual({0:(15000,16500)},displays(28800,[row],[shown,ready]))
+        self.assertEqual({},displays(28800,[row,row],[shown,ready]))
+        self.assertEqual({},displays(28800,[row],[shown,ready,shown,ready]))
+        self.assertEqual({},displays(28800,[row],[dict(shown,timestamp="07:59:57.000"),ready]))
+        self.assertEqual({},displays(28800,[row],[shown,dict(ready,ms="1")]))
+
+
 if __name__ == "__main__":
     unittest.main()
