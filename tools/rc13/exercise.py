@@ -17,15 +17,15 @@ def instrument(mode):
  mark(result[:460])
  health(mode)
  return '_OK' in result
-if not (w/'candidate-capture.txt').exists() or 'BUILD SUCCESSFUL' not in (w/'candidate-capture.txt').read_text(errors='ignore').replace('\0',''):
+if not (w/'Build/candidate-capture.txt').exists() or 'BUILD SUCCESSFUL' not in (w/'Build/candidate-capture.txt').read_text(errors='ignore').replace('\0',''):
  mark('waiting for common test instrumentation')
  for step in range(120):
-  if (w/'candidate-capture.txt').exists() and 'BUILD SUCCESSFUL' in (w/'candidate-capture.txt').read_text(errors='ignore').replace('\0',''):break
+  if (w/'Build/candidate-capture.txt').exists() and 'BUILD SUCCESSFUL' in (w/'Build/candidate-capture.txt').read_text(errors='ignore').replace('\0',''):break
   time.sleep(7)
 ready()
 assert sh('cmd connectivity airplane-mode')=='enabled'
 assert not sh('pm list packages '+cap)
-for file in [w/'Source'/'app/build/outputs/apk/debug/app-debug.apk',w/'Source/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']:
+for file in [w/'Retrieved'/'app/build/outputs/apk/debug/app-debug.apk',w/'Retrieved/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']:
  assert 'Success' in device('install',file,timeout=200)
 time.sleep(15)
 ready()
@@ -84,7 +84,7 @@ readmetrics()
 if ok:
  for lang in ('en','ar'):
   for n in range(5):extract(f'{lang}-{n}.png')
- if instrument('restore') and instrument('reopen') and instrument('seed'):instrument('check-records')
+ if instrument('recreate') and instrument('restore') and instrument('reopen') and instrument('seed'):instrument('check-records')
 extra_health()
 health('post')
 mark(f'workload_s={time.monotonic()-start:.1f}')

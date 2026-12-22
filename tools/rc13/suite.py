@@ -104,11 +104,12 @@ with (out/'status.txt').open('a',encoding='utf-8') as f:
     ready()
     sh('dumpsys gfxinfo '+pkg+' reset')
     t=time.monotonic()
-    p=sp.run([sys.executable,'-B','Source/tools/lab35.py','--emulator',serial,'--api',str(api),'--dedicated-offline-lab','--settle-home','--output',str(out/(name+'.csv')),'--counts',*map(str,counts),'--stop-after','6'],stdout=f,stderr=f,timeout=2400)
+    p=sp.run([sys.executable,'-B','Retrieved/tools/lab35.py','--emulator',serial,'--api',str(api),'--dedicated-offline-lab','--settle-home','--output',str(out/(name+'.csv')),'--counts',*map(str,counts),'--stop-after','6'],stdout=f,stderr=f,timeout=2400)
     mark(f'{name} duration={time.monotonic()-t:.2f} exit={p.returncode}')
     frames(name)
     health(name)
-   for code,apk in [(36,old/'base.apk'),(37,old/'candidate.apk'),(38,w/'candidate.apk')]:
+   for code,apk in [(36,old/'base.apk'),(37,old/'candidate.apk'),(38,w/'Build/candidate.apk')]:
+    if code==38:assert hashlib.sha256(apk.read_bytes()).hexdigest()=="11260d5d0b449b3498638d4256893e60cf09b47081d819ccd48dfa759529339e"
     if code!=36:
      assert 'Success' in device('install','-r',apk,timeout=200)
      time.sleep(8)
