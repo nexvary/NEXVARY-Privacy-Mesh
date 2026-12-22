@@ -97,6 +97,20 @@ class ClassifierTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compare([changed], events, 37)
 
+    def test_archived_pairs_skip_unrelated_events_and_trials(self):
+        from rc12_metrics import collect
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'display.csv').write_text('build,phase,ms\n35,Displayed,1\n36,Displayed,20\n36,Fully drawn,31\n')
+            (root/'build-36.csv').write_text('trial,launch_state,total_ms,status\nresume,UNKNOWN,,UNCONFIRMED\ncold,COLD,20,OBSERVED\n')
+            (root/'status.txt').write_text(' submitted_ms=2 home_ms=9 unlock_ms=12 unlocked_ms=18')
+            data = collect(root,36)
+            self.assertEqual(31,data['cold_TTFD_ms'][3])
+            self.assertEqual([1,0,1],data['hot_ms'][:3])
+            self.assertEqual(7,data['create_to_home_ms'][3])
+
     def test_pair_requires_exact_debug_id_and_build(self):
         from lab_pair import identity
         from unittest.mock import patch

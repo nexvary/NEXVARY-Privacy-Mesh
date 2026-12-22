@@ -34,14 +34,26 @@ def collect(root, build):
         total = n if attempts is None else attempts
         series[metric] = [total, n, total - n, *stats(values)]
 
-    launches = read(root, 'launch')
-    events = read(root, 'display')
+    historical = (root/'build-36.csv').is_file()
+    launches = read(root, 'build-36' if historical else 'launch')
+    events = [e for e in read(root, 'display') if e['build']==str(build)]
     compare(launches, events, build)
+    original_rows = launches
+    launches = [r for r in launches if r['trial'] in ('cold','warm')]
     for trial in ('cold', 'warm'):
         for idx, phase in enumerate(('TTID', 'TTFD')):
             values = [int(events[2*i+idx]['ms']) for i, row in enumerate(launches)
                       if row['trial'] == trial and row['launch_state'] == trial.upper()]
             put(trial + '_' + phase + '_ms', values, sum(r['trial'] == trial for r in launches))
+    if historical:
+        rows = [r for r in original_rows if r['trial']=='resume']
+        put('hot_ms', [int(r['total_ms']) for r in rows if r['status']=='OBSERVED'
+                       and r['launch_state']=='HOT' and int(r['total_ms'])>0], len(rows))
+        status = (root/'status.txt').read_text()
+        stamp = lambda role: int(re.search(r' '+role+r'_ms=(\d+)',status)[1])
+        put('create_to_home_ms', [stamp('home')-stamp('submitted')])
+        put('preliminary_unlock_ms', [stamp('unlocked')-stamp('unlock')])
+        return series
     for kind in ('return', 'rotate'):
         rows = read(root, kind)
         confirmed = [r for r in rows if r['status'] == 'OBSERVED' and r['same_pid'] == 'True']
@@ -66,7 +78,45 @@ def collect(root, build):
                              ('rendered', 'Total frames rendered: ')]:
             match = re.search(r' '+kind+' '+substr+r'([0-9.]+)', status)
             put(kind+'_'+key, [float(match[1])] if match else [])
+    ok = re.search(r'MESH_LAB_OK 10 +submitted_ms=(\d+) home_ms=(\d+)', status)
+    if ok:
+        put('create_to_home_ms', [int(ok[2])-int(ok[1])])
+    for phase in ('INPUT', 'QUEUE', 'STORE', 'KDF', 'VERIFY', 'READ', 'DECRYPT_AND_VERIFY',
+                  'PARSE', 'WRITE', 'UI', 'VISIBLE', 'READY', 'FEEDBACK'):
+        put('capture_'+phase+'_ms', [int(x['us'])/1000 for x in read(root,'timing') if x['phase']==phase])
+    for field in ('threads','fd','rss'):
+        put('capture_'+field,[int(x[field]) for x in samples if int(x[field])>0])
+    if (root/'stress.csv').exists():
+        rows = read(root,'stress')
+        for trial in ('cold','warm','resume','rotate'):
+            batch = [r for r in rows if r['trial']==trial]
+            key = 'shell_ms' if trial=='rotate' else 'total_ms'
+            put('stress_'+trial+'_'+key, [int(r[key]) for r in batch if r['status']=='OBSERVED'
+                                        and r[key].isdigit() and int(r[key]) > 0],len(batch))
     return series
+
+
+def paired(root):
+    """Use a fresh 36 install then its 37 update, with 30 of each launch state."""
+    first = read(root, 'display')
+    later = read(root, 'next')
+    table = {}
+    for code, name in [(36,'launch'), (37,'second')]:
+        rows = read(root,name)
+        events = first if code==36 else later[-2*len(rows):]
+        if code==37:
+            before = {e['timestamp'] for e in first}
+            if any(e['timestamp'] in before for e in events):
+                raise ValueError('Old event in new launch sequence')
+        compare(rows, events, code)
+        for kind in ('cold','warm'):
+            for j, metric in enumerate(('TTID','TTFD')):
+                values = [int(events[2*i+j]['ms']) for i,r in enumerate(rows)
+                          if r['trial']==kind and r['launch_state']==kind.upper()]
+                if len(values)!=30:
+                    raise ValueError('Incomplete same-guest series')
+                table[code,kind+'_'+metric+'_ms'] = [30,30,0,*stats(values)]
+    return table
 
 
 def main(folder):
@@ -75,14 +125,24 @@ def main(folder):
     for api in (35, 36):
         base = collect(folder/f'old{api}', 36)
         current = collect(folder/f'new{api}', 37)
-        for metric, old in base.items():
-            new = current[metric]
+        missing = [0,0,0] + stats([])
+        for metric in dict.fromkeys([*base,*current]):
+            old = base.get(metric,missing)
+            new = current.get(metric,missing)
+            # Separate guests had different host loads and background activity.
             delta = ''
-            if (api == 36 and old[3] and new[3] != '' and old[:3] == new[:3] and not old[2]
-                    and old[1] >= 30 and not any(w in metric for w in ('ring', 'shell', 'capture'))):
-                delta = round(100*(old[3]-new[3])/old[3], 2)
-            writer.writerow(['WHPX', api, 36, metric, *old, ''])
-            writer.writerow(['WHPX', api, 37, metric, *new, delta])
+            if old[0]:
+                writer.writerow(['WHPX_archive' if (folder/f'old{api}'/'build-36.csv').exists() else 'WHPX', api, 36, metric, *old, ''])
+            if new[0]:
+                writer.writerow(['WHPX', api, 37, metric, *new, delta])
+
+        root = folder/f'pair{api}'
+        if (root/'next.csv').is_file():
+            paired_values = paired(root)
+            for (build,key),values in paired_values.items():
+                ref = paired_values[36,key][3]
+                pct = round(100*(ref-values[3])/ref,2) if build==37 and ref else ''
+                writer.writerow(['WHPX_same_guest',api,build,key,*values,pct])
 
 
 if __name__ == '__main__':
