@@ -312,7 +312,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 30) {
             val bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(if (night) 0 else bars,bars)
+            window.insetsController?.setSystemBarsAppearance(if (dark) 0 else bars,bars)
         }
         label("NEXVARY  /  MESH",true)
     }
