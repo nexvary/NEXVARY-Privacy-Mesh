@@ -1,0 +1,24 @@
+94b44f805b81171a2af7dbcb6f80b9bb81983c0ed5472c937d320ab5d4a7fcc2  Build38-Internal.apk
+package: name='com.nexvary.privacymesh.internal' versionCode='38' versionName='1.1.0-RC1.3' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'26'
+targetSdkVersion:'35'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Verification successful
+minSdkVersion:'26'
+targetSdkVersion:'35'
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V3.0 Signer: certificate DN: CN=NEXVARY Internal Lab, O=NEXVARY Inc.
+V3.0 Signer: certificate SHA-256 digest: ca76514fe15e22648dd38c2c76861744c45be6b1cda812c1f9c16108cc28daff
+V3.0 Signer: key algorithm: RSA
+V3.0 Signer: key size (bits): 3072
+Number of signers: 1

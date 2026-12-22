@@ -1,0 +1,28 @@
+14:16:19 starting MeshR35
+14:17:53 booted, airplane enabled. page 4096, animator null
+14:18:38 initial am_anr app=0 all=2
+14:18:38 initial am_crash app=0 all=3
+14:18:38 initial load 8.28 3.00 1.08 1/1390 2302 MemAvailable:    1576792 kB
+14:18:39 debug ef713e545b5f04c766c2484f4459e9110d090117b511f017ca7de3c7a512fc0b
+14:21:49 launch duration=180.28 exit=0
+14:21:49 launch Total frames rendered: 10
+14:21:49 launch Janky frames: 9 (90.00%)
+14:21:49 launch 50th percentile: 200ms
+14:21:49 launch 90th percentile: 550ms
+14:21:49 launch 95th percentile: 550ms
+14:21:49 launch 99th percentile: 550ms
+14:21:49 launch am_anr app=0 all=2
+14:21:49 launch am_crash app=0 all=3
+14:21:50 launch load 5.61 4.28 1.95 2/1410 4540 MemAvailable:    1573040 kB
+14:21:50 debug 9542d54941dd41c50222396504b659e1fd1c107819fd44cd627ef57196eac08c
+14:24:55 second duration=174.75 exit=0
+14:24:55 second Total frames rendered: 21
+14:24:55 second Janky frames: 7 (33.33%)
+14:24:55 second 50th percentile: 25ms
+14:24:55 second 90th percentile: 300ms
+14:24:55 second 95th percentile: 500ms
+14:24:55 second 99th percentile: 550ms
+14:24:55 second am_anr app=0 all=2
+14:24:55 second am_crash app=0 all=3
+14:24:55 second load 4.42 4.51 2.48 1/1407 6691 MemAvailable:    1568184 kB
+14:24:56 FINISHED

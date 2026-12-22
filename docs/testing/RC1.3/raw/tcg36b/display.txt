@@ -1,0 +1,204 @@
+Displayed 17s108ms
+Fully drawn 17s603ms
+Displayed 2s464ms
+Fully drawn 2s464ms
+Displayed 9s107ms
+Fully drawn 9s107ms
+Displayed 2s954ms
+Fully drawn 2s954ms
+Displayed 6s52ms
+Fully drawn 6s189ms
+Displayed 1s610ms
+Fully drawn 1s843ms
+Displayed 8s36ms
+Fully drawn 8s61ms
+Displayed 3s471ms
+Fully drawn 3s529ms
+Displayed 8s605ms
+Fully drawn 8s750ms
+Displayed 2s227ms
+Fully drawn 2s246ms
+Displayed 7s352ms
+Fully drawn 7s461ms
+Displayed 2s538ms
+Fully drawn 2s538ms
+Displayed 9s298ms
+Fully drawn 9s485ms
+Displayed 1s820ms
+Fully drawn 1s820ms
+Displayed 11s928ms
+Fully drawn 12s582ms
+Displayed 1s757ms
+Fully drawn 1s918ms
+Displayed 9s855ms
+Fully drawn 9s970ms
+Displayed 1s556ms
+Fully drawn 2s80ms
+Displayed 8s720ms
+Fully drawn 8s827ms
+Displayed 1s948ms
+Fully drawn 1s948ms
+Displayed 8s729ms
+Fully drawn 9s807ms
+Displayed 3s462ms
+Fully drawn 3s462ms
+Displayed 17s260ms
+Fully drawn 17s622ms
+Displayed 3s752ms
+Fully drawn 4s427ms
+Displayed 11s299ms
+Fully drawn 11s514ms
+Displayed 2s995ms
+Fully drawn 3s96ms
+Displayed 10s740ms
+Fully drawn 11s89ms
+Displayed 3s23ms
+Fully drawn 4s500ms
+Displayed 6s627ms
+Fully drawn 6s749ms
+Displayed 1s256ms
+Fully drawn 1s256ms
+Displayed 6s936ms
+Fully drawn 7s18ms
+Displayed 2s705ms
+Fully drawn 2s868ms
+Displayed 14s313ms
+Fully drawn 14s727ms
+Displayed 2s399ms
+Fully drawn 2s399ms
+Displayed 8s40ms
+Fully drawn 8s451ms
+Displayed 1s391ms
+Fully drawn 3s891ms
+Displayed 11s64ms
+Fully drawn 11s295ms
+Displayed 3s321ms
+Fully drawn 5s196ms
+Displayed 9s642ms
+Fully drawn 12s77ms
+Displayed 1s845ms
+Fully drawn 1s845ms
+Displayed 7s371ms
+Fully drawn 7s485ms
+Displayed 1s765ms
+Fully drawn 2s18ms
+Displayed 11s676ms
+Fully drawn 12s328ms
+Displayed 2s609ms
+Fully drawn 2s609ms
+Displayed 8s392ms
+Fully drawn 8s473ms
+Displayed 1s978ms
+Fully drawn 1s978ms
+Displayed 9s108ms
+Fully drawn 9s875ms
+Displayed 1s552ms
+Fully drawn 1s683ms
+Displayed 11s513ms
+Fully drawn 11s665ms
+Displayed 2s991ms
+Fully drawn 2s991ms
+Displayed 8s540ms
+Fully drawn 8s701ms
+Displayed 1s494ms
+Fully drawn 1s577ms
+Displayed 13s428ms
+Fully drawn 13s774ms
+Displayed 5s191ms
+Fully drawn 5s277ms
+Displayed 8s109ms
+Fully drawn 8s276ms
+Displayed 1s813ms
+Fully drawn 1s813ms
+Displayed 18s364ms
+Fully drawn 18s427ms
+Displayed 3s651ms
+Fully drawn 4s170ms
+Displayed 7s655ms
+Fully drawn 7s762ms
+Displayed 1s748ms
+Fully drawn 1s911ms
+Displayed 15s755ms
+Fully drawn 16s755ms
+Displayed 3s521ms
+Fully drawn 5s288ms
+Displayed 7s19ms
+Fully drawn 7s302ms
+Displayed 1s988ms
+Fully drawn 1s988ms
+Displayed 15s312ms
+Fully drawn 15s422ms
+Displayed 2s509ms
+Fully drawn 2s835ms
+Displayed 15s253ms
+Fully drawn 15s325ms
+Displayed 2s73ms
+Fully drawn 2s120ms
+Displayed 19s318ms
+Fully drawn 19s603ms
+Displayed 1s836ms
+Fully drawn 1s956ms
+Displayed 6s641ms
+Fully drawn 6s729ms
+Displayed 1s980ms
+Fully drawn 1s980ms
+Displayed 12s466ms
+Fully drawn 12s572ms
+Displayed 1s904ms
+Fully drawn 2s12ms
+Displayed 9s229ms
+Fully drawn 9s728ms
+Displayed 2s507ms
+Fully drawn 2s507ms
+Displayed 10s682ms
+Fully drawn 11s161ms
+Displayed 1s729ms
+Fully drawn 2s472ms
+Displayed 5s412ms
+Fully drawn 5s715ms
+Displayed 3s124ms
+Fully drawn 3s124ms
+Displayed 12s499ms
+Fully drawn 12s578ms
+Displayed 2s680ms
+Fully drawn 2s680ms
+Displayed 10s80ms
+Fully drawn 10s377ms
+Displayed 1s506ms
+Fully drawn 1s506ms
+Displayed 7s164ms
+Fully drawn 7s431ms
+Displayed 1s495ms
+Fully drawn 1s495ms
+Displayed 9s263ms
+Fully drawn 9s293ms
+Displayed 2s28ms
+Fully drawn 2s28ms
+Displayed 12s992ms
+Fully drawn 13s56ms
+Displayed 3s438ms
+Fully drawn 3s544ms
+Displayed 12s152ms
+Fully drawn 12s359ms
+Displayed 2s910ms
+Fully drawn 4s665ms
+Displayed 14s489ms
+Fully drawn 14s604ms
+Displayed 2s177ms
+Fully drawn 2s238ms
+Displayed 18s258ms
+Fully drawn 18s447ms
+Displayed 3s314ms
+Fully drawn 3s817ms
+Displayed 7s953ms
+Fully drawn 8s97ms
+Displayed 1s678ms
+Fully drawn 1s783ms
+Displayed 16s23ms
+Fully drawn 16s203ms
+Displayed 4s384ms
+Fully drawn 6s108ms
+Displayed 10s781ms
+Fully drawn 10s949ms
+Displayed 1s958ms
+Fully drawn 2s375ms

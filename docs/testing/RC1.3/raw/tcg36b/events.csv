@@ -1,0 +1,217 @@
+timestamp,phase,ms
+15:38:20.935,Displayed,18120
+15:38:21.088,Fully drawn,18614
+15:38:32.604,Displayed,2356
+15:38:32.801,Fully drawn,2896
+15:41:48.655,Displayed,25699
+15:41:48.657,Fully drawn,25699
+15:42:03.267,Displayed,4748
+15:42:04.457,Fully drawn,5968
+15:45:16.772,Displayed,17453
+15:45:16.972,Fully drawn,18031
+15:45:32.220,Displayed,4328
+15:45:32.473,Fully drawn,4598
+15:48:35.037,Displayed,17108
+15:48:35.420,Fully drawn,17603
+15:48:46.422,Displayed,2464
+15:48:46.422,Fully drawn,2464
+15:50:47.906,Displayed,9107
+15:50:47.940,Fully drawn,9107
+15:50:59.440,Displayed,2954
+15:50:59.441,Fully drawn,2954
+15:52:58.327,Displayed,6052
+15:52:58.343,Fully drawn,6189
+15:53:06.466,Displayed,1610
+15:53:06.698,Fully drawn,1843
+15:54:49.912,Displayed,8036
+15:54:49.969,Fully drawn,8061
+15:55:06.886,Displayed,3471
+15:55:06.962,Fully drawn,3529
+15:57:02.758,Displayed,8605
+15:57:02.877,Fully drawn,8750
+15:57:11.541,Displayed,2227
+15:57:11.542,Fully drawn,2246
+15:59:04.178,Displayed,7352
+15:59:04.193,Fully drawn,7461
+15:59:14.307,Displayed,2538
+15:59:14.308,Fully drawn,2538
+16:01:20.665,Displayed,9298
+16:01:20.755,Fully drawn,9485
+16:01:29.563,Displayed,1820
+16:01:29.564,Fully drawn,1820
+16:03:15.628,Displayed,11928
+16:03:16.089,Fully drawn,12582
+16:03:29.750,Displayed,1757
+16:03:29.920,Fully drawn,1918
+16:05:24.739,Displayed,9855
+16:05:24.784,Fully drawn,9970
+16:05:33.063,Displayed,1556
+16:05:33.640,Fully drawn,2080
+16:07:48.228,Displayed,8720
+16:07:48.346,Fully drawn,8827
+16:07:58.668,Displayed,1948
+16:07:58.669,Fully drawn,1948
+16:09:56.896,Displayed,8729
+16:09:57.858,Fully drawn,9807
+16:10:13.960,Displayed,3462
+16:10:13.966,Fully drawn,3462
+16:12:50.513,Displayed,17260
+16:12:50.826,Fully drawn,17622
+16:13:03.354,Displayed,3752
+16:13:03.985,Fully drawn,4427
+16:15:56.701,Displayed,11299
+16:15:56.840,Fully drawn,11514
+16:16:07.561,Displayed,2995
+16:16:07.648,Fully drawn,3096
+16:18:03.369,Displayed,10740
+16:18:03.648,Fully drawn,11089
+16:18:17.722,Displayed,3023
+16:18:19.184,Fully drawn,4500
+16:20:20.681,Displayed,6627
+16:20:20.700,Fully drawn,6749
+16:20:28.680,Displayed,1256
+16:20:28.680,Fully drawn,1256
+16:22:17.798,Displayed,6936
+16:22:17.822,Fully drawn,7018
+16:22:28.546,Displayed,2705
+16:22:28.657,Fully drawn,2868
+16:24:42.294,Displayed,14313
+16:24:42.626,Fully drawn,14727
+16:24:54.452,Displayed,2399
+16:24:54.453,Fully drawn,2399
+16:26:52.941,Displayed,8040
+16:26:53.066,Fully drawn,8451
+16:27:01.237,Displayed,1391
+16:27:03.730,Fully drawn,3891
+16:29:27.700,Displayed,11064
+16:29:27.860,Fully drawn,11295
+16:29:41.277,Displayed,3321
+16:29:43.175,Fully drawn,5196
+16:32:02.844,Displayed,9642
+16:32:05.124,Fully drawn,12077
+16:32:15.771,Displayed,1845
+16:32:15.814,Fully drawn,1845
+16:34:02.893,Displayed,7371
+16:34:02.924,Fully drawn,7485
+16:34:10.998,Displayed,1765
+16:34:11.276,Fully drawn,2018
+16:36:52.330,Displayed,11676
+16:36:52.588,Fully drawn,12328
+16:37:04.720,Displayed,2609
+16:37:04.762,Fully drawn,2609
+16:39:03.429,Displayed,8392
+16:39:03.586,Fully drawn,8473
+16:39:13.291,Displayed,1978
+16:39:13.354,Fully drawn,1978
+16:41:38.134,Displayed,9108
+16:41:38.791,Fully drawn,9875
+16:41:46.741,Displayed,1552
+16:41:46.897,Fully drawn,1683
+16:43:35.473,Displayed,11513
+16:43:35.567,Fully drawn,11665
+16:43:47.485,Displayed,2991
+16:43:47.534,Fully drawn,2991
+16:46:17.793,Displayed,8540
+16:46:17.883,Fully drawn,8701
+16:46:26.890,Displayed,1494
+16:46:27.038,Fully drawn,1577
+16:48:26.511,Displayed,13428
+16:48:26.759,Fully drawn,13774
+16:48:48.140,Displayed,5191
+16:48:48.232,Fully drawn,5277
+16:50:45.454,Displayed,8109
+16:50:45.572,Fully drawn,8276
+16:50:54.761,Displayed,1813
+16:50:54.765,Fully drawn,1813
+16:52:59.253,Displayed,18364
+16:52:59.255,Fully drawn,18427
+16:53:15.604,Displayed,3651
+16:53:16.120,Fully drawn,4170
+16:55:03.805,Displayed,7655
+16:55:04.002,Fully drawn,7762
+16:55:12.300,Displayed,1748
+16:55:12.464,Fully drawn,1911
+16:57:06.609,Displayed,15755
+16:57:07.460,Fully drawn,16755
+16:57:26.686,Displayed,3521
+16:57:28.513,Fully drawn,5288
+16:59:12.873,Displayed,7019
+16:59:13.069,Fully drawn,7302
+16:59:22.697,Displayed,1988
+16:59:22.698,Fully drawn,1988
+17:01:27.402,Displayed,15312
+17:01:27.422,Fully drawn,15422
+17:01:40.519,Displayed,2509
+17:01:40.805,Fully drawn,2835
+17:03:39.892,Displayed,15253
+17:03:39.894,Fully drawn,15325
+17:03:49.510,Displayed,2073
+17:03:49.557,Fully drawn,2120
+17:06:11.543,Displayed,19318
+17:06:11.729,Fully drawn,19603
+17:06:20.626,Displayed,1836
+17:06:20.746,Fully drawn,1956
+17:08:04.086,Displayed,6641
+17:08:04.200,Fully drawn,6729
+17:08:12.025,Displayed,1980
+17:08:12.026,Fully drawn,1980
+17:10:26.260,Displayed,12466
+17:10:26.308,Fully drawn,12572
+17:10:34.780,Displayed,1904
+17:10:34.848,Fully drawn,2012
+17:12:25.832,Displayed,9229
+17:12:26.253,Fully drawn,9728
+17:12:36.331,Displayed,2507
+17:12:36.332,Fully drawn,2507
+17:14:42.395,Displayed,10682
+17:14:42.757,Fully drawn,11161
+17:14:53.981,Displayed,1729
+17:14:54.774,Fully drawn,2472
+17:16:43.926,Displayed,5412
+17:16:44.022,Fully drawn,5715
+17:16:53.625,Displayed,3124
+17:16:53.625,Fully drawn,3124
+17:19:30.581,Displayed,12499
+17:19:31.228,Fully drawn,12578
+17:19:40.346,Displayed,2680
+17:19:40.357,Fully drawn,2680
+17:21:47.733,Displayed,10080
+17:21:47.829,Fully drawn,10377
+17:21:57.069,Displayed,1506
+17:21:57.069,Fully drawn,1506
+17:24:14.433,Displayed,7164
+17:24:14.505,Fully drawn,7431
+17:24:24.365,Displayed,1495
+17:24:24.365,Fully drawn,1495
+17:26:10.614,Displayed,9263
+17:26:10.666,Fully drawn,9293
+17:26:19.148,Displayed,2028
+17:26:19.159,Fully drawn,2028
+17:28:35.745,Displayed,12992
+17:28:35.746,Fully drawn,13056
+17:28:46.773,Displayed,3438
+17:28:46.885,Fully drawn,3544
+17:30:49.192,Displayed,12152
+17:30:49.304,Fully drawn,12359
+17:31:00.945,Displayed,2910
+17:31:02.600,Fully drawn,4665
+17:33:36.649,Displayed,14489
+17:33:36.710,Fully drawn,14604
+17:33:50.906,Displayed,2177
+17:33:50.941,Fully drawn,2238
+17:36:04.754,Displayed,18258
+17:36:04.770,Fully drawn,18447
+17:36:23.393,Displayed,3314
+17:36:23.897,Fully drawn,3817
+17:38:04.894,Displayed,7953
+17:38:04.960,Fully drawn,8097
+17:38:13.522,Displayed,1678
+17:38:13.630,Fully drawn,1783
+17:40:14.756,Displayed,16023
+17:40:14.838,Fully drawn,16203
+17:40:31.142,Displayed,4384
+17:40:32.887,Fully drawn,6108
+17:42:38.363,Displayed,10781
+17:42:38.366,Fully drawn,10949
+17:42:47.409,Displayed,1958
+17:42:47.820,Fully drawn,2375

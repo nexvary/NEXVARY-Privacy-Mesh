@@ -1,0 +1,1151 @@
+2026-12-22T15:46:30Z
+2973
+           Java Heap:     6280
+         Native Heap:    11412
+               TOTAL:    33832       TOTAL SWAP PSS:        0
+Total frames rendered: 33
+Janky frames: 33 (100.00%)
+2026-12-22T15:47:50Z
+2973
+           Java Heap:     5552
+         Native Heap:     7396
+               TOTAL:    29696       TOTAL SWAP PSS:        0
+Total frames rendered: 42
+Janky frames: 42 (100.00%)
+1
+2026-12-22T15:49:08Z
+2973
+           Java Heap:     5408
+         Native Heap:     7564
+               TOTAL:    29998       TOTAL SWAP PSS:        0
+Total frames rendered: 53
+Janky frames: 53 (100.00%)
+7
+2026-12-22T15:50:26Z
+2973
+           Java Heap:     5236
+         Native Heap:     7496
+               TOTAL:    29751       TOTAL SWAP PSS:        0
+Total frames rendered: 56
+Janky frames: 56 (100.00%)
+8
+2026-12-22T15:51:44Z
+2973
+           Java Heap:     5992
+         Native Heap:     7584
+               TOTAL:    30955       TOTAL SWAP PSS:        0
+Total frames rendered: 68
+Janky frames: 68 (100.00%)
+14
+2026-12-22T15:53:02Z
+2973
+           Java Heap:     6536
+         Native Heap:     7548
+               TOTAL:    31754       TOTAL SWAP PSS:        0
+Total frames rendered: 80
+Janky frames: 80 (100.00%)
+20
+2026-12-22T15:54:20Z
+2973
+           Java Heap:     5824
+         Native Heap:     7564
+               TOTAL:    31241       TOTAL SWAP PSS:        0
+Total frames rendered: 92
+Janky frames: 92 (100.00%)
+26
+2026-12-22T15:55:38Z
+2973
+           Java Heap:     5380
+         Native Heap:     7396
+               TOTAL:    30697       TOTAL SWAP PSS:        0
+Total frames rendered: 101
+Janky frames: 101 (100.00%)
+31
+2026-12-22T15:56:56Z
+2973
+           Java Heap:     6232
+         Native Heap:     7432
+               TOTAL:    31689       TOTAL SWAP PSS:        0
+Total frames rendered: 113
+Janky frames: 113 (100.00%)
+37
+2026-12-22T15:58:14Z
+2973
+           Java Heap:     6628
+         Native Heap:     7484
+               TOTAL:    32239       TOTAL SWAP PSS:        0
+Total frames rendered: 125
+Janky frames: 125 (100.00%)
+43
+2026-12-22T15:59:31Z
+2973
+           Java Heap:     6380
+         Native Heap:     7352
+               TOTAL:    31860       TOTAL SWAP PSS:        0
+Total frames rendered: 128
+Janky frames: 128 (100.00%)
+44
+2026-12-22T16:00:49Z
+2973
+           Java Heap:     5284
+         Native Heap:     7364
+               TOTAL:    30823       TOTAL SWAP PSS:        0
+Total frames rendered: 140
+Janky frames: 140 (100.00%)
+50
+2026-12-22T16:02:07Z
+2973
+           Java Heap:     6336
+         Native Heap:     7376
+               TOTAL:    32046       TOTAL SWAP PSS:        0
+Total frames rendered: 152
+Janky frames: 152 (100.00%)
+56
+2026-12-22T16:03:26Z
+2973
+           Java Heap:     5904
+         Native Heap:     7304
+               TOTAL:    31616       TOTAL SWAP PSS:        0
+Total frames rendered: 161
+Janky frames: 161 (100.00%)
+61
+2026-12-22T16:04:44Z
+2973
+           Java Heap:     5864
+         Native Heap:     7380
+               TOTAL:    31699       TOTAL SWAP PSS:        0
+Total frames rendered: 173
+Janky frames: 173 (100.00%)
+67
+2026-12-22T16:06:01Z
+2973
+           Java Heap:     6444
+         Native Heap:     7404
+               TOTAL:    32439       TOTAL SWAP PSS:        0
+Total frames rendered: 185
+Janky frames: 185 (100.00%)
+73
+2026-12-22T16:07:19Z
+2973
+           Java Heap:     5440
+         Native Heap:     7328
+               TOTAL:    31343       TOTAL SWAP PSS:        0
+Total frames rendered: 188
+Janky frames: 188 (100.00%)
+74
+2026-12-22T16:08:37Z
+2973
+           Java Heap:     5152
+         Native Heap:     7328
+               TOTAL:    31091       TOTAL SWAP PSS:        0
+Total frames rendered: 200
+Janky frames: 200 (100.00%)
+80
+2026-12-22T16:09:55Z
+2973
+           Java Heap:     5200
+         Native Heap:     7288
+               TOTAL:    31171       TOTAL SWAP PSS:        0
+Total frames rendered: 209
+Janky frames: 209 (100.00%)
+85
+2026-12-22T16:11:13Z
+2973
+           Java Heap:     5948
+         Native Heap:     7400
+               TOTAL:    32050       TOTAL SWAP PSS:        0
+Total frames rendered: 221
+Janky frames: 221 (100.00%)
+91
+2026-12-22T16:12:31Z
+2973
+           Java Heap:     5828
+         Native Heap:     7348
+               TOTAL:    31885       TOTAL SWAP PSS:        0
+Total frames rendered: 224
+Janky frames: 224 (100.00%)
+92
+2026-12-22T16:13:49Z
+2973
+           Java Heap:     6100
+         Native Heap:     7348
+               TOTAL:    32176       TOTAL SWAP PSS:        0
+Total frames rendered: 233
+Janky frames: 233 (100.00%)
+97
+2026-12-22T16:15:08Z
+2973
+           Java Heap:     6540
+         Native Heap:     7500
+               TOTAL:    33935       TOTAL SWAP PSS:        0
+Total frames rendered: 245
+Janky frames: 245 (100.00%)
+103
+2026-12-22T16:16:27Z
+2973
+           Java Heap:     5292
+         Native Heap:     7344
+               TOTAL:    32543       TOTAL SWAP PSS:        0
+Total frames rendered: 248
+Janky frames: 248 (100.00%)
+104
+2026-12-22T16:17:44Z
+2973
+           Java Heap:     5536
+         Native Heap:     7384
+               TOTAL:    32859       TOTAL SWAP PSS:        0
+Total frames rendered: 260
+Janky frames: 260 (100.00%)
+110
+2026-12-22T16:19:02Z
+2973
+           Java Heap:     5564
+         Native Heap:     7440
+               TOTAL:    32948       TOTAL SWAP PSS:        0
+Total frames rendered: 268
+Janky frames: 268 (100.00%)
+115
+2026-12-22T16:20:21Z
+2973
+           Java Heap:     5920
+         Native Heap:     7408
+               TOTAL:    33263       TOTAL SWAP PSS:        0
+Total frames rendered: 280
+Janky frames: 280 (100.00%)
+121
+2026-12-22T16:21:38Z
+2973
+           Java Heap:     5928
+         Native Heap:     7532
+               TOTAL:    33395       TOTAL SWAP PSS:        0
+Total frames rendered: 292
+Janky frames: 292 (100.00%)
+127
+2026-12-22T16:22:57Z
+2973
+           Java Heap:     5512
+         Native Heap:     7384
+               TOTAL:    32835       TOTAL SWAP PSS:        0
+Total frames rendered: 295
+Janky frames: 295 (100.00%)
+128
+2026-12-22T16:24:14Z
+2973
+           Java Heap:     6344
+         Native Heap:     7400
+               TOTAL:    33687       TOTAL SWAP PSS:        0
+Total frames rendered: 307
+Janky frames: 307 (100.00%)
+134
+2026-12-22T16:25:33Z
+2973
+           Java Heap:     6624
+         Native Heap:     7448
+               TOTAL:    34035       TOTAL SWAP PSS:        0
+Total frames rendered: 316
+Janky frames: 316 (100.00%)
+139
+2026-12-22T16:26:51Z
+2973
+           Java Heap:     5556
+         Native Heap:     7564
+               TOTAL:    33059       TOTAL SWAP PSS:        0
+Total frames rendered: 328
+Janky frames: 328 (100.00%)
+145
+2026-12-22T16:28:09Z
+2973
+           Java Heap:     5280
+         Native Heap:     7544
+               TOTAL:    32787       TOTAL SWAP PSS:        0
+Total frames rendered: 340
+Janky frames: 340 (100.00%)
+151
+2026-12-22T16:29:30Z
+2973
+           Java Heap:     6100
+         Native Heap:     7508
+               TOTAL:    33555       TOTAL SWAP PSS:        0
+Total frames rendered: 343
+Janky frames: 343 (100.00%)
+152
+2026-12-22T16:30:48Z
+2973
+           Java Heap:     5968
+         Native Heap:     7520
+               TOTAL:    33439       TOTAL SWAP PSS:        0
+Total frames rendered: 352
+Janky frames: 352 (100.00%)
+157
+2026-12-22T16:32:06Z
+2973
+           Java Heap:     6576
+         Native Heap:     7616
+               TOTAL:    34155       TOTAL SWAP PSS:        0
+Total frames rendered: 364
+Janky frames: 364 (100.00%)
+163
+2026-12-22T16:33:24Z
+2973
+           Java Heap:     5556
+         Native Heap:     7588
+               TOTAL:    33111       TOTAL SWAP PSS:        0
+Total frames rendered: 376
+Janky frames: 376 (100.00%)
+169
+2026-12-22T16:34:42Z
+2973
+           Java Heap:     5704
+         Native Heap:     7484
+               TOTAL:    33155       TOTAL SWAP PSS:        0
+Total frames rendered: 379
+Janky frames: 379 (100.00%)
+170
+2026-12-22T16:36:00Z
+2973
+           Java Heap:     5844
+         Native Heap:     7568
+               TOTAL:    33375       TOTAL SWAP PSS:        0
+Total frames rendered: 388
+Janky frames: 388 (100.00%)
+176
+2026-12-22T16:37:21Z
+2973
+           Java Heap:     5736
+         Native Heap:     7576
+               TOTAL:    33335       TOTAL SWAP PSS:        0
+Total frames rendered: 400
+Janky frames: 400 (100.00%)
+181
+2026-12-22T16:38:39Z
+2973
+           Java Heap:     6460
+         Native Heap:     7576
+               TOTAL:    34055       TOTAL SWAP PSS:        0
+Total frames rendered: 403
+Janky frames: 403 (100.00%)
+187
+2026-12-22T16:39:59Z
+2973
+           Java Heap:     5752
+         Native Heap:     7592
+               TOTAL:    33375       TOTAL SWAP PSS:        0
+Total frames rendered: 414
+Janky frames: 414 (100.00%)
+188
+2026-12-22T16:41:17Z
+2973
+           Java Heap:     5160
+         Native Heap:     7592
+               TOTAL:    32822       TOTAL SWAP PSS:        0
+Total frames rendered: 425
+Janky frames: 425 (100.00%)
+194
+2026-12-22T16:42:36Z
+2973
+           Java Heap:     5352
+         Native Heap:     7668
+               TOTAL:    33059       TOTAL SWAP PSS:        0
+Total frames rendered: 433
+Janky frames: 433 (100.00%)
+199
+2026-12-22T16:43:53Z
+2973
+           Java Heap:     5980
+         Native Heap:     7712
+               TOTAL:    33739       TOTAL SWAP PSS:        0
+Total frames rendered: 445
+Janky frames: 445 (100.00%)
+205
+2026-12-22T16:45:11Z
+2973
+           Java Heap:     5904
+         Native Heap:     7652
+               TOTAL:    33607       TOTAL SWAP PSS:        0
+Total frames rendered: 448
+Janky frames: 448 (100.00%)
+206
+2026-12-22T16:46:30Z
+2973
+           Java Heap:     6484
+         Native Heap:     7692
+               TOTAL:    34247       TOTAL SWAP PSS:        0
+Total frames rendered: 460
+Janky frames: 460 (100.00%)
+212
+2026-12-22T16:47:48Z
+2973
+           Java Heap:     6228
+         Native Heap:     7636
+               TOTAL:    33935       TOTAL SWAP PSS:        0
+Total frames rendered: 469
+Janky frames: 469 (100.00%)
+217
+2026-12-22T16:49:07Z
+2973
+           Java Heap:     6572
+         Native Heap:     7732
+               TOTAL:    34392       TOTAL SWAP PSS:        0
+Total frames rendered: 481
+Janky frames: 481 (100.00%)
+223
+2026-12-22T16:50:25Z
+2973
+           Java Heap:     6396
+         Native Heap:     7796
+               TOTAL:    34316       TOTAL SWAP PSS:        0
+Total frames rendered: 493
+Janky frames: 493 (100.00%)
+229
+2026-12-22T16:51:43Z
+2973
+           Java Heap:     6432
+         Native Heap:     7692
+               TOTAL:    34252       TOTAL SWAP PSS:        0
+Total frames rendered: 496
+Janky frames: 496 (100.00%)
+230
+2026-12-22T16:53:01Z
+2973
+           Java Heap:     5388
+         Native Heap:     7680
+               TOTAL:    33208       TOTAL SWAP PSS:        0
+Total frames rendered: 508
+Janky frames: 508 (100.00%)
+236
+2026-12-22T16:54:19Z
+2973
+           Java Heap:     5708
+         Native Heap:     7680
+               TOTAL:    33541       TOTAL SWAP PSS:        0
+Total frames rendered: 520
+Janky frames: 520 (100.00%)
+242
+2026-12-22T16:55:36Z
+2973
+           Java Heap:     6208
+         Native Heap:     7724
+               TOTAL:    34092       TOTAL SWAP PSS:        0
+Total frames rendered: 529
+Janky frames: 529 (100.00%)
+247
+2026-12-22T16:56:54Z
+2973
+           Java Heap:     5792
+         Native Heap:     7728
+               TOTAL:    33704       TOTAL SWAP PSS:        0
+Total frames rendered: 541
+Janky frames: 541 (100.00%)
+253
+2026-12-22T16:58:12Z
+2973
+           Java Heap:     5972
+         Native Heap:     7780
+               TOTAL:    33964       TOTAL SWAP PSS:        0
+Total frames rendered: 552
+Janky frames: 552 (100.00%)
+259
+2026-12-22T16:59:29Z
+2973
+           Java Heap:     5404
+         Native Heap:     7744
+               TOTAL:    33432       TOTAL SWAP PSS:        0
+Total frames rendered: 564
+Janky frames: 564 (100.00%)
+265
+2026-12-22T17:00:49Z
+2973
+           Java Heap:     6412
+         Native Heap:     7728
+               TOTAL:    34376       TOTAL SWAP PSS:        0
+Total frames rendered: 567
+Janky frames: 567 (100.00%)
+266
+2026-12-22T17:02:07Z
+2973
+           Java Heap:     5456
+         Native Heap:     7780
+               TOTAL:    33508       TOTAL SWAP PSS:        0
+Total frames rendered: 579
+Janky frames: 579 (100.00%)
+272
+2026-12-22T17:03:24Z
+2973
+           Java Heap:     5176
+         Native Heap:     7768
+               TOTAL:    33260       TOTAL SWAP PSS:        0
+Total frames rendered: 589
+Janky frames: 589 (100.00%)
+278
+2026-12-22T17:04:42Z
+2973
+           Java Heap:     5592
+         Native Heap:     7792
+               TOTAL:    33712       TOTAL SWAP PSS:        0
+Total frames rendered: 598
+Janky frames: 598 (100.00%)
+283
+2026-12-22T17:06:00Z
+2973
+           Java Heap:     6600
+         Native Heap:     7872
+               TOTAL:    34828       TOTAL SWAP PSS:        0
+Total frames rendered: 610
+Janky frames: 610 (100.00%)
+289
+2026-12-22T17:07:19Z
+2973
+           Java Heap:     6256
+         Native Heap:     7876
+               TOTAL:    34500       TOTAL SWAP PSS:        0
+Total frames rendered: 613
+Janky frames: 613 (100.00%)
+290
+2026-12-22T17:08:37Z
+2973
+           Java Heap:     6280
+         Native Heap:     7840
+               TOTAL:    34504       TOTAL SWAP PSS:        0
+Total frames rendered: 625
+Janky frames: 625 (100.00%)
+296
+2026-12-22T17:09:54Z
+2973
+           Java Heap:     6164
+         Native Heap:     7952
+               TOTAL:    34508       TOTAL SWAP PSS:        0
+Total frames rendered: 640
+Janky frames: 640 (100.00%)
+304
+2026-12-22T17:11:13Z
+2973
+           Java Heap:     5872
+         Native Heap:     7892
+               TOTAL:    34160       TOTAL SWAP PSS:        0
+Total frames rendered: 646
+Janky frames: 646 (100.00%)
+307
+2026-12-22T17:12:31Z
+2973
+           Java Heap:     6476
+         Native Heap:     7948
+               TOTAL:    34832       TOTAL SWAP PSS:        0
+Total frames rendered: 658
+Janky frames: 658 (100.00%)
+313
+2026-12-22T17:13:48Z
+2973
+           Java Heap:     5340
+         Native Heap:     7940
+               TOTAL:    33700       TOTAL SWAP PSS:        0
+Total frames rendered: 670
+Janky frames: 670 (100.00%)
+319
+2026-12-22T17:15:07Z
+2973
+           Java Heap:     5492
+         Native Heap:     7904
+               TOTAL:    33812       TOTAL SWAP PSS:        0
+Total frames rendered: 676
+Janky frames: 676 (100.00%)
+322
+2026-12-22T17:16:25Z
+2973
+           Java Heap:     5680
+         Native Heap:     7984
+               TOTAL:    34084       TOTAL SWAP PSS:        0
+Total frames rendered: 688
+Janky frames: 688 (100.00%)
+328
+2026-12-22T17:17:43Z
+2973
+           Java Heap:     6012
+         Native Heap:     7932
+               TOTAL:    34406       TOTAL SWAP PSS:        0
+Total frames rendered: 700
+Janky frames: 700 (100.00%)
+334
+2026-12-22T17:19:00Z
+2973
+           Java Heap:     5372
+         Native Heap:     7944
+               TOTAL:    33778       TOTAL SWAP PSS:        0
+Total frames rendered: 706
+Janky frames: 706 (100.00%)
+337
+2026-12-22T17:20:20Z
+2973
+           Java Heap:     5460
+         Native Heap:     7864
+               TOTAL:    33786       TOTAL SWAP PSS:        0
+Total frames rendered: 712
+Janky frames: 712 (100.00%)
+340
+2026-12-22T17:21:39Z
+2973
+           Java Heap:     5808
+         Native Heap:     7896
+               TOTAL:    34181       TOTAL SWAP PSS:        0
+Total frames rendered: 724
+Janky frames: 724 (100.00%)
+346
+2026-12-22T17:22:57Z
+2973
+           Java Heap:     6400
+         Native Heap:     7912
+               TOTAL:    34793       TOTAL SWAP PSS:        0
+Total frames rendered: 736
+Janky frames: 736 (100.00%)
+352
+2026-12-22T17:24:14Z
+2973
+           Java Heap:     5340
+         Native Heap:     7892
+               TOTAL:    33717       TOTAL SWAP PSS:        0
+Total frames rendered: 742
+Janky frames: 742 (100.00%)
+355
+2026-12-22T17:25:33Z
+2973
+           Java Heap:     5184
+         Native Heap:     7908
+               TOTAL:    33593       TOTAL SWAP PSS:        0
+Total frames rendered: 754
+Janky frames: 754 (100.00%)
+361
+2026-12-22T17:26:51Z
+2973
+           Java Heap:     5628
+         Native Heap:     7928
+               TOTAL:    34061       TOTAL SWAP PSS:        0
+Total frames rendered: 766
+Janky frames: 766 (100.00%)
+367
+2026-12-22T17:28:09Z
+2973
+           Java Heap:     5740
+         Native Heap:     7968
+               TOTAL:    34228       TOTAL SWAP PSS:        0
+Total frames rendered: 778
+Janky frames: 778 (100.00%)
+373
+2026-12-22T17:29:27Z
+2973
+           Java Heap:     5376
+         Native Heap:     7924
+               TOTAL:    33829       TOTAL SWAP PSS:        0
+Total frames rendered: 784
+Janky frames: 784 (100.00%)
+376
+2026-12-22T17:30:45Z
+2973
+           Java Heap:     6300
+         Native Heap:     7996
+               TOTAL:    34824       TOTAL SWAP PSS:        0
+Total frames rendered: 795
+Janky frames: 795 (100.00%)
+382
+2026-12-22T17:32:04Z
+2973
+           Java Heap:     5888
+         Native Heap:     8000
+               TOTAL:    34424       TOTAL SWAP PSS:        0
+Total frames rendered: 801
+Janky frames: 801 (100.00%)
+385
+2026-12-22T17:33:21Z
+2973
+           Java Heap:     6064
+         Native Heap:     8012
+               TOTAL:    34624       TOTAL SWAP PSS:        0
+Total frames rendered: 813
+Janky frames: 813 (100.00%)
+391
+2026-12-22T17:34:41Z
+2973
+           Java Heap:     5652
+         Native Heap:     7912
+               TOTAL:    34112       TOTAL SWAP PSS:        0
+Total frames rendered: 819
+Janky frames: 819 (100.00%)
+394
+2026-12-22T17:35:59Z
+2973
+           Java Heap:     6428
+         Native Heap:     7988
+               TOTAL:    34996       TOTAL SWAP PSS:        0
+Total frames rendered: 831
+Janky frames: 831 (100.00%)
+400
+2026-12-22T17:37:17Z
+2973
+           Java Heap:     5236
+         Native Heap:     7996
+               TOTAL:    33796       TOTAL SWAP PSS:        0
+Total frames rendered: 842
+Janky frames: 842 (100.00%)
+406
+2026-12-22T17:38:35Z
+2973
+           Java Heap:     5176
+         Native Heap:     7888
+               TOTAL:    33628       TOTAL SWAP PSS:        0
+Total frames rendered: 848
+Janky frames: 848 (100.00%)
+409
+2026-12-22T17:39:53Z
+2973
+           Java Heap:     5664
+         Native Heap:     7904
+               TOTAL:    34136       TOTAL SWAP PSS:        0
+Total frames rendered: 860
+Janky frames: 860 (100.00%)
+415
+2026-12-22T17:41:11Z
+2973
+           Java Heap:     6148
+         Native Heap:     7944
+               TOTAL:    34696       TOTAL SWAP PSS:        0
+Total frames rendered: 872
+Janky frames: 872 (100.00%)
+421
+2026-12-22T17:42:28Z
+2973
+           Java Heap:     6612
+         Native Heap:     7892
+               TOTAL:    35128       TOTAL SWAP PSS:        0
+Total frames rendered: 878
+Janky frames: 878 (100.00%)
+424
+2026-12-22T17:43:47Z
+2973
+           Java Heap:     6592
+         Native Heap:     7912
+               TOTAL:    35153       TOTAL SWAP PSS:        0
+Total frames rendered: 890
+Janky frames: 890 (100.00%)
+430
+2026-12-22T17:45:06Z
+2973
+           Java Heap:     5504
+         Native Heap:     8028
+               TOTAL:    34193       TOTAL SWAP PSS:        0
+Total frames rendered: 896
+Janky frames: 896 (100.00%)
+433
+2026-12-22T17:46:24Z
+2973
+           Java Heap:     6516
+         Native Heap:     7972
+               TOTAL:    35141       TOTAL SWAP PSS:        0
+Total frames rendered: 908
+Janky frames: 908 (100.00%)
+439
+2026-12-22T17:47:42Z
+2973
+           Java Heap:     6548
+         Native Heap:     8032
+               TOTAL:    35265       TOTAL SWAP PSS:        0
+Total frames rendered: 920
+Janky frames: 920 (100.00%)
+445
+2026-12-22T17:49:00Z
+2973
+           Java Heap:     5728
+         Native Heap:     8068
+               TOTAL:    34465       TOTAL SWAP PSS:        0
+Total frames rendered: 926
+Janky frames: 926 (100.00%)
+448
+2026-12-22T17:50:18Z
+2973
+           Java Heap:     6384
+         Native Heap:     8060
+               TOTAL:    35169       TOTAL SWAP PSS:        0
+Total frames rendered: 938
+Janky frames: 938 (100.00%)
+454
+2026-12-22T17:51:36Z
+2973
+           Java Heap:     5260
+         Native Heap:     8056
+               TOTAL:    34045       TOTAL SWAP PSS:        0
+Total frames rendered: 950
+Janky frames: 950 (100.00%)
+460
+2026-12-22T17:52:54Z
+2973
+           Java Heap:     6576
+         Native Heap:     8040
+               TOTAL:    35369       TOTAL SWAP PSS:        0
+Total frames rendered: 955
+Janky frames: 955 (100.00%)
+463
+2026-12-22T17:54:12Z
+2973
+           Java Heap:     6184
+         Native Heap:     8060
+               TOTAL:    34977       TOTAL SWAP PSS:        0
+Total frames rendered: 966
+Janky frames: 966 (100.00%)
+469
+2026-12-22T17:55:30Z
+2973
+           Java Heap:     6412
+         Native Heap:     8200
+               TOTAL:    35349       TOTAL SWAP PSS:        0
+Total frames rendered: 977
+Janky frames: 977 (100.00%)
+475
+2026-12-22T17:56:49Z
+2973
+           Java Heap:     6288
+         Native Heap:     8120
+               TOTAL:    35168       TOTAL SWAP PSS:        0
+Total frames rendered: 983
+Janky frames: 983 (100.00%)
+478
+2026-12-22T17:58:06Z
+2973
+           Java Heap:     5280
+         Native Heap:     8144
+               TOTAL:    34183       TOTAL SWAP PSS:        0
+Total frames rendered: 995
+Janky frames: 995 (100.00%)
+484
+2026-12-22T17:59:24Z
+2973
+           Java Heap:     5180
+         Native Heap:     8156
+               TOTAL:    34099       TOTAL SWAP PSS:        0
+Total frames rendered: 1006
+Janky frames: 1006 (100.00%)
+490
+2026-12-22T18:00:43Z
+2973
+           Java Heap:     5776
+         Native Heap:     8132
+               TOTAL:    34683       TOTAL SWAP PSS:        0
+Total frames rendered: 1012
+Janky frames: 1012 (100.00%)
+493
+2026-12-22T18:02:01Z
+2973
+           Java Heap:     6604
+         Native Heap:     8080
+               TOTAL:    35475       TOTAL SWAP PSS:        0
+Total frames rendered: 1024
+Janky frames: 1024 (100.00%)
+499
+2026-12-22T18:03:19Z
+2973
+           Java Heap:     6100
+         Native Heap:     8124
+               TOTAL:    35007       TOTAL SWAP PSS:        0
+Total frames rendered: 1035
+Janky frames: 1035 (100.00%)
+505
+2026-12-22T18:04:37Z
+2973
+           Java Heap:     5516
+         Native Heap:     8056
+               TOTAL:    34351       TOTAL SWAP PSS:        0
+Total frames rendered: 1041
+Janky frames: 1041 (100.00%)
+508
+2026-12-22T18:05:56Z
+2973
+           Java Heap:     6460
+         Native Heap:     8124
+               TOTAL:    35371       TOTAL SWAP PSS:        0
+Total frames rendered: 1053
+Janky frames: 1053 (100.00%)
+514
+2026-12-22T18:07:14Z
+2973
+           Java Heap:     6148
+         Native Heap:     8100
+               TOTAL:    35031       TOTAL SWAP PSS:        0
+Total frames rendered: 1059
+Janky frames: 1059 (100.00%)
+517
+2026-12-22T18:08:33Z
+2973
+           Java Heap:     6304
+         Native Heap:     8124
+               TOTAL:    35235       TOTAL SWAP PSS:        0
+Total frames rendered: 1065
+Janky frames: 1065 (100.00%)
+520
+2026-12-22T18:09:51Z
+2973
+           Java Heap:     5620
+         Native Heap:     8220
+               TOTAL:    34659       TOTAL SWAP PSS:        0
+Total frames rendered: 1076
+Janky frames: 1076 (100.00%)
+526
+2026-12-22T18:11:10Z
+2973
+           Java Heap:     5280
+         Native Heap:     8140
+               TOTAL:    34243       TOTAL SWAP PSS:        0
+Total frames rendered: 1082
+Janky frames: 1082 (100.00%)
+529
+2026-12-22T18:12:28Z
+2973
+           Java Heap:     5712
+         Native Heap:     8212
+               TOTAL:    34747       TOTAL SWAP PSS:        0
+Total frames rendered: 1094
+Janky frames: 1094 (100.00%)
+535
+2026-12-22T18:13:47Z
+2973
+           Java Heap:     5776
+         Native Heap:     8260
+               TOTAL:    34859       TOTAL SWAP PSS:        0
+Total frames rendered: 1100
+Janky frames: 1100 (100.00%)
+538
+2026-12-22T18:15:05Z
+2973
+           Java Heap:     6336
+         Native Heap:     8124
+               TOTAL:    35275       TOTAL SWAP PSS:        0
+Total frames rendered: 1106
+Janky frames: 1106 (100.00%)
+541
+2026-12-22T18:16:23Z
+2973
+           Java Heap:     6220
+         Native Heap:     8220
+               TOTAL:    35267       TOTAL SWAP PSS:        0
+Total frames rendered: 1118
+Janky frames: 1118 (100.00%)
+547
+2026-12-22T18:17:42Z
+2973
+           Java Heap:     5516
+         Native Heap:     8228
+               TOTAL:    34579       TOTAL SWAP PSS:        0
+Total frames rendered: 1124
+Janky frames: 1124 (100.00%)
+550
+2026-12-22T18:19:00Z
+2973
+           Java Heap:     6108
+         Native Heap:     8160
+               TOTAL:    35099       TOTAL SWAP PSS:        0
+Total frames rendered: 1136
+Janky frames: 1136 (100.00%)
+556
+2026-12-22T18:20:17Z
+2973
+           Java Heap:     5876
+         Native Heap:     8260
+               TOTAL:    34967       TOTAL SWAP PSS:        0
+Total frames rendered: 1148
+Janky frames: 1148 (100.00%)
+562
+2026-12-22T18:21:36Z
+2973
+           Java Heap:     5156
+         Native Heap:     8228
+               TOTAL:    34223       TOTAL SWAP PSS:        0
+Total frames rendered: 1154
+Janky frames: 1154 (100.00%)
+565
+2026-12-22T18:22:54Z
+2973
+           Java Heap:     5728
+         Native Heap:     8264
+               TOTAL:    34835       TOTAL SWAP PSS:        0
+Total frames rendered: 1166
+Janky frames: 1166 (100.00%)
+571
+2026-12-22T18:24:12Z
+2973
+           Java Heap:     5164
+         Native Heap:     8292
+               TOTAL:    34303       TOTAL SWAP PSS:        0
+Total frames rendered: 1176
+Janky frames: 1176 (100.00%)
+577
+2026-12-22T18:25:30Z
+2973
+           Java Heap:     6644
+         Native Heap:     8300
+               TOTAL:    35779       TOTAL SWAP PSS:        0
+Total frames rendered: 1182
+Janky frames: 1182 (100.00%)
+580
+2026-12-22T18:26:48Z
+2973
+           Java Heap:     6368
+         Native Heap:     8272
+               TOTAL:    35487       TOTAL SWAP PSS:        0
+Total frames rendered: 1194
+Janky frames: 1194 (100.00%)
+586
+2026-12-22T18:28:07Z
+2973
+           Java Heap:     5812
+         Native Heap:     8340
+               TOTAL:    34999       TOTAL SWAP PSS:        0
+Total frames rendered: 1206
+Janky frames: 1206 (100.00%)
+592
+2026-12-22T18:29:25Z
+2973
+           Java Heap:     5500
+         Native Heap:     8336
+               TOTAL:    34686       TOTAL SWAP PSS:        0
+Total frames rendered: 1212
+Janky frames: 1212 (100.00%)
+595
+2026-12-22T18:30:43Z
+2973
+           Java Heap:     5568
+         Native Heap:     8324
+               TOTAL:    34748       TOTAL SWAP PSS:        0
+Total frames rendered: 1223
+Janky frames: 1223 (100.00%)
+601
+2026-12-22T18:32:02Z
+2973
+           Java Heap:     5992
+         Native Heap:     8260
+               TOTAL:    35104       TOTAL SWAP PSS:        0
+Total frames rendered: 1229
+Janky frames: 1229 (100.00%)
+604
+2026-12-22T18:33:20Z
+2973
+           Java Heap:     5892
+         Native Heap:     8344
+               TOTAL:    35092       TOTAL SWAP PSS:        0
+Total frames rendered: 1240
+Janky frames: 1240 (100.00%)
+610
+2026-12-22T18:34:38Z
+2973
+           Java Heap:     5200
+         Native Heap:     8276
+               TOTAL:    34340       TOTAL SWAP PSS:        0
+Total frames rendered: 1246
+Janky frames: 1246 (100.00%)
+613
+2026-12-22T18:35:56Z
+2973
+           Java Heap:     6188
+         Native Heap:     8328
+               TOTAL:    35376       TOTAL SWAP PSS:        0
+Total frames rendered: 1257
+Janky frames: 1257 (100.00%)
+619
+2026-12-22T18:37:15Z
+2973
+           Java Heap:     6112
+         Native Heap:     8352
+               TOTAL:    35328       TOTAL SWAP PSS:        0
+Total frames rendered: 1269
+Janky frames: 1269 (100.00%)
+625
+2026-12-22T18:38:33Z
+2973
+           Java Heap:     5776
+         Native Heap:     8324
+               TOTAL:    34968       TOTAL SWAP PSS:        0
+Total frames rendered: 1275
+Janky frames: 1275 (100.00%)
+628
+2026-12-22T18:39:51Z
+2973
+           Java Heap:     5372
+         Native Heap:     8396
+               TOTAL:    34640       TOTAL SWAP PSS:        0
+Total frames rendered: 1286
+Janky frames: 1286 (100.00%)
+634
+2026-12-22T18:41:09Z
+2973
+           Java Heap:     5524
+         Native Heap:     8344
+               TOTAL:    34744       TOTAL SWAP PSS:        0
+Total frames rendered: 1292
+Janky frames: 1292 (100.00%)
+637
+2026-12-22T18:42:28Z
+2973
+           Java Heap:     5548
+         Native Heap:     8308
+               TOTAL:    34728       TOTAL SWAP PSS:        0
+Total frames rendered: 1304
+Janky frames: 1304 (100.00%)
+643
+2026-12-22T18:43:46Z
+2973
+           Java Heap:     5692
+         Native Heap:     8396
+               TOTAL:    34968       TOTAL SWAP PSS:        0
+Total frames rendered: 1316
+Janky frames: 1316 (100.00%)
+649
+2026-12-22T18:45:04Z
+2973
+           Java Heap:     6280
+         Native Heap:     8356
+               TOTAL:    35520       TOTAL SWAP PSS:        0
+Total frames rendered: 1322
+Janky frames: 1322 (100.00%)
+652
+2026-12-22T18:46:23Z
+2973
+           Java Heap:     5920
+         Native Heap:     8372
+               TOTAL:    35176       TOTAL SWAP PSS:        0
+Total frames rendered: 1334
+Janky frames: 1334 (100.00%)
+658
+2026-12-22T18:47:41Z
+2973
+           Java Heap:     5532
+         Native Heap:     8316
+               TOTAL:    34732       TOTAL SWAP PSS:        0
+Total frames rendered: 1340
+Janky frames: 1340 (100.00%)
+661
+2026-12-22T18:48:58Z
+2973
+           Java Heap:     6444
+         Native Heap:     8376
+               TOTAL:    35720       TOTAL SWAP PSS:        0
+Total frames rendered: 1352
+Janky frames: 1352 (100.00%)
+667
+2026-12-22T18:50:16Z
+2973
+           Java Heap:     6072
+         Native Heap:     8356
+               TOTAL:    35316       TOTAL SWAP PSS:        0
+Total frames rendered: 1364
+Janky frames: 1364 (100.00%)
+673
+2026-12-22T18:51:35Z
+2973
+           Java Heap:     5548
+         Native Heap:     8324
+               TOTAL:    34764       TOTAL SWAP PSS:        0
+Total frames rendered: 1370
+Janky frames: 1370 (100.00%)
+676
+2026-12-22T18:52:53Z
+2973
+           Java Heap:     6440
+         Native Heap:     8380
+               TOTAL:    35716       TOTAL SWAP PSS:        0
+Total frames rendered: 1382
+Janky frames: 1382 (100.00%)
+682

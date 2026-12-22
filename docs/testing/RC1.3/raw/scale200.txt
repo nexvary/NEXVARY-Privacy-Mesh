@@ -1,0 +1,4 @@
+Physical size: 480x854
+Physical density: 240
+2.0
+MESH_LAB_OK 10  input_confirmed_ms=4013 submitted_ms=4280 home_ms=60178 en-0=64028 en-1=65218 en-2=66654 en-3=68166 en-4=69187 ar-0=70915 ar-1=71900 ar-2=72992 ar-3=74461 ar-4=75177 unlock_ms=75799 unlocked_ms=127184

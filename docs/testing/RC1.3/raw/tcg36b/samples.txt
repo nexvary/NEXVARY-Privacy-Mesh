@@ -1,0 +1,1246 @@
+2026-12-22T15:44:42Z
+2.21 2.14 2.05 4/464 32085
+MemAvailable:    9294640 kB
+4031
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:46:04Z
+2.48 2.24 2.09 4/468 32170
+MemAvailable:    8957388 kB
+4994
+Total frames rendered: 30
+Janky frames: 29 (96.67%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:47:26Z
+2.24 2.21 2.09 3/464 32232
+MemAvailable:    8964956 kB
+4994
+Total frames rendered: 53
+Janky frames: 52 (98.11%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:48:46Z
+2.06 2.16 2.08 3/465 32354
+MemAvailable:    8944712 kB
+5743
+           Java Heap:     1292                          40600
+         Native Heap:     8160                          11976
+           TOTAL PSS:    19603            TOTAL RSS:   142632      TOTAL SWAP (KB):        0
+Total frames rendered: 10
+Janky frames: 10 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:49:57Z
+2.02 2.12 2.08 5/464 32415
+MemAvailable:    8941180 kB
+5743
+           Java Heap:     1512                          40884
+         Native Heap:     8748                          12552
+           TOTAL PSS:    20670            TOTAL RSS:   145104      TOTAL SWAP (KB):        0
+Total frames rendered: 43
+Janky frames: 43 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:51:13Z
+2.12 2.13 2.09 3/464 32495
+MemAvailable:    8932440 kB
+6136
+           Java Heap:     1208                          40516
+         Native Heap:     8228                          12020
+           TOTAL PSS:    19563            TOTAL RSS:   142772      TOTAL SWAP (KB):        0
+Total frames rendered: 19
+Janky frames: 19 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:52:25Z
+2.41 2.23 2.12 3/459 32560
+MemAvailable:    8929048 kB
+6136
+           Java Heap:     1460                          40836
+         Native Heap:     9016                          12800
+           TOTAL PSS:    20834            TOTAL RSS:   145152      TOTAL SWAP (KB):        0
+Total frames rendered: 54
+Janky frames: 54 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:53:37Z
+2.37 2.27 2.14 3/455 32654
+MemAvailable:    8921724 kB
+6527
+           Java Heap:     1460                          40764
+         Native Heap:     8832                          12616
+           TOTAL PSS:    20393            TOTAL RSS:   143676      TOTAL SWAP (KB):        0
+Total frames rendered: 31
+Janky frames: 31 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:54:52Z
+2.17 2.23 2.14 3/459 32739
+MemAvailable:    8916852 kB
+6822
+           Java Heap:     1244                          40496
+         Native Heap:     7816                          11664
+           TOTAL PSS:    19059            TOTAL RSS:   141008      TOTAL SWAP (KB):        0
+Total frames rendered: 7
+Janky frames: 7 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:56:03Z
+2.45 2.28 2.16 3/454 32809
+MemAvailable:    8919168 kB
+6822
+           Java Heap:     1540                          40916
+         Native Heap:     8660                          12444
+           TOTAL PSS:    20569            TOTAL RSS:   144940      TOTAL SWAP (KB):        0
+Total frames rendered: 36
+Janky frames: 35 (97.22%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:57:20Z
+2.05 2.18 2.13 3/454 32888
+MemAvailable:    8913864 kB
+7184
+           Java Heap:     1180                          40488
+         Native Heap:     8156                          11968
+           TOTAL PSS:    19682            TOTAL RSS:   142800      TOTAL SWAP (KB):        0
+Total frames rendered: 19
+Janky frames: 19 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:58:35Z
+2.41 2.22 2.15 3/455 32962
+MemAvailable:    8914396 kB
+7184
+           Java Heap:     1468                          40844
+         Native Heap:     9236                          13024
+           TOTAL PSS:    21299            TOTAL RSS:   145448      TOTAL SWAP (KB):        0
+Total frames rendered: 51
+Janky frames: 51 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T15:59:51Z
+2.12 2.17 2.13 2/454 33040
+MemAvailable:    8914312 kB
+7496
+           Java Heap:     1488                          40788
+         Native Heap:     8668                          12464
+           TOTAL PSS:    20344            TOTAL RSS:   144112      TOTAL SWAP (KB):        0
+Total frames rendered: 33
+Janky frames: 33 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:01:02Z
+2.30 2.22 2.15 3/460 33126
+MemAvailable:    8910100 kB
+7496
+           Java Heap:     1472                          40844
+         Native Heap:     9156                          12940
+           TOTAL PSS:    20888            TOTAL RSS:   145092      TOTAL SWAP (KB):        0
+Total frames rendered: 68
+Janky frames: 68 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:02:12Z
+2.31 2.25 2.17 5/458 33211
+MemAvailable:    8907044 kB
+7799
+           Java Heap:     1520                          40820
+         Native Heap:     8804                          12604
+           TOTAL PSS:    20593            TOTAL RSS:   144020      TOTAL SWAP (KB):        0
+Total frames rendered: 39
+Janky frames: 39 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:03:25Z
+2.08 2.19 2.15 3/454 33280
+MemAvailable:    8864608 kB
+8078
+           Java Heap:     1252                          40500
+         Native Heap:     7936                          11784
+           TOTAL PSS:    19454            TOTAL RSS:   141528      TOTAL SWAP (KB):        0
+Total frames rendered: 13
+Janky frames: 13 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:04:38Z
+2.16 2.19 2.16 3/454 33346
+MemAvailable:    8863384 kB
+8078
+           Java Heap:     1604                          40976
+         Native Heap:     9044                          12836
+           TOTAL PSS:    21283            TOTAL RSS:   145784      TOTAL SWAP (KB):        0
+Total frames rendered: 44
+Janky frames: 44 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:05:54Z
+2.04 2.14 2.14 4/455 33432
+MemAvailable:    8860720 kB
+8377
+           Java Heap:     1216                          40520
+         Native Heap:     8460                          12260
+           TOTAL PSS:    19824            TOTAL RSS:   143204      TOTAL SWAP (KB):        0
+Total frames rendered: 31
+Janky frames: 31 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:07:10Z
+2.15 2.15 2.14 4/456 33506
+MemAvailable:    8851500 kB
+8377
+Total frames rendered: 58
+Janky frames: 58 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:08:35Z
+2.22 2.20 2.16 4/458 33598
+MemAvailable:    8848544 kB
+8677
+Total frames rendered: 36
+Janky frames: 35 (97.22%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:09:55Z
+2.43 2.27 2.19 3/456 33671
+MemAvailable:    8845628 kB
+8952
+           Java Heap:     1256                          40504
+         Native Heap:     7820                          11668
+           TOTAL PSS:    19087            TOTAL RSS:   141128      TOTAL SWAP (KB):        0
+Total frames rendered: 5
+Janky frames: 5 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:11:10Z
+2.60 2.33 2.21 3/458 33744
+MemAvailable:    8847968 kB
+8952
+Total frames rendered: 27
+Janky frames: 27 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:12:34Z
+2.15 2.25 2.19 3/448 33826
+MemAvailable:    8845864 kB
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:13:48Z
+2.14 2.23 2.18 5/461 33896
+MemAvailable:    8846664 kB
+9265
+Total frames rendered: 35
+Janky frames: 35 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:15:16Z
+2.10 2.19 2.17 3/467 33977
+MemAvailable:    8841744 kB
+9265
+Total frames rendered: 51
+Janky frames: 51 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:16:41Z
+2.27 2.24 2.19 5/456 34151
+MemAvailable:    8847112 kB
+9588
+Total frames rendered: 35
+Janky frames: 35 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:18:01Z
+2.13 2.19 2.18 3/456 34240
+MemAvailable:    8848236 kB
+9856
+           Java Heap:     1248                          40500
+         Native Heap:     7824                          11672
+           TOTAL PSS:    19096            TOTAL RSS:   141140      TOTAL SWAP (KB):        0
+Total frames rendered: 6
+Janky frames: 6 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:19:14Z
+2.15 2.17 2.17 4/457 34310
+MemAvailable:    8850092 kB
+9856
+Total frames rendered: 53
+Janky frames: 53 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:20:38Z
+2.45 2.21 2.18 3/461 34409
+MemAvailable:    8851588 kB
+10161
+           Java Heap:     1196                          40504
+         Native Heap:     8156                          11960
+           TOTAL PSS:    19552            TOTAL RSS:   142748      TOTAL SWAP (KB):        0
+Total frames rendered: 22
+Janky frames: 22 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:21:52Z
+2.25 2.19 2.18 3/459 34507
+MemAvailable:    8853256 kB
+10161
+           Java Heap:     1476                          40852
+         Native Heap:     9212                          12992
+           TOTAL PSS:    21139            TOTAL RSS:   145424      TOTAL SWAP (KB):        0
+Total frames rendered: 64
+Janky frames: 63 (98.44%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:23:07Z
+2.34 2.29 2.21 3/463 34602
+MemAvailable:    8861800 kB
+10452
+Total frames rendered: 40
+Janky frames: 40 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:24:33Z
+2.35 2.31 2.22 5/455 34674
+MemAvailable:    8843856 kB
+10735
+           Java Heap:      740                          40200
+         Native Heap:     1800                           6016
+           TOTAL PSS:     9174            TOTAL RSS:   116760      TOTAL SWAP (KB):        0
+Total frames rendered: 1
+Janky frames: 1 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:25:48Z
+2.26 2.26 2.21 3/457 34758
+MemAvailable:    8827596 kB
+10735
+           Java Heap:     1676                          41048
+         Native Heap:     9060                          12832
+           TOTAL PSS:    21275            TOTAL RSS:   145456      TOTAL SWAP (KB):        0
+Total frames rendered: 41
+Janky frames: 41 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:27:02Z
+2.15 2.23 2.20 3/456 34832
+MemAvailable:    8827284 kB
+11033
+           Java Heap:     1460                          40712
+         Native Heap:     8220                          12068
+           TOTAL PSS:    19742            TOTAL RSS:   141860      TOTAL SWAP (KB):        0
+Total frames rendered: 11
+Janky frames: 11 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:28:15Z
+2.24 2.23 2.20 3/462 34902
+MemAvailable:    8839220 kB
+11033
+           Java Heap:     1264                          40640
+         Native Heap:     8568                          12376
+           TOTAL PSS:    20141            TOTAL RSS:   144476      TOTAL SWAP (KB):        0
+Total frames rendered: 34
+Janky frames: 34 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:29:32Z
+2.02 2.16 2.17 3/457 34990
+MemAvailable:    8840480 kB
+11333
+           Java Heap:     1248                          40500
+         Native Heap:     7816                          11664
+           TOTAL PSS:    19026            TOTAL RSS:   140948      TOTAL SWAP (KB):        0
+Total frames rendered: 7
+Janky frames: 7 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:30:43Z
+2.54 2.30 2.22 4/455 35056
+MemAvailable:    8839268 kB
+11333
+           Java Heap:     1276                          40652
+         Native Heap:     8588                          12384
+           TOTAL PSS:    20180            TOTAL RSS:   144528      TOTAL SWAP (KB):        0
+Total frames rendered: 34
+Janky frames: 34 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:32:00Z
+2.18 2.24 2.20 3/458 35136
+MemAvailable:    8838264 kB
+11636
+           Java Heap:     1220                          40480
+         Native Heap:     7816                          11664
+           TOTAL PSS:    19221            TOTAL RSS:   141220      TOTAL SWAP (KB):        0
+Total frames rendered: 3
+Janky frames: 3 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:33:13Z
+2.72 2.43 2.27 3/456 35207
+MemAvailable:    8836516 kB
+11636
+           Java Heap:     1500                          40876
+         Native Heap:     8724                          12532
+           TOTAL PSS:    20761            TOTAL RSS:   145240      TOTAL SWAP (KB):        0
+Total frames rendered: 42
+Janky frames: 42 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:34:24Z
+2.38 2.37 2.26 3/462 35293
+MemAvailable:    8834776 kB
+11927
+           Java Heap:     1212                          40516
+         Native Heap:     8176                          11988
+           TOTAL PSS:    19654            TOTAL RSS:   142844      TOTAL SWAP (KB):        0
+Total frames rendered: 20
+Janky frames: 20 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:35:39Z
+2.14 2.30 2.25 4/477 35376
+MemAvailable:    8813996 kB
+11927
+Total frames rendered: 42
+Janky frames: 42 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:37:09Z
+2.26 2.27 2.24 3/457 35470
+MemAvailable:    8811928 kB
+12232
+           Java Heap:     1168                          40476
+         Native Heap:     8180                          11992
+           TOTAL PSS:    19417            TOTAL RSS:   142572      TOTAL SWAP (KB):        0
+Total frames rendered: 11
+Janky frames: 11 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:38:21Z
+2.15 2.25 2.23 4/461 35544
+MemAvailable:    8809844 kB
+12232
+           Java Heap:     1240                          40612
+         Native Heap:     8680                          12476
+           TOTAL PSS:    20285            TOTAL RSS:   144896      TOTAL SWAP (KB):        0
+Total frames rendered: 47
+Janky frames: 47 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:39:37Z
+2.00 2.19 2.21 3/457 35640
+MemAvailable:    8809000 kB
+12525
+Total frames rendered: 25
+Janky frames: 24 (96.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:40:59Z
+2.24 2.25 2.23 3/461 35714
+MemAvailable:    8808940 kB
+12525
+           Java Heap:     1244                          40620
+         Native Heap:     8576                          12368
+           TOTAL PSS:    20167            TOTAL RSS:   144604      TOTAL SWAP (KB):        0
+Total frames rendered: 43
+Janky frames: 42 (97.67%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:42:12Z
+2.09 2.20 2.22 3/457 35794
+MemAvailable:    8777340 kB
+12826
+           Java Heap:     1464                          40764
+         Native Heap:     8660                          12460
+           TOTAL PSS:    20375            TOTAL RSS:   143916      TOTAL SWAP (KB):        0
+Total frames rendered: 26
+Janky frames: 26 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:43:24Z
+2.20 2.21 2.21 3/451 35866
+MemAvailable:    8769316 kB
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:44:34Z
+2.06 2.16 2.19 3/458 35947
+MemAvailable:    8767784 kB
+13106
+           Java Heap:     1488                          40784
+         Native Heap:     8720                          12520
+           TOTAL PSS:    20630            TOTAL RSS:   144440      TOTAL SWAP (KB):        0
+Total frames rendered: 27
+Janky frames: 27 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:45:55Z
+2.09 2.14 2.18 4/460 36017
+MemAvailable:    8768340 kB
+13106
+           Java Heap:     1496                          40868
+         Native Heap:     9192                          12968
+           TOTAL PSS:    21193            TOTAL RSS:   145368      TOTAL SWAP (KB):        0
+Total frames rendered: 61
+Janky frames: 61 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:47:08Z
+2.06 2.12 2.17 4/462 36097
+MemAvailable:    8774972 kB
+13423
+           Java Heap:     1516                          40816
+         Native Heap:     8832                          12628
+           TOTAL PSS:    20629            TOTAL RSS:   144080      TOTAL SWAP (KB):        0
+Total frames rendered: 33
+Janky frames: 32 (96.97%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:48:26Z
+2.27 2.16 2.18 4/462 36180
+MemAvailable:    8771936 kB
+13699
+           Java Heap:     1268                          40512
+         Native Heap:     7828                          11672
+           TOTAL PSS:    19198            TOTAL RSS:   141504      TOTAL SWAP (KB):        0
+Total frames rendered: 5
+Janky frames: 5 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:49:43Z
+2.13 2.16 2.18 7/466 36257
+MemAvailable:    8770508 kB
+13699
+           Java Heap:     1664                          41036
+         Native Heap:     9064                          12864
+           TOTAL PSS:    21084            TOTAL RSS:   145224      TOTAL SWAP (KB):        0
+Total frames rendered: 33
+Janky frames: 33 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:50:58Z
+2.08 2.14 2.17 4/456 36336
+MemAvailable:    8772208 kB
+14000
+           Java Heap:     1464                          40880
+         Native Heap:     8148                          11948
+           TOTAL PSS:    19669            TOTAL RSS:   142788      TOTAL SWAP (KB):        0
+Total frames rendered: 13
+Janky frames: 13 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:52:09Z
+2.35 2.21 2.19 4/462 36409
+MemAvailable:    8774976 kB
+14000
+           Java Heap:     1244                          40616
+         Native Heap:     8648                          12440
+           TOTAL PSS:    20157            TOTAL RSS:   144620      TOTAL SWAP (KB):        0
+Total frames rendered: 52
+Janky frames: 52 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:53:23Z
+2.27 2.26 2.21 3/456 36491
+MemAvailable:    8772100 kB
+14302
+           Java Heap:     1304                          40612
+         Native Heap:     8152                          11968
+           TOTAL PSS:    19560            TOTAL RSS:   142688      TOTAL SWAP (KB):        0
+Total frames rendered: 13
+Janky frames: 13 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:54:36Z
+2.08 2.20 2.19 3/457 36568
+MemAvailable:    8740296 kB
+14302
+           Java Heap:     1260                          40632
+         Native Heap:     4444                           8252
+           TOTAL PSS:    16046            TOTAL RSS:   140484      TOTAL SWAP (KB):        0
+Total frames rendered: 59
+Janky frames: 59 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:55:51Z
+2.05 2.15 2.17 3/466 36661
+MemAvailable:    8740088 kB
+14597
+           Java Heap:     1504                          40808
+         Native Heap:     8780                          12572
+           TOTAL PSS:    20480            TOTAL RSS:   143824      TOTAL SWAP (KB):        0
+Total frames rendered: 40
+Janky frames: 40 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:57:05Z
+2.01 2.12 2.16 5/458 36735
+MemAvailable:    8739644 kB
+14876
+           Java Heap:     1248                          40496
+         Native Heap:     7820                          11668
+           TOTAL PSS:    19325            TOTAL RSS:   141376      TOTAL SWAP (KB):        0
+Total frames rendered: 5
+Janky frames: 5 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:58:23Z
+1.95 2.07 2.14 3/456 36817
+MemAvailable:    8675268 kB
+14876
+           Java Heap:     1500                          40872
+         Native Heap:     8800                          12608
+           TOTAL PSS:    20894            TOTAL RSS:   145380      TOTAL SWAP (KB):        0
+Total frames rendered: 40
+Janky frames: 40 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T16:59:35Z
+2.49 2.21 2.18 5/462 36903
+MemAvailable:    8676932 kB
+15167
+           Java Heap:     1200                          40508
+         Native Heap:     8160                          11972
+           TOTAL PSS:    19477            TOTAL RSS:   142624      TOTAL SWAP (KB):        0
+Total frames rendered: 17
+Janky frames: 17 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:00:46Z
+2.30 2.20 2.18 3/459 36962
+MemAvailable:    8678036 kB
+15167
+           Java Heap:     1472                          40848
+         Native Heap:     9108                          12884
+           TOTAL PSS:    20904            TOTAL RSS:   145028      TOTAL SWAP (KB):        0
+Total frames rendered: 55
+Janky frames: 55 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:02:07Z
+2.11 2.17 2.17 3/457 37050
+MemAvailable:    8671612 kB
+15476
+           Java Heap:     1444                          40744
+         Native Heap:     8668                          12480
+           TOTAL PSS:    20257            TOTAL RSS:   143716      TOTAL SWAP (KB):        0
+Total frames rendered: 28
+Janky frames: 28 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:03:24Z
+2.00 2.12 2.15 3/451 37132
+MemAvailable:    8665224 kB
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:04:37Z
+2.06 2.11 2.15 4/463 37204
+MemAvailable:    8667172 kB
+15758
+           Java Heap:     1648                          40948
+         Native Heap:     9060                          12848
+           TOTAL PSS:    21067            TOTAL RSS:   144536      TOTAL SWAP (KB):        0
+Total frames rendered: 35
+Janky frames: 35 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:05:52Z
+2.02 2.08 2.13 3/457 37283
+MemAvailable:    8667884 kB
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:07:08Z
+2.03 2.08 2.12 3/457 37373
+MemAvailable:    8666588 kB
+16071
+           Java Heap:     1508                          40812
+         Native Heap:     8740                          12520
+           TOTAL PSS:    20495            TOTAL RSS:   143912      TOTAL SWAP (KB):        0
+Total frames rendered: 38
+Janky frames: 38 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:08:20Z
+1.80 2.00 2.09 3/459 37459
+MemAvailable:    8670816 kB
+16341
+           Java Heap:     1468                          40888
+         Native Heap:     8152                          11944
+           TOTAL PSS:    20025            TOTAL RSS:   143096      TOTAL SWAP (KB):        0
+Total frames rendered: 22
+Janky frames: 22 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:09:33Z
+2.07 2.04 2.09 3/463 37531
+MemAvailable:    8670992 kB
+16341
+           Java Heap:     1480                          40856
+         Native Heap:     9208                          12988
+           TOTAL PSS:    21285            TOTAL RSS:   145340      TOTAL SWAP (KB):        0
+Total frames rendered: 55
+Janky frames: 55 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:10:48Z
+2.16 2.08 2.10 3/462 37605
+MemAvailable:    8673980 kB
+16646
+           Java Heap:     1212                          40520
+         Native Heap:     8168                          11968
+           TOTAL PSS:    19486            TOTAL RSS:   142480      TOTAL SWAP (KB):        0
+Total frames rendered: 22
+Janky frames: 22 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:12:00Z
+2.05 2.06 2.09 4/461 37685
+MemAvailable:    8675672 kB
+16646
+           Java Heap:     1476                          40852
+         Native Heap:     9192                          12968
+           TOTAL PSS:    20991            TOTAL RSS:   144964      TOTAL SWAP (KB):        0
+Total frames rendered: 65
+Janky frames: 65 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:13:14Z
+1.98 2.04 2.08 4/462 37763
+MemAvailable:    8677836 kB
+16937
+Total frames rendered: 35
+Janky frames: 35 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:14:35Z
+2.24 2.08 2.09 3/454 37834
+MemAvailable:    8680096 kB
+17223
+           Java Heap:      832                          40248
+         Native Heap:     1776                           6004
+           TOTAL PSS:     9510            TOTAL RSS:   117944      TOTAL SWAP (KB):        0
+Total frames rendered: 1
+Janky frames: 1 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:15:48Z
+2.63 2.19 2.12 3/455 37899
+MemAvailable:    8680076 kB
+17223
+           Java Heap:     1668                          41040
+         Native Heap:     9056                          12844
+           TOTAL PSS:    21390            TOTAL RSS:   145524      TOTAL SWAP (KB):        0
+Total frames rendered: 33
+Janky frames: 33 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:16:59Z
+2.26 2.17 2.12 3/462 38007
+MemAvailable:    8677344 kB
+17516
+           Java Heap:     1456                          40876
+         Native Heap:     8136                          11976
+           TOTAL PSS:    19942            TOTAL RSS:   142908      TOTAL SWAP (KB):        0
+Total frames rendered: 11
+Janky frames: 11 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:18:13Z
+2.36 2.22 2.14 3/457 38072
+MemAvailable:    8678780 kB
+17516
+Total frames rendered: 46
+Janky frames: 46 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:19:44Z
+2.08 2.16 2.12 6/458 38145
+MemAvailable:    8684832 kB
+17820
+           Java Heap:     1164                          40472
+         Native Heap:     8168                          11980
+           TOTAL PSS:    19598            TOTAL RSS:   142644      TOTAL SWAP (KB):        0
+Total frames rendered: 13
+Janky frames: 13 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:20:56Z
+2.24 2.19 2.13 4/458 38214
+MemAvailable:    8680868 kB
+17820
+           Java Heap:     1868                          41240
+         Native Heap:     9332                          13120
+           TOTAL PSS:    21704            TOTAL RSS:   145892      TOTAL SWAP (KB):        0
+Total frames rendered: 46
+Janky frames: 46 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:22:08Z
+2.27 2.20 2.14 3/459 38299
+MemAvailable:    8678872 kB
+18113
+           Java Heap:     1204                          40508
+         Native Heap:     8352                          12164
+           TOTAL PSS:    19746            TOTAL RSS:   142844      TOTAL SWAP (KB):        0
+Total frames rendered: 19
+Janky frames: 19 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:23:24Z
+2.15 2.18 2.14 4/458 38365
+MemAvailable:    8677268 kB
+18113
+           Java Heap:     1496                          40868
+         Native Heap:     8852                          12656
+           TOTAL PSS:    20786            TOTAL RSS:   145172      TOTAL SWAP (KB):        0
+Total frames rendered: 42
+Janky frames: 42 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:24:34Z
+2.04 2.14 2.12 3/457 38449
+MemAvailable:    8676872 kB
+18419
+           Java Heap:     1176                          40484
+         Native Heap:     8148                          11964
+           TOTAL PSS:    19738            TOTAL RSS:   142844      TOTAL SWAP (KB):        0
+Total frames rendered: 20
+Janky frames: 20 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:25:47Z
+2.35 2.20 2.14 7/462 38539
+MemAvailable:    8686756 kB
+18419
+           Java Heap:     1456                          40832
+         Native Heap:     9004                          12792
+           TOTAL PSS:    21138            TOTAL RSS:   145220      TOTAL SWAP (KB):        0
+Total frames rendered: 55
+Janky frames: 55 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:26:59Z
+2.17 2.17 2.13 3/463 38625
+MemAvailable:    8685916 kB
+18709
+Total frames rendered: 43
+Janky frames: 43 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:28:25Z
+2.20 2.16 2.13 3/449 38700
+MemAvailable:    8697472 kB
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:29:34Z
+2.39 2.22 2.15 3/456 38771
+MemAvailable:    8695488 kB
+19001
+           Java Heap:     1248                          40548
+         Native Heap:     8572                          12368
+           TOTAL PSS:    20258            TOTAL RSS:   144276      TOTAL SWAP (KB):        0
+Total frames rendered: 36
+Janky frames: 36 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:30:55Z
+2.52 2.27 2.17 3/454 38860
+MemAvailable:    8651784 kB
+19288
+           Java Heap:     1256                          40504
+         Native Heap:     7812                          11660
+           TOTAL PSS:    19353            TOTAL RSS:   141356      TOTAL SWAP (KB):        0
+Total frames rendered: 7
+Janky frames: 7 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:32:07Z
+2.28 2.25 2.17 3/467 38941
+MemAvailable:    8652144 kB
+19288
+Total frames rendered: 31
+Janky frames: 31 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:33:31Z
+2.03 2.18 2.15 4/456 39011
+MemAvailable:    8650100 kB
+19593
+           Java Heap:     1180                          40448
+         Native Heap:     6708                          10648
+           TOTAL PSS:    17164            TOTAL RSS:   136940      TOTAL SWAP (KB):        0
+Total frames rendered: 6
+Janky frames: 6 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:34:45Z
+2.11 2.17 2.15 4/455 39092
+MemAvailable:    8649984 kB
+19593
+           Java Heap:     1668                          41040
+         Native Heap:     9020                          12808
+           TOTAL PSS:    21090            TOTAL RSS:   145276      TOTAL SWAP (KB):        0
+Total frames rendered: 35
+Janky frames: 35 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:35:58Z
+2.03 2.13 2.14 3/457 39155
+MemAvailable:    8649680 kB
+19900
+           Java Heap:     1184                          40448
+         Native Heap:     7208                          11096
+           TOTAL PSS:    18124            TOTAL RSS:   139312      TOTAL SWAP (KB):        0
+Total frames rendered: 5
+Janky frames: 5 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:37:16Z
+2.23 2.18 2.15 3/459 39245
+MemAvailable:    8640988 kB
+19900
+           Java Heap:     1772                          41144
+         Native Heap:     9152                          12928
+           TOTAL PSS:    21331            TOTAL RSS:   145552      TOTAL SWAP (KB):        0
+Total frames rendered: 43
+Janky frames: 43 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:38:28Z
+2.08 2.14 2.14 16/462 39326
+MemAvailable:    8641244 kB
+20188
+           Java Heap:     1212                          40516
+         Native Heap:     8180                          11996
+           TOTAL PSS:    19791            TOTAL RSS:   142896      TOTAL SWAP (KB):        0
+Total frames rendered: 21
+Janky frames: 21 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:39:38Z
+1.98 2.11 2.13 3/465 39407
+MemAvailable:    8638608 kB
+20188
+           Java Heap:     1444                          40816
+         Native Heap:     9028                          12828
+           TOTAL PSS:    21127            TOTAL RSS:   145220      TOTAL SWAP (KB):        0
+Total frames rendered: 51
+Janky frames: 51 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:40:54Z
+2.00 2.08 2.11 3/459 39475
+MemAvailable:    8638264 kB
+20494
+           Java Heap:     1236                          40540
+         Native Heap:     8252                          12064
+           TOTAL PSS:    19744            TOTAL RSS:   143144      TOTAL SWAP (KB):        0
+Total frames rendered: 15
+Janky frames: 15 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:42:07Z
+1.94 2.06 2.10 3/456 39544
+MemAvailable:    8638908 kB
+20494
+           Java Heap:     1260                          40632
+         Native Heap:     8596                          12392
+           TOTAL PSS:    20315            TOTAL RSS:   144912      TOTAL SWAP (KB):        0
+Total frames rendered: 44
+Janky frames: 44 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:43:22Z
+2.45 2.18 2.14 4/455 39619
+MemAvailable:    8639040 kB
+20784
+           Java Heap:     1464                          40768
+         Native Heap:     8676                          12476
+           TOTAL PSS:    20517            TOTAL RSS:   143956      TOTAL SWAP (KB):        0
+Total frames rendered: 37
+Janky frames: 37 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+2026-12-22T17:44:45Z
+2.38 2.21 2.15 4/454 39708
+MemAvailable:    8636572 kB
+20784
+           Java Heap:     1268                          40640
+         Native Heap:     8652                          12448
+           TOTAL PSS:    20675            TOTAL RSS:   144980      TOTAL SWAP (KB):        0
+Total frames rendered: 53
+Janky frames: 53 (100.00%)
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.nexvary.privacymesh.internal reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0

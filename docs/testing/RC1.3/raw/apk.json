@@ -1,0 +1,44 @@
+{
+  "started_utc": "2026-12-22T13:30:28+00:00",
+  "mode": "apk",
+  "preflight": "APK INSPECTED ONLY",
+  "devices": [],
+  "operator_checks": {
+    "FIELD-A": "NOT RUN",
+    "FIELD-B": "NOT RUN",
+    "FIELD-C": "NOT RUN",
+    "FIELD-D": "NOT RUN",
+    "FIELD-E": "NOT RUN",
+    "FIELD-F": "NOT RUN",
+    "FIELD-G": "NOT RUN",
+    "FIELD-H": "NOT RUN",
+    "FIELD-I": "NOT RUN",
+    "FIELD-J": "NOT RUN",
+    "FIELD-K": "NOT RUN",
+    "FIELD-L": "NOT RUN",
+    "FIELD-M": "NOT RUN",
+    "FIELD-N": "NOT RUN",
+    "FIELD-O": "NOT RUN"
+  },
+  "build_tools": "37.0.0",
+  "candidate": {
+    "package": "com.nexvary.privacymesh.internal",
+    "code": 38,
+    "version": "1.1.0-RC1.3",
+    "minimum": 26,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "sha256": "94b44f805b81171a2af7dbcb6f80b9bb81983c0ed5472c937d320ab5d4a7fcc2",
+    "certificate": "ca76514fe15e22648dd38c2c76861744c45be6b1cda812c1f9c16108cc28daff",
+    "size": 28780719,
+    "debuggable": false
+  },
+  "run": "FINISHED",
+  "finished_utc": "2026-12-22T13:30:29+00:00",
+  "counts": {
+    "NOT RUN": 15
+  }
+}

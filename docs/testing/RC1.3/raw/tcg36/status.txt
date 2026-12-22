@@ -1,0 +1,3 @@
+{'OBSERVED': 4, 'UNCONFIRMED': 6}
+Stopped after consecutive unconfirmed trials. Check guest health.
+1

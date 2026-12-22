@@ -37,9 +37,9 @@ def displays(start, trials, events):
     return {k:v[0] for k,v in pairs.items() if len(v)==1}
 
 
-def collect(root,api,emit):
+def collect(root,api,emit,code=38):
     def put(key, values, total=None):
-        emit([root.name,api,38,key,*stats(values,len(values) if total is None else total)])
+        emit([root.name,api,code,key,*stats(values,len(values) if total is None else total)])
     rows=read(root/'trials.csv')
     raw=(root/'samples.txt').read_text()
     start=elapsed((root/'start.txt').read_text().strip().split('T')[1].rstrip('Z'))
@@ -97,15 +97,19 @@ def cycles(root,emit):
 
 
 def main(folder):
-    out=csv.writer(sys.stdout)
+    out=csv.writer(sys.stdout,lineterminator='\n')
     out.writerow(HEADER)
     for api in (35,36):
+        for code in (36,37,38):
+            new=folder/f'capture{api}-{code}'
+            if (new/'trials.csv').exists():
+                collect(new,api,out.writerow,code)
         old=folder/f'pair{api}'
         if old.exists():
             history(old,api,out.writerow)
     if (folder/'long26').exists():
         cycles(folder/'long26',out.writerow)
-    for name,api in [('tcg35fixed',35),('tcg36',36),('soak35',35),('soak36',36)]:
+    for name,api in [('tcg35fixed',35),('tcg36',36),('tcg36b',36),('tcg35b',35),('soak35',35),('soak36',36)]:
         root=folder/name
         if (root/'trials.csv').exists():
             collect(root,api,out.writerow)

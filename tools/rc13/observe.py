@@ -1,13 +1,14 @@
 """Read only the lab package's frame durations and display times, without recording a logcat dump."""
 from pathlib import Path
 import csv,sys,time,re,subprocess as sp
-serial,api,folder=sys.argv[1:]
-assert api in ('35','36') and serial=='emulator-5578' and sys.flags.optimize==0
+serial,api,folder=sys.argv[1:4]
+assert sys.argv[4:] in ([],["--capture"])
+assert api in ('35','36') and serial in ('emulator-5578','emulator-5588') and sys.flags.optimize==0
 folder=Path(folder)
 assert (folder/'start.txt').exists()
 def shell(s):
  return sp.check_output(['adb','-s',serial,'shell',s],timeout=110,encoding='utf8',errors='replace').strip()
-pkg='com.nexvary.privacymesh.internal'
+pkg='com.nexvary.privacymesh.'+('capture' if sys.argv[4:] else 'internal')
 assert shell('getprop ro.kernel.qemu;getprop ro.build.version.sdk').splitlines()==['1',api]
 assert shell('cmd connectivity airplane-mode')=='enabled'
 with (folder/'frames.csv').open('x') as f,(folder/'events.csv').open('x') as d:
@@ -37,4 +38,4 @@ with (folder/'frames.csv').open('x') as f,(folder/'events.csv').open('x') as d:
    d.flush()
   except (sp.SubprocessError,KeyError,ValueError):
    print('Unconfirmed observation',time.time(),flush=True)
-  time.sleep(200)
+  time.sleep(80 if sys.argv[4:] else 200)

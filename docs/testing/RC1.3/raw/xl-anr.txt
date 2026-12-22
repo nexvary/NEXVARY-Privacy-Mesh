@@ -1,0 +1,12 @@
+mCurrentFocus=Window{5d06f1a u0 Application Not Responding: com.android.systemui}
+      1 --------- beginning of events
+     30 com.android.phone
+     16 com.android.systemui
+      3 com.google.android.apps.nexuslauncher
+     16 com.google.android.gms
+     18 com.google.android.gms.persistent
+      8 com.google.android.googlequicksearchbox:interactor
+     13 com.google.android.googlequicksearchbox:search
+      2 com.google.android.inputmethod.latin
+      7 com.google.android.settings.intelligence
+16384
