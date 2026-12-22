@@ -6,12 +6,12 @@ Run the same Python 3.10+ checks on Windows and Linux. Install Android SDK Platf
 
 ```powershell
 .\Run-Field-Qualification.ps1
-.\Run-Field-Qualification.ps1 --mode apk --apk .\NEXVARY-Privacy-Mesh-1.1.0-RC1.3-Internal.apk
+.\Run-Field-Qualification.ps1 --mode apk --apk .\NEXVARY-Privacy-Mesh-1.1.0-RC1.3-Build38-Internal.apk
 ```
 
 ```sh
 sh Run-Field-Qualification.sh
-sh Run-Field-Qualification.sh --mode apk --apk ./NEXVARY-Privacy-Mesh-1.1.0-RC1.3-Internal.apk
+sh Run-Field-Qualification.sh --mode apk --apk ./NEXVARY-Privacy-Mesh-1.1.0-RC1.3-Build38-Internal.apk
 ```
 
 The default plan prints all 15 scenarios without contacting ADB. APK mode verifies a single signing certificate and Android 8-compatible v2 signature, then shows candidate SHA-256 digests. **Obtain both expected digests independently from the approved engineering report.** Accepting values from an unknown APK defeats the check. APK mode stops before contacting devices.
@@ -52,3 +52,7 @@ sh Run-Field-Qualification.sh --mode emulator --lab --emulators emulator-5554 em
 Pass the actual dedicated emulator IDs. Rehearsal accepts one or two emulators, Debug or Internal, and has no install path. It checks both the emulator name and Android’s QEMU property. Reports carry EMULATOR ONLY. The unit tests simulate devices locally. See field-qualification-AR.md for the Arabic protocol.
 
 On Windows where a policy blocks PowerShell scripts, keep that policy intact. From the kit directory, run `py -3 -I -B qualification.py` followed by the same arguments. Python 3.10 or later is required. With no arguments this only prints the plan.
+
+## Build 38 owner workflow
+Use two isolated profiles only, with explicit consent for both installs. Preserve a known-good, separately tested local NXB1 and keep its password separate. Compare the kit hash against the owner report. Run Check-Environment, Verify-APK, Check-Connected-Devices and Verify-Existing-Installation in order. Enter the two authorized USB IDs locally. Stop on any certificate conflict or unexpected clean install. Install-Verified-Upgrade requires the exact confirmation INSTALL for both devices. A fresh lab profile may receive a first install. Recheck both if interrupted. Do not uninstall or clear storage.
+Use PhoneOne, PhoneTwo and Connection CSVs offline. With no ADB, independently verify both certificates first, approve only the expected OS upgrade on the correct device and leave missing metrics blank. Test failed imports before restoring a disposable copy. Verify four fields per synthetic record after reopening. The CSV is a reference, not an import format. Check TalkBack with headphones, synthetic credentials and both languages. Run-Phone-One-Tests and Run-Phone-Two-Tests prompt for manual results. Generate-Field-Report counts observations, not engineering acceptance. Collect-Redacted-Diagnostics performs preflight only. Run-Device-Performance samples battery level, memory and frame counters for an hour before the guided observations. Use authorized lab endpoints only. Direct peer discovery and pairing are unsupported.

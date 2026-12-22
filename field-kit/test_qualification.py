@@ -77,6 +77,8 @@ class MockSDK:
             return "serial: hidden\n  level: 75"
         if action[1:3] == ("dumpsys", "meminfo"):
             return "secret user data\n TOTAL PSS: 23,456 TOTAL RSS: 1789"
+        if action[1:3] == ("dumpsys", "gfxinfo") and action[3] == q.INTERNAL:
+            return "secret user data\nTotal frames rendered: 100\nJanky frames: 5 (5%)"
         raise AssertionError(action)
 
 class KitTest(unittest.TestCase):
@@ -236,6 +238,11 @@ class KitTest(unittest.TestCase):
         for sensitive in (A, B, "private_model", "/data/app/", "hidden", "secret user data", "transport_id"):
             self.assertNotIn(sensitive, text)
         self.assertEqual(json.loads(text)["metrics"]["devices"][0]["pss_kib"], 23456)
+
+    def test_only_frame_counts_leave_diagnostics(self):
+        data = q.observe(self.sdk, [A, B])["devices"]
+        self.assertEqual([(100,5),(100,5)],[(row["frames"],row["janky"]) for row in data])
+        self.assertNotIn("secret",json.dumps(data))
 
     def test_pin_and_attestation_required(self):
         for sha, cert, reason in [("d"*64, APK.certificate, "apk_pin"), (APK.sha256, "b"*64, "certificate_pin"),

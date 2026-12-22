@@ -1,0 +1,9 @@
+﻿ID,Check,Status,Attempts,Confirmed,Value,Unit,Redacted evidence
+Connection-1,Exchange synthetic identity QR images,NOT RUN,,,,,
+Connection-2,Compare fingerprints via trusted offline channel,NOT RUN,,,,,
+Connection-3,"Manual entry, duplicate and malformed input",NOT RUN,,,,,
+Connection-4,"Approved test receiver only, check text and file integrity",NOT RUN,,,,,
+Connection-5,Cancel and verify no automatic retry,NOT RUN,,,,,
+Connection-6,"Disconnect, switch connection, background and lock",NOT RUN,,,,,
+Connection-7,Review restricted route and receiver logs locally for leakage,NOT RUN,,,,,
+Connection-8,"Native discovery, pairing and unpairing unsupported. Record gaps separately",NOT RUN,,,,,

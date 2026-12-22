@@ -286,7 +286,17 @@ def observe(sdk, names):
         reading = re.search(r"^\s*TOTAL(?: PSS:)?\s+([0-9,]+)\s", pss, re.M)
         battery = sdk.adb("-t", device, "shell", "dumpsys", "battery")
         level = re.search(r"^\s*level:\s*(\d{1,3})\s*$", battery, re.M)
-        summary.append({"lab": "AB"[index], "pss_kib": int(reading[1].replace(",", "")) if reading else None,
+        # Never persist dumpsys, system PIDs, app content or device identifiers.
+        try:
+            raw = sdk.adb("-t", device, "shell", "dumpsys", "gfxinfo", INTERNAL)
+        except Blocked:
+            raw = ""
+        def number(pattern):
+            found = re.search(pattern, raw, re.M)
+            return int(found[1]) if found else None
+        frames = number(r"^\s*Total frames rendered:\s*(\d+)")
+        jank = number(r"^\s*Janky frames:\s*(\d+)")
+        summary.append({"lab": "AB"[index], "frames": frames, "janky": jank, "pss_kib": int(reading[1].replace(",", "")) if reading else None,
                         "battery_level": int(level[1]) if level else None})
     return {"devices": summary}
 
@@ -294,7 +304,7 @@ def survey(report, sdk, names, duration):
     if duration:
         started = time.monotonic()
         samples = report["samples"] = []
-        print("Keep USB connected and defer reboots. Sampling memory and battery every minute.")
+        print("Keep USB connected and defer reboots. Sampling memory, frames and battery every minute.")
         for minute in range(duration + 1):
             time.sleep(max(0, started + minute * 60 - time.monotonic()))
             sample = observe(sdk, names)
