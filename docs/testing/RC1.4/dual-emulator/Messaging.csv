@@ -1,0 +1,19 @@
+Direction,Case,Target,Attempts,Successes,Failures,Unconfirmed attempts,Status,Evidence
+A to B,Arabic,100,0,0,0,0,BLOCKED,Environment.md
+A to B,English,100,0,0,0,0,BLOCKED,Environment.md
+A to B,mixed,100,0,0,0,0,BLOCKED,Environment.md
+A to B,Unicode emoji,1,0,0,0,0,BLOCKED,Environment.md
+A to B,long,1,0,0,0,0,BLOCKED,Environment.md
+A to B,burst,1,0,0,0,0,BLOCKED,Environment.md
+A to B,simultaneous,1,0,0,0,0,BLOCKED,Environment.md
+A to B,unauthorized,1,0,0,0,0,BLOCKED,Environment.md
+A to B,loss and duplicates,1,0,0,0,0,BLOCKED,Environment.md
+B to A,Arabic,100,0,0,0,0,BLOCKED,Environment.md
+B to A,English,100,0,0,0,0,BLOCKED,Environment.md
+B to A,mixed,100,0,0,0,0,BLOCKED,Environment.md
+B to A,Unicode emoji,1,0,0,0,0,BLOCKED,Environment.md
+B to A,long,1,0,0,0,0,BLOCKED,Environment.md
+B to A,burst,1,0,0,0,0,BLOCKED,Environment.md
+B to A,simultaneous,1,0,0,0,0,BLOCKED,Environment.md
+B to A,unauthorized,1,0,0,0,0,BLOCKED,Environment.md
+B to A,loss and duplicates,1,0,0,0,0,BLOCKED,Environment.md

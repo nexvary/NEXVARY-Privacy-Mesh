@@ -1,0 +1,6 @@
+Direction,Case,Target,Attempts,Successes,Failures,Unconfirmed attempts,Status,Evidence
+Both,CPU,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,RAM,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,PSS,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,threads,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,network,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md

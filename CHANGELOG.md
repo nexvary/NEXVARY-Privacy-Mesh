@@ -1,3 +1,14 @@
+# 1.1.0-RC1.4 · Build 39 · internal review
+
+- Add searchable Arabic and English contacts, sorting, verification filters, change warnings and confirmed bulk operations.
+- Add reauthenticated PIN changes, idle lock, backup confirmation and readback including decryption. Retain the 250-record NXB1 boundary.
+- Add an experimental local Wi-Fi flow in lab variants, requiring independent certificate comparison, mutual TLS and per-offer consent. Device validation is outstanding.
+- Separate build 39 qualification from legacy checks. Add a two-AVD launcher, website and bilingual guides. No public release.
+
+# 1.1.0-RC1.3 · Build 38
+
+See the [preserved engineering record](docs/testing/RC1.3/ChangeLog.md) for the recreation fix, cancellation safeguards and upgrade evidence.
+
 # 1.1.0-RC1.2 · Performance, Responsiveness & Vault Stability (37)
 
 - Reuse only an empty locked login form across interruptions. Clear input, dismiss sensitive views and invalidate pending UI work on pause.

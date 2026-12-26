@@ -42,7 +42,7 @@ An Android lab for managing local identities, checking privacy settings and test
 
 **Text reader** · Read up to 64 KiB of HTTPS text. No scripts, cookies, redirects or automatic downloads. A trusted TLS certificate is required.
 
-**Device connections** · Confirm a single POST of up to 1 MiB to an authorized service. Opt-in local Wi-Fi text and file exchange with mutual TLS is an unverified experiment planned for internal and debug builds only. It runs outside Tor.
+**Device connections** · Confirm a single POST of up to 1 MiB to an authorized service. Opt-in local Wi-Fi text and file exchange with mutual TLS is an unverified experiment in internal and debug builds only. It runs outside Tor.
 
 **Backup and recovery** · Export identity and contacts as NXB1 with a separate password. Keep the original and verify the preview before replacing data.
 
