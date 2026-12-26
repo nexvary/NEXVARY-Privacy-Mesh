@@ -9,7 +9,7 @@ Use a clean checkout on Linux with Python 3, binutils (readelf), Temurin JDK 17,
 tools/check-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk unsigned
 ```
 
-AGP 9.5.3 with built-in Kotlin 2.2.10 and Gradle 9.9.4 replaces the old AGP 8.7.3 marker because the Guardian Project 0.4.9.18.1 AAR requires compile API 37.2. Target SDK 37 requires runtime consent for local network access. Only Debug and InternalRc declare this permission. Test grant, denial and revocation on Android 17. Build 39 is 1.1.0-RC1.4. Also run :app:assembleInternalRc and check the unsigned result using tools/check-apk.sh with internal-unsigned. Only arm64-v8a, armeabi-v7a and x86_64 are packaged. No signing configuration is present in Release. Debug uses the SDK lab key only.
+AGP 9.5.3 with built-in Kotlin 2.4.21 and Gradle 9.9.4 replaces the old AGP 8.7.3 marker because the Guardian Project 0.4.9.18.1 AAR requires compile API 37.2. Target SDK 37 requires runtime consent for local network access. Only Debug and InternalRc declare this permission. Test grant, denial and revocation on Android 17. Build 39 is 1.1.0-RC1.4. Also run :app:assembleInternalRc and check the unsigned result using tools/check-apk.sh with internal-unsigned. Only arm64-v8a, armeabi-v7a and x86_64 are packaged. No signing configuration is present in Release. Debug uses the SDK lab key only.
 
 Run `bash tools/ci.sh` for the full local verification. CI checks the XML reports for Debug, InternalRc and Release and fails if any report is missing, malformed or has findings. Inspect the reports before updating dependencies.
 

@@ -16,8 +16,10 @@ import java.util.Locale
 /** Only a fresh, disposable emulator installation with a synthetic identity. */
 class LabRunner : Instrumentation() {
     private var scenario = "views"
+    private var pairArgs = Bundle()
     override fun onCreate(arguments: Bundle?) {
         scenario = arguments?.getString("scenario") ?: "views"
+        if (scenario.startsWith("pair-")) pairArgs = Bundle(requireNotNull(arguments))
         super.onCreate(arguments)
         start()
     }
@@ -48,6 +50,14 @@ class LabRunner : Instrumentation() {
             val ctx = targetContext
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
             check(Build.HARDWARE in listOf("ranchu","goldfish"))
+            if (scenario.startsWith("pair-")) {
+                step = scenario
+                val result = PairLab(ctx, pairArgs) { message ->
+                    sendStatus(1, Bundle().apply { putString("mesh", message) })
+                }.run()
+                finish(Activity.RESULT_OK, Bundle().apply { putString("mesh", result) })
+                return
+            }
             if (scenario == "recreate") {
                 step = "recreate"
                 check(Vault(ctx).exists())

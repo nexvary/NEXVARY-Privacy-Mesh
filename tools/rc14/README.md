@@ -13,3 +13,25 @@ python3 -I -B "$REPO/tools/rc14/pair.py" --sdk "$ANDROID_HOME" --apk "$APK" --sh
 Only the last command creates temporary AVDs and launches interactive guests. It checks distinct Wi-Fi addresses, Arabic API 35 and English API 36, verifies installed bytes, opens the apps and waits. ADB is for guest administration, installation and measurements only. No forwarding, file exchange or messaging through ADB. Distinct addresses do not prove peer connectivity. Confirm the displayed languages, create independent synthetic vaults and compare fingerprints manually. Use a private copy of [the directional checklist](../../field-kit/Directions-39.csv). Mark unavailable operations BLOCKED. Never clone app data. Use only app-supported actions and independently observe both endpoints.
 
 Keep the guests open while testing. Enter OBSERVE only when ready to start a separate uninterrupted two-hour window. The private CSV contains aggregate samples at one-minute intervals. CPU is the platform reporting window. Missing values are unknown. Event counts are snapshots of the bounded events buffer and may repeat or omit events. Never sum them. Interruptions, changed processes, Wi-Fi loss, sampling gaps and observed ANRs or crashes stop sampling. Check timestamps and both rows per interval. No automated PASS or physical-device qualification is issued. Closing the launcher removes the temporary guests. Use synthetic data only and protect the working directory in case of an abrupt host shutdown.
+
+### Disposable Windows Capture pair
+
+Build with JDK 17 and the project SDK using
+`gradlew.bat -PlabCapture -I tools/ci.gradle :app:ciVerifyRuntime :app:assembleDebug :app:assembleDebugAndroidTest`.
+Use two empty AVDs named MeshTx (5574) and MeshRx (5576) on a shared
+emulator Wi-Fi network with different 10.0.2.x addresses. Use an isolated
+ADB server on 5047. From the checkout in PowerShell run
+
+```powershell
+python tools/rc14/capture_pair.py --sdk "$env:ANDROID_HOME" --install-fresh
+python tools/rc14/capture_pair.py --sdk "$env:ANDROID_HOME" --discovery
+```
+
+The first run compares independent identities, then exercises text,
+a guest-generated 64 KiB file and rejection in both directions. The second
+requires NSD resolution before each text transfer. ADB supplies control
+arguments including expected endpoints and public fingerprints. Payloads
+travel through LocalPeer and PeerChannel. Receipts compare hashes after a
+temporary private cache round trip. This isolates transport from UI pairing,
+vault persistence, physical Wi-Fi conditions and signed Internal RC qualification.
+Do not use with personal devices or publish raw instrumentation output.

@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "NEXVARY Privacy Mesh 1.1.0-RC1.4",
-  "documentNamespace": "https://nexvary.com/spdx/mesh/542ac2e5-bd22-4a02-970c-15e0e4cadfb4",
+  "documentNamespace": "https://nexvary.com/spdx/mesh/032b0f11-07e9-4159-b872-56f3c3b65fa4",
   "creationInfo": {
-    "created": "2026-12-26T06:20:40Z",
+    "created": "2026-12-26T11:53:42Z",
     "creators": [
       "Tool: Mesh-dependency-inventory-1.0"
     ]
@@ -186,23 +186,23 @@
     {
       "SPDXID": "SPDXRef-kotlin-stdlib",
       "name": "org.jetbrains.kotlin:kotlin-stdlib",
-      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.jar",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "2.2.21",
+      "versionInfo": "2.4.21",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
+          "checksumValue": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.2.21"
+          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.21"
         }
       ]
     },
@@ -324,23 +324,23 @@
     {
       "SPDXID": "SPDXRef-kotlin-compiler-embeddable",
       "name": "org.jetbrains.kotlin:kotlin-compiler-embeddable",
-      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.10/kotlin-compiler-embeddable-2.2.10.jar",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.21/kotlin-compiler-embeddable-2.4.21.jar",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "2.2.10",
+      "versionInfo": "2.4.21",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "79628fd5d64b4692a62f98962baab00e9076a37e2cffd6ace33cd0b7be7d1cdf"
+          "checksumValue": "ef19419c765e7ac8404465fa026ca8fc4dbb8a822de0fc79aa53c8dce29f1d02"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-compiler-embeddable@2.2.10"
+          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-compiler-embeddable@2.4.21"
         }
       ]
     },
