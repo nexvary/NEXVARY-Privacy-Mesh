@@ -2,10 +2,10 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "NEXVARY Privacy Mesh 1.1.0-RC1",
-  "documentNamespace": "https://nexvary.com/spdx/mesh/e12e1f26-9c5f-4b95-9709-eaae67dbdc31",
+  "name": "NEXVARY Privacy Mesh 1.1.0-RC1.4",
+  "documentNamespace": "https://nexvary.com/spdx/mesh/542ac2e5-bd22-4a02-970c-15e0e4cadfb4",
   "creationInfo": {
-    "created": "2026-12-21T06:31:00Z",
+    "created": "2026-12-26T06:20:40Z",
     "creators": [
       "Tool: Mesh-dependency-inventory-1.0"
     ]
@@ -14,13 +14,13 @@
   "packages": [
     {
       "SPDXID": "SPDXRef-app",
-      "name": "NEXVARY Privacy Mesh 1.1.0-RC1",
+      "name": "NEXVARY Privacy Mesh 1.1.0-RC1.4",
       "downloadLocation": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "Nexvary Inc. retains its rights in its contributions.",
       "filesAnalyzed": false,
-      "versionInfo": "1.1.0-RC1"
+      "versionInfo": "1.1.0-RC1.4"
     },
     {
       "SPDXID": "SPDXRef-tor-android",
@@ -46,117 +46,163 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-okhttp",
-      "name": "com.squareup.okhttp3:okhttp",
-      "downloadLocation": "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/4.12.0/okhttp-4.12.0.jar",
+      "SPDXID": "SPDXRef-okhttp-android",
+      "name": "com.squareup.okhttp3:okhttp-android",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp-android/5.5.1/okhttp-android-5.5.1.aar",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "4.12.0",
+      "versionInfo": "5.5.1",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0"
+          "checksumValue": "ce00fd7751cf7e4f28ba73a0287b3cc0c62b8b83f038e428592eeef189513ee1"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:maven/com.squareup.okhttp3/okhttp@4.12.0"
+          "referenceLocator": "pkg:maven/com.squareup.okhttp3/okhttp-android@5.5.1"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-localbroadcastmanager",
+      "name": "androidx.localbroadcastmanager:localbroadcastmanager",
+      "downloadLocation": "https://dl.google.com/dl/android/maven2/androidx/localbroadcastmanager/localbroadcastmanager/1.1.0/localbroadcastmanager-1.1.0.aar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.1.0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a22b94a77789f3b34becd24082231300524011ccc83f026142c49ad60131379b"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.1.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-startup-runtime",
+      "name": "androidx.startup:startup-runtime",
+      "downloadLocation": "https://dl.google.com/dl/android/maven2/androidx/startup/startup-runtime/1.2.0/startup-runtime-1.2.0.aar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.2.0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f51d361d17b30b09cfb9e2aebf301d113f99437cbf462a066092795fb60eddd2"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/androidx.startup/startup-runtime@1.2.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-tracing",
+      "name": "androidx.tracing:tracing",
+      "downloadLocation": "https://dl.google.com/dl/android/maven2/androidx/tracing/tracing/1.0.0/tracing-1.0.0.aar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.0.0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "07b8b6139665b884a162eccf97891ca50f7f56831233bf25168ae04f7b568612"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/androidx.tracing/tracing@1.0.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-annotation-jvm",
+      "name": "androidx.annotation:annotation-jvm",
+      "downloadLocation": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.10.0/annotation-jvm-1.10.0.jar",
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "filesAnalyzed": false,
+      "versionInfo": "1.10.0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ddd072ddbb553178e205517ce777b2f05aa9e412982d9ecb4eedc74f1212f697"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/androidx.annotation/annotation-jvm@1.10.0"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-okio-jvm",
       "name": "com.squareup.okio:okio-jvm",
-      "downloadLocation": "https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.6.0/okio-jvm-3.6.0.jar",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.18.1/okio-jvm-3.18.1.jar",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "3.6.0",
+      "versionInfo": "3.18.1",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "67543f0736fc422ae927ed0e504b98bc5e269fda0d3500579337cb713da28412"
+          "checksumValue": "b97b640557a650d15411f2be29aef558c4e422a83653cb18ba494311dbed18be"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:maven/com.squareup.okio/okio-jvm@3.6.0"
-        }
-      ]
-    },
-    {
-      "SPDXID": "SPDXRef-kotlin-stdlib-jdk8",
-      "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
-      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.10/kotlin-stdlib-jdk8-1.9.10.jar",
-      "licenseDeclared": "Apache-2.0",
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "filesAnalyzed": false,
-      "versionInfo": "1.9.10",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "a4c74d94d64ce1abe53760fe0389dd941f6fc558d0dab35e47c085a11ec80f28"
-        }
-      ],
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.10"
-        }
-      ]
-    },
-    {
-      "SPDXID": "SPDXRef-kotlin-stdlib-jdk7",
-      "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
-      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.9.10/kotlin-stdlib-jdk7-1.9.10.jar",
-      "licenseDeclared": "Apache-2.0",
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "filesAnalyzed": false,
-      "versionInfo": "1.9.10",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "ac6361bf9ad1ed382c2103d9712c47cdec166232b4903ed596e8876b0681c9b7"
-        }
-      ],
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.9.10"
+          "referenceLocator": "pkg:maven/com.squareup.okio/okio-jvm@3.18.1"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-kotlin-stdlib",
       "name": "org.jetbrains.kotlin:kotlin-stdlib",
-      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.10/kotlin-stdlib-2.2.10.jar",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "2.2.10",
+      "versionInfo": "2.2.21",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9c67cc79efd6b9215b49d2a4308f5f3433537376c7c88e89bdd6729bd096e61a"
+          "checksumValue": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.2.10"
+          "referenceLocator": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.2.21"
         }
       ]
     },
@@ -203,52 +249,6 @@
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
           "referenceLocator": "pkg:maven/org.jetbrains/annotations@13.0"
-        }
-      ]
-    },
-    {
-      "SPDXID": "SPDXRef-localbroadcastmanager",
-      "name": "androidx.localbroadcastmanager:localbroadcastmanager",
-      "downloadLocation": "https://dl.google.com/dl/android/maven2/androidx/localbroadcastmanager/localbroadcastmanager/1.1.0/localbroadcastmanager-1.1.0.aar",
-      "licenseDeclared": "Apache-2.0",
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "filesAnalyzed": false,
-      "versionInfo": "1.1.0",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "a22b94a77789f3b34becd24082231300524011ccc83f026142c49ad60131379b"
-        }
-      ],
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.1.0"
-        }
-      ]
-    },
-    {
-      "SPDXID": "SPDXRef-annotation",
-      "name": "androidx.annotation:annotation",
-      "downloadLocation": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.1.0/annotation-1.1.0.jar",
-      "licenseDeclared": "Apache-2.0",
-      "licenseConcluded": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "filesAnalyzed": false,
-      "versionInfo": "1.1.0",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "d38d63edb30f1467818d50aaf05f8a692dea8b31392a049bfa991b159ad5b692"
-        }
-      ],
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceType": "purl",
-          "referenceLocator": "pkg:maven/androidx.annotation/annotation@1.1.0"
         }
       ]
     },
@@ -347,32 +347,32 @@
     {
       "SPDXID": "SPDXRef-wrapper",
       "name": "Gradle Wrapper",
-      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.6.0-wrapper.jar",
+      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.9.4-wrapper.jar",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "9.6.0",
+      "versionInfo": "9.9.4",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7"
+          "checksumValue": "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-gradle-bin",
       "name": "Gradle distribution",
-      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.6.0-bin.zip",
+      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.9.4-bin.zip",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "9.6.0",
+      "versionInfo": "9.9.4",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01"
+          "checksumValue": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
         }
       ]
     },
@@ -573,22 +573,32 @@
     {
       "spdxElementId": "SPDXRef-app",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-okhttp"
+      "relatedSpdxElement": "SPDXRef-okhttp-android"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-localbroadcastmanager"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-startup-runtime"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-tracing"
+    },
+    {
+      "spdxElementId": "SPDXRef-app",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-annotation-jvm"
     },
     {
       "spdxElementId": "SPDXRef-app",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-okio-jvm"
-    },
-    {
-      "spdxElementId": "SPDXRef-app",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-kotlin-stdlib-jdk8"
-    },
-    {
-      "spdxElementId": "SPDXRef-app",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-kotlin-stdlib-jdk7"
     },
     {
       "spdxElementId": "SPDXRef-app",
@@ -604,16 +614,6 @@
       "spdxElementId": "SPDXRef-app",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-annotations"
-    },
-    {
-      "spdxElementId": "SPDXRef-app",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-localbroadcastmanager"
-    },
-    {
-      "spdxElementId": "SPDXRef-app",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-annotation"
     },
     {
       "spdxElementId": "SPDXRef-hamcrest-core",

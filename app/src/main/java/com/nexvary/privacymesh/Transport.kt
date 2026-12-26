@@ -89,11 +89,13 @@ class Transport internal constructor(private val base: OkHttpClient? = null) {
 enum class Probe { ABSENT, TIMEOUT, UNKNOWN, HTTP }
 
 // HEAD only. Read just a status prefix under an overall budget, including drip-fed replies.
-fun probe(port: Int): Probe {
+fun probe(port: Int): Probe = probe(port) { socket, address -> socket.connect(address,1000) }
+
+internal fun probe(port: Int, connect: (Socket, InetSocketAddress) -> Unit): Probe {
     require(port in listOf(4444,8888,43110))
     return try {
         Socket().use { socket ->
-            socket.connect(InetSocketAddress(InetAddress.getByAddress(byteArrayOf(127,0,0,1)),port),1000)
+            connect(socket, InetSocketAddress(InetAddress.getByAddress(byteArrayOf(127,0,0,1)),port))
             socket.getOutputStream().write("HEAD / HTTP/1.0\r\nHost: 127.0.0.1:$port\r\n\r\n".toByteArray())
             val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(1500)
             val prefix = ByteArray(12)

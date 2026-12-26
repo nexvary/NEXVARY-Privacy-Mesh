@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1
 python3 tools/ci.py source
+python3 tools/test_permissions.py
 python3 tools/site_qa.py
 python3 tools/lab35_test.py
 python3 field-kit/test_qualification.py

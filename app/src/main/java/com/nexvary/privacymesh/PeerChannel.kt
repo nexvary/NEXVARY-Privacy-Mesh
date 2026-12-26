@@ -37,6 +37,9 @@ internal object PeerChannel {
 
     // Peers exchange fingerprints, not CA certificates. Never fall back to public roots.
     // Only an exact, current installation leaf can enter the platform trust store.
+    // Lint flags any custom manager. Both roles delegate to the platform below,
+    // after verifying the out-of-band fingerprint. Covered by PeerChannelTest.
+    @android.annotation.SuppressLint("CustomX509TrustManager")
     private class PinnedPeerTrust(private val expected: String) : X509TrustManager {
         override fun getAcceptedIssuers() = emptyArray<X509Certificate>()
 

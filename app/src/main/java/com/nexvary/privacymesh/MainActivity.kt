@@ -72,8 +72,10 @@ class MainActivity : Activity() {
     private var watched: ConnectivityManager.NetworkCallback? = null
     private val manager by lazy { getSystemService(ConnectivityManager::class.java) }
 
-    private fun tr(id: Int, vararg args: Any): String =
-        if (args.isEmpty()) ui.getString(id) else ui.getString(id,*args)
+    private fun tr(id: Int, vararg args: Any): String = when (id) {
+        S.migration, S.import_backup, S.export_backup, S.diag_backup -> ui.getString(id, Backup.FORMAT)
+        else -> if (args.isEmpty()) ui.getString(id) else ui.getString(id,*args)
+    }
 
     private fun renderAppearance(lang: String?, preference: Boolean?) {
         themePreference = preference
@@ -129,8 +131,13 @@ class MainActivity : Activity() {
         })
     }
 
+    // API 33+ uses the registered OnBackInvokedCallback in onCreate. This override
+    // exists solely for older systems, which have no OnBackInvokedDispatcher.
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Android 8–12 back dispatch")
-    override fun onBackPressed() { back() }
+    override fun onBackPressed() {
+        if (Build.VERSION.SDK_INT < 33) back()
+    }
 
     private fun back() {
         if (pendingPin != null) {

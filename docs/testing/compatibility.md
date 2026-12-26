@@ -1,6 +1,6 @@
 # Android compatibility
 
-All emulator observations use x86_64 software emulation. The minimum is 26, target 35, compile platform 37.2. The SDK used for compilation is not a runtime result. Only the API 26, 35 and 36 images were provisioned for this campaign. Other OS versions require execution on the appropriate image or device.
+All emulator observations use x86_64 software emulation. The earlier measurements below targeted API 35. The current RC1.4 branch targets API 37, compiles against platform 37.2 and still supports API 26. Requalify the new target on devices before distribution. The SDK used for compilation is not a runtime result. Only the API 26, 35 and 36 images were provisioned for this campaign. Other OS versions require execution on the appropriate image or device.
 
 | Android | API | Result | Review boundary |
 |---|---:|---|---|

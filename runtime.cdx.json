@@ -6,7 +6,7 @@
     "component": {
       "type": "application",
       "name": "NEXVARY Privacy Mesh",
-      "version": "1.1.0-RC1.3"
+      "version": "1.1.0-RC1.4"
     }
   },
   "components": [
@@ -33,13 +33,93 @@
     {
       "type": "library",
       "group": "com.squareup.okhttp3",
-      "name": "okhttp",
-      "version": "4.12.0",
-      "purl": "pkg:maven/com.squareup.okhttp3/okhttp@4.12.0",
+      "name": "okhttp-android",
+      "version": "5.5.1",
+      "purl": "pkg:maven/com.squareup.okhttp3/okhttp-android@5.5.1",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0"
+          "content": "ce00fd7751cf7e4f28ba73a0287b3cc0c62b8b83f038e428592eeef189513ee1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "androidx.localbroadcastmanager",
+      "name": "localbroadcastmanager",
+      "version": "1.1.0",
+      "purl": "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a22b94a77789f3b34becd24082231300524011ccc83f026142c49ad60131379b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "androidx.startup",
+      "name": "startup-runtime",
+      "version": "1.2.0",
+      "purl": "pkg:maven/androidx.startup/startup-runtime@1.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f51d361d17b30b09cfb9e2aebf301d113f99437cbf462a066092795fb60eddd2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "androidx.tracing",
+      "name": "tracing",
+      "version": "1.0.0",
+      "purl": "pkg:maven/androidx.tracing/tracing@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "07b8b6139665b884a162eccf97891ca50f7f56831233bf25168ae04f7b568612"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "androidx.annotation",
+      "name": "annotation-jvm",
+      "version": "1.10.0",
+      "purl": "pkg:maven/androidx.annotation/annotation-jvm@1.10.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ddd072ddbb553178e205517ce777b2f05aa9e412982d9ecb4eedc74f1212f697"
         }
       ],
       "licenses": [
@@ -54,52 +134,12 @@
       "type": "library",
       "group": "com.squareup.okio",
       "name": "okio-jvm",
-      "version": "3.6.0",
-      "purl": "pkg:maven/com.squareup.okio/okio-jvm@3.6.0",
+      "version": "3.18.1",
+      "purl": "pkg:maven/com.squareup.okio/okio-jvm@3.18.1",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "67543f0736fc422ae927ed0e504b98bc5e269fda0d3500579337cb713da28412"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "group": "org.jetbrains.kotlin",
-      "name": "kotlin-stdlib-jdk8",
-      "version": "1.9.10",
-      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.10",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "a4c74d94d64ce1abe53760fe0389dd941f6fc558d0dab35e47c085a11ec80f28"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "group": "org.jetbrains.kotlin",
-      "name": "kotlin-stdlib-jdk7",
-      "version": "1.9.10",
-      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.9.10",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "ac6361bf9ad1ed382c2103d9712c47cdec166232b4903ed596e8876b0681c9b7"
+          "content": "b97b640557a650d15411f2be29aef558c4e422a83653cb18ba494311dbed18be"
         }
       ],
       "licenses": [
@@ -114,12 +154,12 @@
       "type": "library",
       "group": "org.jetbrains.kotlin",
       "name": "kotlin-stdlib",
-      "version": "2.2.10",
-      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.2.10",
+      "version": "2.2.21",
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.2.21",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9c67cc79efd6b9215b49d2a4308f5f3433537376c7c88e89bdd6729bd096e61a"
+          "content": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
         }
       ],
       "licenses": [
@@ -160,46 +200,6 @@
         {
           "alg": "SHA-256",
           "content": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "group": "androidx.localbroadcastmanager",
-      "name": "localbroadcastmanager",
-      "version": "1.1.0",
-      "purl": "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.1.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "a22b94a77789f3b34becd24082231300524011ccc83f026142c49ad60131379b"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "group": "androidx.annotation",
-      "name": "annotation",
-      "version": "1.1.0",
-      "purl": "pkg:maven/androidx.annotation/annotation@1.1.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "d38d63edb30f1467818d50aaf05f8a692dea8b31392a049bfa991b159ad5b692"
         }
       ],
       "licenses": [
