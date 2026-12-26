@@ -197,6 +197,7 @@ class MainActivity : Activity() {
             private fun changed(cancel: Boolean) = runOnUiThread {
                 if (watched === this) {
                     if (cancel && sessionHolder.isInitialized()) session.transport.cancel()
+                    if (cancel && peer != null) { dialog?.dismiss(); show(2); toast(S.peer_error) }
                     invalidateRoute()
                 }
             }
@@ -281,6 +282,7 @@ class MainActivity : Activity() {
     private var headerCount = 1
 
     private fun canvas(keepTabs: Boolean = false) {
+        stopPeer()
         val reuse = keepTabs && tabsVisible && scroll.context === ui
         if (!reuse) {
             navigation.clear()
@@ -585,6 +587,7 @@ class MainActivity : Activity() {
             1 -> networks()
             2 -> {
                 status = say(S.status)
+                if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen() } }
                 request(true)
                 identity(record)
                 refresh()
@@ -642,7 +645,7 @@ class MainActivity : Activity() {
     }
     private fun links() = listOf("https://github.com/nexvary/NEXVARY-Privacy-Mesh","https://nexvary.com/",
         "https://nexvary.net/","https://github.com/nexvary","https://x.com/Nexvary",
-        "https://www.youtube.com/@NexvaryInc","https://www.facebook.com/share/14p9krEn5ij/","mailto:info@nexvary.com")
+        "https://www.youtube.com/@NexvaryInc","https://www.facebook.com/Nexvary/","mailto:info@nexvary.com")
     private fun findLabel(value: Finding): String = tr(when(value) {
         Finding.VERIFIED -> S.diag_verified
         Finding.WARNING -> S.diag_warning
@@ -822,6 +825,157 @@ class MainActivity : Activity() {
             }
         }
         refresh()
+    }
+
+    private var peer: LocalPeer? = null
+    private var peerPayload: ByteArray? = null
+    private var peerDeadline: Runnable? = null
+    private fun stopPeer() {
+        peerDeadline?.let { timer.removeCallbacks(it) }
+        peerDeadline = null
+        peerPayload?.fill(0)
+        peerPayload = null
+        val active = peer ?: return
+        peer = null
+        dialog?.dismiss()
+        active.decision.complete(false)
+        monitor.execute { active.close() }
+    }
+
+    private fun peerScreen(destination: Uri? = null, outgoing: ByteArray? = null) {
+        if (BuildConfig.BUILD_TYPE == "release" || state == null) return
+        canvas()
+        peerPayload = outgoing
+        progress(S.wait_label)
+        async(false,{ LocalPeer(manager,getSystemService(android.net.nsd.NsdManager::class.java)) },S.peer_error) { local ->
+            peerPayload = null
+            canvas()
+            peerPayload = outgoing
+            peer = local
+            val ticket = epoch
+            cancelAction = { show(2) }
+            label(tr(S.peer),true)
+            say(S.peer_help)
+            label(local.address.hostAddress.orEmpty() + "\n" + local.print.chunked(8).joinToString(" "))
+                .textDirection = View.TEXT_DIRECTION_LTR
+            val pin = field(S.peer_pin,96).apply { textDirection = View.TEXT_DIRECTION_LTR }
+            val ip = field(S.peer_ip,15).apply { textDirection = View.TEXT_DIRECTION_LTR }
+            val port = field(S.peer_port,5).apply { inputType = InputType.TYPE_CLASS_NUMBER }
+            val info = say(S.peer_notice)
+            lateinit var discovery: Button
+            discovery = act(S.discover) {
+                discovery.isEnabled = false
+                val fail = { runOnUiThread { if (epoch == ticket) info.text = tr(S.peer_error) } }
+                runCatching {
+                    local.discover({ host,number ->
+                        runOnUiThread {
+                            if (epoch == ticket) {
+                                ip.setText(host)
+                                port.setText(number.toString())
+                                info.text = tr(S.peer_notice)
+                            }
+                        }
+                    },fail)
+                }.onFailure { fail() }
+            }
+            val text = if (outgoing == null) field(S.message,8192) else null
+            val name = if (outgoing != null) field(S.peer_name,120) else null
+            if (outgoing == null) act(S.pick) { picker(6) }
+            else label(tr(S.chosen) + " " + outgoing?.size)
+            if (destination == null) act(S.peer_destination) { picker(7) }
+            else say(S.peer_ready)
+            fun begin(sending: Boolean) {
+                if (ticket != epoch || peer !== local) return
+                val expected = pin.text.toString().replace(" ","")
+                val host = ip.text.toString()
+                val number = port.text.toString().toIntOrNull() ?: 0
+                val title = name?.text?.toString()?.trim().orEmpty()
+                if (!expected.matches(Regex("[0-9a-fA-F]{64}")) ||
+                    (sending && (host.isEmpty() || number !in 1024..65535 ||
+                        (name != null && title.isEmpty()) || text?.text?.isEmpty() == true))) {
+                    toast(S.peer_error)
+                    return
+                }
+                val summary = if (sending) "$host · $number\n" + (text?.text?.toString() ?: "$title · ${outgoing?.size} B")
+                    else tr(S.peer_receive)
+                confirm(summary + "\n" + expected) {
+                    if (ticket != epoch || peer !== local) return@confirm
+                    val data = if (sending) outgoing ?: text?.text?.toString()?.toByteArray() else null
+                    if (sending) peerPayload = null
+                    peer = null
+                    canvas()
+                    peer = local
+                    val generation = epoch
+                    val status = say(S.busy).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+                    cancelAction = { show(2) }
+                    act(S.cancel) { show(2) }
+                    fun active() = generation == epoch && !local.decision.isCancelled
+                    fun display(value: String) = runOnUiThread { if (active()) status.text = value }
+                    val progress: (Int)->Unit = { value -> check(active()); display("$value%") }
+                    val deadline = Runnable { if (active()) { dialog?.dismiss(); show(2); toast(S.peer_error) } }
+                    peerDeadline = deadline
+                    timer.postDelayed(deadline,180000)
+                    async(false,{
+                        try {
+                            check(active())
+                            var result: String? = null
+                            if (sending) {
+                                local.connect(host,number,expected).use {
+                                    PeerChannel.send(it,title,requireNotNull(data),progress)
+                                }
+                            } else {
+                                local.listen(expected) { display("${local.address.hostAddress} · $it") }.use { socket ->
+                                    PeerChannel.receive(socket,{ offered,size ->
+                                        if (offered.isNotEmpty() && destination == null) false
+                                        else {
+                                            runOnUiThread {
+                                                if (active()) {
+                                                    confirm(tr(S.peer_offer,offered.ifEmpty { tr(S.message) },size)) {
+                                                        local.decision.complete(true)
+                                                    }
+                                                    dialog?.setOnDismissListener { local.decision.complete(false) }
+                                                }
+                                            }
+                                            local.decision.get(55,java.util.concurrent.TimeUnit.SECONDS) && active()
+                                        }
+                                    },progress) { offered,bytes ->
+                                        check(active())
+                                        if (offered.isEmpty()) result = bytes.decodeToString(throwOnInvalidSequence = true)
+                                        else {
+                                            val uri = requireNotNull(destination)
+                                            requireNotNull(contentResolver.openInputStream(uri)).use { check(it.read() == -1) }
+                                            check(active())
+                                            requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(bytes) }
+                                            val copy = ByteArray(bytes.size)
+                                            try {
+                                                requireNotNull(contentResolver.openInputStream(uri)).use {
+                                                    java.io.DataInputStream(it).readFully(copy)
+                                                    check(it.read() == -1 && copy.contentEquals(bytes))
+                                                }
+                                            } finally { copy.fill(0) }
+                                        }
+                                        check(active())
+                                    }
+                                }
+                            }
+                            result
+                        } finally {
+                            data?.fill(0)
+                            local.close()
+                        }
+                    },S.peer_error) { received ->
+                        canvas()
+                        say(S.peer_done)
+                        if (received != null) label(received)
+                        act(S.share) { show(2) }
+                        act(S.lock) { shield(); login() }
+                    }
+                }
+            }
+            act(S.peer_send) { begin(true) }
+            act(S.peer_receive) { begin(false) }
+            act(S.cancel) { show(2) }
+        }
     }
 
     private fun request(post: Boolean) {
@@ -1098,9 +1252,10 @@ class MainActivity : Activity() {
     }
 
     private fun picker(code: Int) {
-        val intent = Intent(if (code == 3 || code == 5) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_GET_CONTENT)
+        val intent = Intent(if (code == 3 || code == 5 || code == 7) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_GET_CONTENT)
             .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_LOCAL_ONLY,true)
         intent.type = when (code) { 2 -> "image/*"; 3,5 -> "text/plain"; else -> "*/*" }
+        if (code == 7) { intent.type = "application/octet-stream"; intent.putExtra(Intent.EXTRA_TITLE,"mesh-received.bin") }
         if (code == 5) intent.putExtra(Intent.EXTRA_TITLE,"mesh.nxb1")
         if (code == 3) intent.putExtra(Intent.EXTRA_TITLE,"mesh-counts.txt")
         runCatching { startActivityForResult(intent,code) }.onFailure { toast(S.failed) }
@@ -1116,6 +1271,7 @@ class MainActivity : Activity() {
         if (selection == null) { show(page); return }
         pending = null
         val (code,uri) = selection
+        if (code == 7) { peerScreen(uri); return }
         if (code == 4 || code == 5) { backupScreen(uri,code == 4); return }
         val record = requireNotNull(state)
         val backup = backupStatus
@@ -1141,7 +1297,7 @@ class MainActivity : Activity() {
                 out.toByteArray()
             }
             require(bytes.isNotEmpty())
-            if (code == 1) return@async bytes to ""
+            if (code == 1 || code == 6) return@async bytes to ""
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
             val w = bounds.outWidth
@@ -1153,6 +1309,7 @@ class MainActivity : Activity() {
             val value = QRCodeReader().decode(bitmap).text
             ByteArray(0) to Backup.qrIdentity(value)
         }, S.file_failed) { (bytes,value) ->
+            if (code == 6) { peerScreen(outgoing = bytes); return@async }
             if (code == 1) file = bytes
             if (code == 2) scanned = value
             if (code == 3) toast(S.done)

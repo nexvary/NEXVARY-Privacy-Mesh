@@ -1,0 +1,17 @@
+<resources>
+    <string name="peer">تبادل عبر واي فاي محلي · تجريبي</string>
+    <string name="peer_help">لشبكة اختبار خاصة مصرح بها فقط. يكشف الاكتشاف والاستماع معلومات الشبكة المحلية. أدخل على كل جهاز بصمة الشهادة الكاملة الظاهرة على الجهاز الآخر عبر قناة موثوقة. تخص البصمة التثبيت ولا تثبت جهة اتصال بالخزنة. موافقة لكل عملية. المغادرة تلغي الاتصال.</string>
+    <string name="peer_error">لا يوجد تأكيد للاستلام. تحقق من الشبكة والبصمتين والمنفذ والموافقة وصلاحيات الملف. افحص الملفات الجزئية قبل إعادة المحاولة.</string>
+    <string name="peer_ip">عنوان IPv4 للمستلم</string>
+    <string name="peer_pin">بصمة شهادة الجهاز الآخر SHA-256</string>
+    <string name="peer_port">منفذ الاستقبال</string>
+    <string name="peer_notice">يعرض الاكتشاف عنوانًا غير موثّق. راجعه قبل الإرسال. ابدأ الاستقبال أولًا.</string>
+    <string name="discover">البحث عن مستلم محلي</string>
+    <string name="peer_name">اسم الملف المعروض للمستلم</string>
+    <string name="peer_destination">تجهيز وجهة جديدة لملف</string>
+    <string name="peer_ready">تم اختيار وجهة الملف. ستُرفض الكتابة فوق بيانات سابقة.</string>
+    <string name="peer_receive">الاستماع لعرض واحد والإعلان على الشبكة</string>
+    <string name="peer_send">مراجعة النقل المحلي</string>
+    <string name="peer_offer">هل تقبل %1$s بحجم %2$d بايت؟</string>
+    <string name="peer_done">اكتمل النقل · تطابقت بصمة SHA-256</string>
+</resources>
