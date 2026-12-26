@@ -42,7 +42,7 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
-      - name: Inspect source and licenses, verify dependencies, test, lint Kotlin, build and check APKs
+      - name: Verify source, localization, site, dependencies, tests, lint and APKs
         run: bash tools/ci.sh
       - name: Exercise a dedicated disposable AVD
         if: inputs.emulator

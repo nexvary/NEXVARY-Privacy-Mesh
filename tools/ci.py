@@ -7,6 +7,8 @@ import re
 import subprocess
 import sys
 import zipfile
+import xml.etree.ElementTree as ET
+from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 WRAPPER = {
@@ -103,7 +105,45 @@ def manifests():
     return packages
 
 
+def localized_strings(folder):
+    items = {}
+    for file in sorted(folder.glob("*.xml")):
+        for element in ET.parse(file).getroot().findall("string"):
+            name = element.attrib["name"]
+            if element.get("translatable") == "false":
+                continue
+            value = "".join(element.itertext()).strip()
+            check(value and name not in items, f"Empty or duplicate string {name} in {folder.name}")
+            items[name] = sorted(re.findall(r"%(?:\d+\$)?[a-zA-Z]", value))
+    return items
+
+
+def documentation():
+    resources = ROOT / "app/src/main/res"
+    english = localized_strings(resources / "values")
+    arabic = localized_strings(resources / "values-ar")
+    check(english and english == arabic, "Translation or placeholder mismatch: " +
+          ", ".join(sorted(key for key in english.keys() | arabic.keys()
+                          if english.get(key) != arabic.get(key))))
+    gradle = (ROOT / "app/build.gradle").read_text()
+    check(re.search(r"(?m)^\s*versionCode\s+39\s*$", gradle) and
+          re.search(r'(?m)^\s*versionName\s+"1\.1\.0-RC1\.4"\s*$', gradle), "Unexpected candidate")
+    links = 0
+    for path in ROOT.rglob("*.md"):
+        if set(path.relative_to(ROOT).parts) & {".git", ".gradle", "build"}:
+            continue
+        for link in re.findall(r"\]\(([^\s)]+)", path.read_text(encoding="utf-8")):
+            dest = urlsplit(link)
+            if dest.scheme or dest.netloc or not dest.path:
+                continue
+            target = (path.parent / unquote(dest.path)).resolve()
+            check(target.is_relative_to(ROOT) and target.exists(), "Broken local link in " + str(path.relative_to(ROOT)))
+            links += 1
+    print(f"Build 39, {len(english)} bilingual strings and {links} Markdown paths verified")
+
+
 def source():
+    documentation()
     for name in WRAPPER:
         inspect(name, (ROOT / name).read_bytes())
     inspect(FIXTURE, (ROOT / FIXTURE).read_bytes())

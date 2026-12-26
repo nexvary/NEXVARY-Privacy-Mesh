@@ -5,11 +5,12 @@ umask 077
 : "${MESH_LAB_STORE:?Path to private PKCS12 outside Git}"
 : "${MESH_LAB_PASS_FILE:?Path to lab password file outside Git}"
 : "${EXPECTED_CERT_SHA256:?Trusted lab cert SHA-256 hex}"
+[[ "$EXPECTED_CERT_SHA256" == ca76514fe15e22648dd38c2c76861744c45be6b1cda812c1f9c16108cc28daff ]]
 input="${1:?Unsigned internal APK}"
 output="${2:?New signed lab output path}"
 [[ ! -e "$output" && ! -L "$output" ]] || exit 2
 badging=$(aapt2 dump badging "$input")
-grep -Fq "package: name='com.nexvary.privacymesh.internal' versionCode='38' versionName='1.1.0-RC1.3'" <<< "$badging"
+grep -Fq "package: name='com.nexvary.privacymesh.internal' versionCode='39' versionName='1.1.0-RC1.4'" <<< "$badging"
 zipalign -c -P 16 4 "$input"
 tmp=$(mktemp -d)
 trap 'rm -f "$tmp/signed.apk"; rmdir "$tmp"' EXIT
