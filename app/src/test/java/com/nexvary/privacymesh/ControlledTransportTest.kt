@@ -157,7 +157,7 @@ class ControlledTransportTest {
     @Test fun redirectAndRetryResponsesNeverTriggerSecondPost() {
         for (status in listOf("307 Temporary Redirect","503 Service Unavailable")) {
             Peer(status,headers="Location: https://example.invalid/\r\nRetry-After: 0\r\n").use { peer ->
-                assertThrows(IllegalStateException::class.java) {
+                assertThrows(ResponseRejected::class.java) {
                     sender.run(target,peer.port,"one".toByteArray(),false) { true }
                 }
                 assertArrayEquals("one".toByteArray(),peer.observed.get(3,TimeUnit.SECONDS).bytes)
@@ -198,7 +198,7 @@ class ControlledTransportTest {
                 sender.run(target,peer.port,ByteArray(1048577),true) { true }
             }
             assertTrue(contacts.isEmpty())
-            assertThrows(IllegalStateException::class.java) {
+            assertThrows(ResponseRejected::class.java) {
                 sender.run(target,peer.port,null,false) { true }
             }
         }
