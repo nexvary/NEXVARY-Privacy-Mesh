@@ -6,8 +6,8 @@
     <string name="change_pin">Change PIN</string>
     <string name="pin_changed">PIN changed. Sign in again.</string>
     <string name="idle_minutes">Lock after %1$d min of inactivity</string>
-    <string name="last_export">Last checked export · %1$s · %2$d bytes</string>
-    <string name="privacy_state">Vault open · %1$d of %2$d contacts marked verified. Biometrics unavailable. Local peer connections require explicit confirmation.</string>
+    <string name="last_export">Last checked export · %1$s · Size in bytes · %2$d</string>
+    <string name="privacy_state">Vault open · Verified contacts · %1$d of %2$d. Biometrics unavailable. Local peer connections require explicit confirmation.</string>
     <string name="privacy_access">Internet allows proxy requests and Tor. Network state lets us cancel requests on a route change. Screen capture protection is requested. Lock before handing over the device.</string>
     <string name="pass_repeat">Repeat the independent backup password</string>
     <string name="pass_short">Short · use at least 8 characters</string>
@@ -18,4 +18,8 @@
     <string name="probe_timing">Local check · %1$d ms · %2$s</string>
     <string name="probe_help">No response? Check the local app and port, then retry. I2P needs HTTPS CONNECT support. A listener alone cannot verify the service.</string>
     <string name="restore_done">Identity and contacts restored</string>
+    <string name="pass_pattern">Avoid repeats and sequences. Choose unrelated words.</string>
+    <string name="backup_damaged">The saved copy is incomplete or different. Keep your previous backup and export to a new file.</string>
+    <string name="restore_current">Current vault · contacts %1$d</string>
+    <string name="restore_incoming">After restore · contacts %1$d</string>
 </resources>

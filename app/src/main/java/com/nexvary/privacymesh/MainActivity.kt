@@ -72,8 +72,10 @@ class MainActivity : Activity() {
     private var watched: ConnectivityManager.NetworkCallback? = null
     private val manager by lazy { getSystemService(ConnectivityManager::class.java) }
 
-    private fun tr(id: Int, vararg args: Any): String =
-        if (args.isEmpty()) ui.getString(id) else ui.getString(id,*args)
+    private fun tr(id: Int, vararg args: Any): String = when (id) {
+        S.migration, S.import_backup, S.export_backup, S.diag_backup -> ui.getString(id, Backup.FORMAT)
+        else -> if (args.isEmpty()) ui.getString(id) else ui.getString(id,*args)
+    }
 
     private fun renderAppearance(lang: String?, preference: Boolean?) {
         themePreference = preference
@@ -129,8 +131,13 @@ class MainActivity : Activity() {
         })
     }
 
+    // API 33+ uses the registered OnBackInvokedCallback in onCreate. This override
+    // exists solely for older systems, which have no OnBackInvokedDispatcher.
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Android 8–12 back dispatch")
-    override fun onBackPressed() { back() }
+    override fun onBackPressed() {
+        if (Build.VERSION.SDK_INT < 33) back()
+    }
 
     private fun back() {
         if (pendingPin != null) {
@@ -494,11 +501,17 @@ class MainActivity : Activity() {
         language()
         reportLogin(pin)
     }
-    private fun update(next: State, notice: Int? = null) {
+    private fun update(next: State, notice: Int? = null, restoring: Boolean = false) {
         canvas()
         progress(S.wait_label)
         val ticket = epoch
-        async(true,{ check(ticket == epoch); vault.save(next) }) { state = it; armLock(); show(page); notice?.let { id -> toast(id) } }
+        async(true,{ check(ticket == epoch); vault.save(next) }) { saved ->
+            state = saved
+            if (restoring) backupStatus = Finding.UNKNOWN
+            armLock()
+            show(page)
+            notice?.let { toast(it) }
+        }
     }
     private fun changePin(record: State) {
         canvas()
@@ -602,7 +615,7 @@ class MainActivity : Activity() {
             1 -> networks()
             2 -> {
                 status = say(S.status)
-                if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen() } }
+                if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen(requestAccess = true) } }
                 request(true)
                 identity(record)
                 refresh()
@@ -858,8 +871,20 @@ class MainActivity : Activity() {
         monitor.execute { active.close() }
     }
 
-    private fun peerScreen(destination: Uri? = null, outgoing: ByteArray? = null) {
-        if (BuildConfig.BUILD_TYPE == "release" || state == null) return
+    private fun peerScreen(destination: Uri? = null, outgoing: ByteArray? = null, requestAccess: Boolean = false) {
+        if (BuildConfig.BUILD_TYPE == "release" || state == null || !foreground) {
+            outgoing?.fill(0)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            outgoing?.fill(0)
+            show(2)
+            toast(S.peer_permission)
+            // Permission UI may lock the vault. Never resume a previous transfer on grant.
+            if (requestAccess) requestPermissions(arrayOf(android.Manifest.permission.ACCESS_LOCAL_NETWORK), 37)
+            return
+        }
         canvas()
         peerPayload = outgoing
         progress(S.wait_label)
@@ -872,6 +897,7 @@ class MainActivity : Activity() {
             cancelAction = { show(2) }
             label(tr(S.peer),true)
             say(S.peer_help)
+            if (local.hasLegacyIdentity) say(S.peer_new_identity)
             label(local.address.hostAddress.orEmpty() + "\n" + local.print.chunked(8).joinToString(" "))
                 .textDirection = View.TEXT_DIRECTION_LTR
             val pin = field(S.peer_pin,96).apply { textDirection = View.TEXT_DIRECTION_LTR }
@@ -912,13 +938,19 @@ class MainActivity : Activity() {
             lateinit var discovery: Button
             discovery = act(S.discover) {
                 discovery.isEnabled = false
-                val fail = { runOnUiThread { if (epoch == ticket) info.text = tr(S.peer_error) } }
+                val fail = { runOnUiThread {
+                    if (epoch == ticket) {
+                        discovery.isEnabled = true
+                        info.text = tr(S.peer_error)
+                    }
+                } }
                 runCatching {
                     local.discover({ host,number ->
                         runOnUiThread {
                             if (epoch == ticket) {
                                 ip.setText(host)
                                 port.setText(String.format(Locale.ROOT,"%d",number))
+                                discovery.isEnabled = true
                                 info.text = tr(S.peer_notice)
                             }
                         }
@@ -1388,10 +1420,11 @@ class MainActivity : Activity() {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun afterTextChanged(s: Editable?) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    feedback.text = tr(when (s?.length ?: 0) {
-                        in 0..7 -> S.pass_short
-                        in 8..15 -> S.pass_medium
-                        else -> S.pass_long
+                    feedback.text = tr(when (backupAdvice(s)) {
+                        BackupAdvice.SHORT -> S.pass_short
+                        BackupAdvice.PATTERN -> S.pass_pattern
+                        BackupAdvice.MEDIUM -> S.pass_medium
+                        BackupAdvice.LONG -> S.pass_long
                     })
                 }
             })
@@ -1412,6 +1445,7 @@ class MainActivity : Activity() {
             canvas()
             progress(S.wait_label)
             val generation = epoch
+            if (!importing) backupStatus = Finding.UNKNOWN
             val credential = PendingPin(pass)
             backupPassword = credential
             if (importing) {
@@ -1443,16 +1477,10 @@ class MainActivity : Activity() {
                         requireNotNull(contentResolver.openInputStream(uri)).use { check(it.read() == -1) }
                         check(generation == epoch)
                         requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(encoded) }
-                        val readback = runCatching {
-                            requireNotNull(contentResolver.openInputStream(uri)).use { input ->
-                                val actual = ByteArray(encoded.size)
-                                java.io.DataInputStream(input).readFully(actual)
-                                if (input.read() == -1 && actual.contentEquals(encoded) && generation == epoch &&
-                                    Backup.open(String(actual,Charsets.US_ASCII),password) == Snapshot(current.id,current.contacts))
-                                    Finding.VERIFIED
-                                else Finding.FAILED
-                            }
-                        }.getOrDefault(Finding.UNKNOWN)
+                        val readback = checkBackupCopy(encoded, { contentResolver.openInputStream(uri) }) { actual ->
+                            generation == epoch &&
+                                Backup.open(actual,password) == Snapshot(current.id,current.contacts)
+                        }
                         Triple(null,readback,encoded.size)
                     }
                 }
@@ -1462,12 +1490,24 @@ class MainActivity : Activity() {
                     backupStatus = readback
                     if (readback == Finding.VERIFIED)
                         update(current.copy(exportTime = System.currentTimeMillis(),exportBytes = size),S.verify_backup)
-                    else { show(4); toast(S.backup_warning) }
+                    else {
+                        show(4)
+                        val warning = if (readback == Finding.FAILED) S.backup_damaged else S.backup_warning
+                        dialog = AlertDialog.Builder(ui).setMessage(tr(warning))
+                            .setPositiveButton(android.R.string.ok,null).create()
+                        dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        dialog?.show()
+                    }
                 } else {
                     show(4)
-                    val preview = tr(S.replace) + "\n" + ContactDirectory.fullPrint(current.id) + " → " +
-                        ContactDirectory.fullPrint(incoming.id) + "\n" + current.contacts.size + " → " + incoming.people.size
-                    confirm(preview) { update(current.restored(incoming),S.restore_done) }
+                    val preview = listOf(
+                        tr(S.replace),
+                        tr(S.restore_current,current.contacts.size) + "\n\u2066" +
+                            ContactDirectory.fullPrint(current.id) + "\u2069",
+                        tr(S.restore_incoming,incoming.people.size) + "\n\u2066" +
+                            ContactDirectory.fullPrint(incoming.id) + "\u2069"
+                    ).joinToString("\n\n")
+                    confirm(preview) { update(current.restored(incoming),S.restore_done,restoring = true) }
                 }
             }
         }

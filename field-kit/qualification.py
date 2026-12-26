@@ -111,6 +111,8 @@ class APK:
     certificate: str
     size: int
     debuggable: bool
+    target: int | None
+    permissions_match: bool
 
 def verify_candidate(apk, legacy=False):
     """Enforce field release identity even if the CLI is used directly."""
@@ -122,6 +124,9 @@ def verify_candidate(apk, legacy=False):
     check_pin(CERT, apk.certificate, "unexpected_lab_signer")
     if legacy:
         check_pin(BUILD38_SHA, apk.sha256, "legacy_digest_mismatch")
+    else:
+        require(apk.target == 37, "unexpected_target_sdk")
+        require(apk.permissions_match, "unexpected_permissions")
 
 def parse_apk(badging, signature, sha, size):
     pkg = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging, re.M)
@@ -136,8 +141,16 @@ def parse_apk(badging, signature, sha, size):
     require(len(certs) == 1 and re.search(r"^Number of signers: 1$", signature, re.M),
             "unrecognized_signer")
     require(re.search(r"^Verified using v2 scheme .*: true$", signature, re.M), "missing_v2")
+    targets = [line for line in badging.splitlines() if line.startswith("targetSdkVersion:")]
+    match = re.fullmatch(r"targetSdkVersion:'(\d{1,3})'", targets[0]) if len(targets) == 1 else None
+    target = int(match[1]) if match else None
+    # Store only the policy result. Never copy arbitrary permission names into field reports.
+    permissions = [line for line in badging.splitlines() if line.startswith("uses-permission")]
+    expected = {"uses-permission: name='android.permission." + name + "'"
+                for name in ("INTERNET", "ACCESS_NETWORK_STATE", "ACCESS_LOCAL_NETWORK")}
+    matches = len(permissions) == len(expected) and set(permissions) == expected
     return APK(pkg[1], int(pkg[2]), pkg[3], int(sdk[1]), abis, sha, certs.pop().lower(),
-               size, "application-debuggable" in badging.splitlines())
+               size, "application-debuggable" in badging.splitlines(), target, matches)
 
 @dataclasses.dataclass
 class SDK:

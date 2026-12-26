@@ -9,9 +9,7 @@ umask 077
 input="${1:?Unsigned internal APK}"
 output="${2:?New signed lab output path}"
 [[ ! -e "$output" && ! -L "$output" ]] || exit 2
-badging=$(aapt2 dump badging "$input")
-grep -Fq "package: name='com.nexvary.privacymesh.internal' versionCode='39' versionName='1.1.0-RC1.4'" <<< "$badging"
-zipalign -c -P 16 4 "$input"
+"$(dirname "$0")/check-apk.sh" "$input" internal-unsigned
 tmp=$(mktemp -d)
 trap 'rm -f "$tmp/signed.apk"; rmdir "$tmp"' EXIT
 apksigner sign --min-sdk-version 26 --v4-signing-enabled false --ks "$MESH_LAB_STORE" --ks-key-alias mesh-lab --ks-pass "file:$MESH_LAB_PASS_FILE" --out "$tmp/signed.apk" "$input"

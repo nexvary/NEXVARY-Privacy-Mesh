@@ -18,6 +18,7 @@ data class Snapshot(val id: String, val people: List<Contact>) {
 }
 
 object Backup {
+    const val FORMAT = "NXB1"
     private val random = SecureRandom()
     private fun randomBytes(n: Int) = ByteArray(n).also { random.nextBytes(it) }
     private fun encode(value: ByteArray) = Base64.getUrlEncoder().withoutPadding().encodeToString(value)
@@ -65,7 +66,7 @@ object Backup {
         return try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(mode,SecretKeySpec(key,"AES"),GCMParameterSpec(128,nonce))
-            cipher.updateAAD("NXB1".toByteArray())
+            cipher.updateAAD(FORMAT.toByteArray())
             cipher.doFinal(data)
         } finally { key.fill(0) }
     }
@@ -80,7 +81,7 @@ object Backup {
         val nonce = randomBytes(12)
         return try {
             val content = crypt(Cipher.ENCRYPT_MODE,pass,salt,nonce,plain)
-            listOf("NXB1",encode(salt),encode(nonce),encode(content)).joinToString(".")
+            listOf(FORMAT,encode(salt),encode(nonce),encode(content)).joinToString(".")
         } finally { plain.fill(0) }
     }
 
@@ -88,7 +89,7 @@ object Backup {
         require(raw.length in 1..1048576)
         require(raw.all { it.code in 32..126 || it == '\n' || it == '\r' || it == '\t' })
         val parts = raw.trim().split('.',limit=5)
-        require(parts.size == 4 && parts.first() == "NXB1")
+        require(parts.size == 4 && parts.first() == FORMAT)
         require(parts[1].length == 22 && parts[2].length == 16 && parts[3].length >= 22)
         val plain = crypt(Cipher.DECRYPT_MODE,pass,decode(parts[1]),decode(parts[2]),decode(parts[3]))
         try {
@@ -107,5 +108,25 @@ object Backup {
             }
             return validate(Snapshot(id,contacts))
         } finally { plain.fill(0) }
+    }
+}
+
+/** Distinguish a readable but damaged export from an unavailable document provider. */
+internal fun checkBackupCopy(expected: ByteArray, open: () -> java.io.InputStream?,
+                            authenticate: (String) -> Boolean): Finding {
+    return try {
+        val stream = open() ?: return Finding.UNKNOWN
+        stream.use { input ->
+            val actual = ByteArray(expected.size)
+            try {
+                java.io.DataInputStream(input).readFully(actual)
+            } catch (_: java.io.EOFException) {
+                return Finding.FAILED
+            }
+            if (input.read() != -1 || !actual.contentEquals(expected)) return Finding.FAILED
+            if (authenticate(String(actual, Charsets.US_ASCII))) Finding.VERIFIED else Finding.FAILED
+        }
+    } catch (_: Exception) {
+        Finding.UNKNOWN
     }
 }

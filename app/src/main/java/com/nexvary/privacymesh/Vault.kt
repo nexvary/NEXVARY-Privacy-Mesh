@@ -42,7 +42,8 @@ data class State(
     /** No disk writes occur during parsing or preview. The caller commits after confirmation. */
     fun restored(snapshot: Snapshot): State {
         val incoming = Backup.validate(snapshot.copy(people = snapshot.people.toList()))
-        return copy(id = incoming.id, contacts = incoming.people, peers = PeerTrust(blocked = peers.blocked))
+        return copy(id = incoming.id, contacts = incoming.people,
+            exportTime = 0, exportBytes = 0, peers = PeerTrust(blocked = peers.blocked))
     }
 
     fun check(pin: CharArray): Boolean {
@@ -82,7 +83,17 @@ class Vault internal constructor(context: Context, slot: Int) {
         val lock = Any()
     }
 
-    private val file by lazy { VaultFile(File(context.noBackupFilesDir,"vault2$suffix")) }
+    private val file by lazy {
+        val directory = context.noBackupFilesDir
+        // Check immediately writable blocks. Ask Android to reclaim cache only if needed.
+        val storage = context.getSystemService(android.os.storage.StorageManager::class.java)
+        VaultFile(File(directory,"vault2$suffix"), available = {
+            android.os.StatFs(directory.path).availableBytes
+        }, reserve = { bytes ->
+            val volume = storage.getUuidForPath(directory)
+            if (storage.getAllocatableBytes(volume) >= bytes) storage.allocateBytes(volume, bytes)
+        })
+    }
     private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
     fun exists(): Boolean = synchronized(lock) { file.exists() || store().containsAlias(alias) }

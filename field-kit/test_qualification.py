@@ -14,7 +14,7 @@ import qualification as q
 A, B = "fake-device-a", "fake-device-b"
 PAYLOAD = b"unreal fixture"
 APK = q.APK(q.INTERNAL, 39, "1.1.0-RC1.4", 26, ("arm64-v8a", "armeabi-v7a", "x86_64"),
-            hashlib.sha256(PAYLOAD).hexdigest(), q.CERT, len(PAYLOAD), False)
+            hashlib.sha256(PAYLOAD).hexdigest(), q.CERT, len(PAYLOAD), False, 37, True)
 OLD = dataclasses.replace(APK, code=36, version="1.1.0-RC1.1", sha256="c" * 64)
 
 class MockSDK:
@@ -261,7 +261,7 @@ class KitTest(unittest.TestCase):
                        dict(version="1.1.0-RC1.3")]:
             with self.subTest(change=change), self.assertRaises(q.Blocked):
                 q.verify_candidate(dataclasses.replace(APK, **change))
-        legacy = dataclasses.replace(APK, version="1.1.0-RC1.3", code=38)
+        legacy = dataclasses.replace(APK, version="1.1.0-RC1.3", code=38, target=35, permissions_match=False)
         with self.assertRaisesRegex(q.Blocked, "legacy_digest"):
             q.verify_candidate(legacy, True)
         q.verify_candidate(dataclasses.replace(legacy, sha256=q.BUILD38_SHA), True)
@@ -281,9 +281,30 @@ class KitTest(unittest.TestCase):
         with self.assertRaisesRegex(q.Blocked, "transport_changed"):
             q.observe(self.sdk, [A, B], ["1", "7"])
 
-    def test_modern_and_classic_signer_format(self):
-        badging = (f"package: name='{q.INTERNAL}' versionCode='39' versionName='1.1.0-RC1.4'\n"
+    def test_current_manifest_required_before_field_use(self):
+        signer = ("Verified using v2 scheme (APK Signature Scheme v2): true\nNumber of signers: 1\n"
+                  f"Signer #1 certificate SHA-256 digest: {APK.certificate}")
+        valid = self.current_badging()
+        q.verify_candidate(q.parse_apk(valid, signer, APK.sha256, APK.size))
+        for raw in (valid.replace("targetSdkVersion:'37'", "targetSdkVersion:'35'"),
+                    valid.replace("targetSdkVersion:'37'", ""),
+                    valid + "\ntargetSdkVersion:'37'",
+                    valid.replace("uses-permission: name='android.permission.ACCESS_LOCAL_NETWORK'\n", ""),
+                    valid + "\nuses-permission-sdk-23: name='android.permission.CAMERA'",
+                    valid + "\nuses-permission: name='android.permission.INTERNET'"):
+            with self.subTest(raw=raw), self.assertRaises(q.Blocked):
+                q.verify_candidate(q.parse_apk(raw, signer, APK.sha256, APK.size))
+
+    def current_badging(self):
+        return (f"package: name='{q.INTERNAL}' versionCode='39' versionName='1.1.0-RC1.4'\n"
+                   "targetSdkVersion:'37'\n"
+                   "uses-permission: name='android.permission.ACCESS_LOCAL_NETWORK'\n"
+                   "uses-permission: name='android.permission.INTERNET'\n"
+                   "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'\n"
                    "minSdkVersion:'26'\nnative-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'")
+
+    def test_modern_and_classic_signer_format(self):
+        badging = self.current_badging()
         for name in ("V2 Signer:", "Signer #1"):
             signer = ("Verified using v2 scheme (APK Signature Scheme v2): true\nNumber of signers: 1\n"
                       f"{name} certificate SHA-256 digest: {APK.certificate}")

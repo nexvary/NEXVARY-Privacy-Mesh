@@ -12,6 +12,19 @@ from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 WRAPPER = {
+    "gradlew": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+    "gradlew.bat": "31ec098bd961c460b62875950c3eff5c8213bcb0bbde38d769b88512877fd21f",
+    "gradle/wrapper/gradle-wrapper.jar": "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8",
+    "gradle/wrapper/gradle-wrapper.properties": "e76e8ccb3b50e48b81b6f1df09909d95dda3ce69c9e9166df2fcf4f237dd4cb5"
+}
+INTERMEDIATE_WRAPPER = {
+    "gradlew": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+    "gradlew.bat": "59328c7a17f673b1a63040bfb380a0c749e5d6df3406f7f18641060314cd9aa1",
+    "gradle/wrapper/gradle-wrapper.jar": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7",
+    "gradle/wrapper/gradle-wrapper.properties": "c629b14195c2b627ef184fba4416f5dfce6f69c8b088230965bf3f77b8a1a7b4"
+}
+# Only for scanning prior commits. Working copies must match the current wrapper.
+HISTORICAL_WRAPPER = {
     "gradlew": "aed171fb114f82e6eaea4970a245a200e0582a7dcc8ec0891ca41b6e4a62b754",
     "gradlew.bat": "fedad02c18e266ec094995a5751b7fe1eb6e74f66bf75db64fae2e50eb22c234",
     "gradle/wrapper/gradle-wrapper.jar": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c",
@@ -42,9 +55,9 @@ def command(*argv):
     return subprocess.check_output(argv, cwd=ROOT)
 
 
-def inspect(path, blob):
+def inspect(path, blob, *, historical=False):
     if path in WRAPPER:
-        check(digest(blob) == WRAPPER[path], "Wrapper mismatch: " + path)
+        check(digest(blob) == WRAPPER[path] or (historical and digest(blob) in {HISTORICAL_WRAPPER.get(path), INTERMEDIATE_WRAPPER.get(path)}), "Wrapper mismatch: " + path)
         return
     if path == FIXTURE:
         check(digest(blob) == "8422029c09d4746d945d99c7410b5622fb1f2f9f323256e73604ca2ac27c3973",
@@ -69,7 +82,7 @@ def history():
             mode, obj, oid = info.split()
             check(obj == b"blob" and mode in {b"100644", b"100755"}, "Unexpected Git object")
             if (oid, name) not in seen:
-                inspect(name.decode(), command("git", "cat-file", "blob", oid))
+                inspect(name.decode(), command("git", "cat-file", "blob", oid), historical=True)
                 seen.add((oid, name))
     print(f"Inspected {len(commits)} commits and {len(seen)} path/blob pairs")
 
@@ -167,7 +180,38 @@ def source():
     print("Wrapper, source pattern scan, SPDX, runtime licenses and notices verified")
 
 
+def verify_lint(directory):
+    for variant in ("debug", "internalRc", "release"):
+        path = directory / f"lint-results-{variant}.xml"
+        try:
+            root = ET.parse(path).getroot()
+        except (OSError, ET.ParseError):
+            raise SystemExit(f"Missing or unreadable lint report for {variant}") from None
+        check(root.tag == "issues" and not len(root),
+              f"Expected a clean lint report for {variant}. Review {path}")
+    print("All three Android lint reports are clean")
+
+
+def verify_badging(badging):
+    package = re.search(r"^package: name='([^']+)'", badging, re.M)
+    base = "com.nexvary.privacymesh"
+    check(package and package[1] in {base, base + ".debug", base + ".internal", base + ".capture"},
+          "Unexpected Mesh package")
+    targets = [line for line in badging.splitlines() if line.startswith("targetSdkVersion:")]
+    check(targets == ["targetSdkVersion:'37'"], "Unexpected target SDK")
+    expected = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}
+    if package[1] != base:
+        expected.add("android.permission.ACCESS_LOCAL_NETWORK")
+    declared = [line for line in badging.splitlines() if line.startswith("uses-permission")]
+    check(len(declared) == len(expected) and set(declared) == {
+        f"uses-permission: name='{name}'" for name in expected
+    }, "Unexpected permission inventory for " + package[1])
+    return package[1]
+
+
 def apk(path):
+    package = verify_badging(command("aapt2", "dump", "badging", path).decode())
+    print("Verified target and permissions for " + package)
     packages = manifests()
     command("zipalign", "-c", "-P", "16", "4", path)
     with zipfile.ZipFile(path) as z:
@@ -200,7 +244,9 @@ def apk(path):
 if __name__ == "__main__":
     if sys.argv[1:] == ["source"]:
         source()
+    elif sys.argv[1:] == ["lint"]:
+        verify_lint(ROOT / "app/build/reports")
     elif len(sys.argv) == 3 and sys.argv[1] == "apk":
         apk(str(Path(sys.argv[2]).resolve()))
     else:
-        raise SystemExit("Use tools/ci.py source or tools/ci.py apk <APK>")
+        raise SystemExit("Use tools/ci.py source, lint or apk <APK>")

@@ -1,4 +1,7 @@
 # NEXVARY Privacy Mesh — RC1.4
+
+> تقرير سابق. راجع [نتائج الفحص المحدّثة](28-FINAL-CHECKS.md) لبناء 39 في المسودة الثالثة.
+
 ## Engineering Completion & Release Qualification Report
 
 **RELEASE BLOCKED** · المرشح الداخلي 39. فرع development/rc1.4-completion مبني على f34411a من المسودة الأولى. لم تُعدّل main. لا يوجد اعتماد إنتاجي.

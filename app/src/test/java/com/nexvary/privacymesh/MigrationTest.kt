@@ -14,6 +14,31 @@ class MigrationTest {
     private val local = State(events = listOf(Record(1,Event.CREATED)), gate = Gate(3), days = 30,
         verifier = "synthetic verifier", revision = "synthetic revision")
 
+    @Test fun readbackRequiresExactBytesAndAuthentication() {
+        val bytes = sample.toByteArray()
+        for (bad in listOf(bytes.copyOf(bytes.size - 1), bytes + 0.toByte(), bytes.clone().apply { this[0] = 0 })) {
+            var attempted = false
+            assertEquals(Finding.FAILED, checkBackupCopy(bytes, { bad.inputStream() }) { attempted = true; true })
+            assertFalse(attempted)
+        }
+        assertEquals(Finding.UNKNOWN, checkBackupCopy(bytes, { null }) { true })
+        assertEquals(Finding.UNKNOWN, checkBackupCopy(bytes, { throw java.io.IOException() }) { true })
+        assertEquals(Finding.FAILED, checkBackupCopy(bytes, { bytes.inputStream() }) { false })
+        val expected = Backup.open(sample, pass)
+        assertEquals(Finding.VERIFIED, checkBackupCopy(bytes, { bytes.inputStream() }) {
+            Backup.open(it, pass) == expected
+        })
+    }
+
+    @Test fun restoredVaultDoesNotClaimPreviousExport() {
+        val previous = local.copy(exportTime = 9876L, exportBytes = 321)
+        val restored = previous.restored(Snapshot(previous.id, emptyList()))
+        assertEquals(0L, restored.exportTime)
+        assertEquals(0, restored.exportBytes)
+        assertEquals(9876L, previous.exportTime)
+        assertEquals(321, previous.exportBytes)
+    }
+
     @Test fun referenceExportThenRestoreAndReexport() {
         val legacy = Backup.open(sample,pass)
         val restored = local.restored(legacy)

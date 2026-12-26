@@ -27,6 +27,18 @@ class VaultFileTest {
         }
     }
 
+    @Test fun scarceStorageRecheckedAfterReservation() {
+        var free = 0L
+        var attempts = 0
+        val file = VaultFile(base, available = { free }, reserve = { free = it; attempts++ })
+        file.commit(current,null)
+        assertEquals(1,attempts)
+        assertEquals(current.size + 65536L,free)
+        file.checkSpace(current.size)
+        assertEquals(1,attempts)
+        assertArrayEquals(current,base.readBytes())
+    }
+
     @Test fun refusalBeforeWriteWhenSpaceIsInsufficient() {
         val revision = VaultFile(base).commit(current,null)
         val full = VaultFile(base, available = { 0L }, stage = { _,_ -> fail("Staging must not begin") })
@@ -99,7 +111,11 @@ class VaultFileTest {
     @Test fun ambiguousLegacyFilesBlockReplacement() {
         val revision = VaultFile(base).commit(current,null)
         val fallback = File(base.path + ".bak").apply { writeBytes(replacement) }
-        assertThrows(IllegalStateException::class.java) { VaultFile(base).load { _,_ -> Unit } }
+        assertThrows(IllegalStateException::class.java) {
+            VaultFile(base).load { _,_ ->
+                throw AssertionError("Ambiguous files must be rejected before authentication")
+            }
+        }
         assertThrows(IllegalStateException::class.java) { VaultFile(base).commit(current,revision) }
         assertArrayEquals(current,base.readBytes())
         assertArrayEquals(replacement,fallback.readBytes())

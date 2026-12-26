@@ -1,7 +1,7 @@
 [plugins]
-android = { id = "com.android.application", version = "9.2.1" }
+android = { id = "com.android.application", version = "9.5.3" }
 [libraries]
 junit = "junit:junit:4.13.2"
 tor = "info.guardianproject:tor-android:0.4.9.18.1"
-qr = "com.google.zxing:core:3.5.3"
-http = "com.squareup.okhttp3:okhttp:4.12.0"
+qr = "com.google.zxing:core:3.6.0"
+http = "com.squareup.okhttp3:okhttp:5.5.1"

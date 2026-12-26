@@ -163,6 +163,19 @@ class PeerChannelTest {
         exchange(alice.trusting(bob),bob.trusting(alice),"",ByteArray(32769),expectOffer=false)
     }
 
+    @Test fun rejectsInvalidAndSelfPinsBeforeListening() {
+        for (pin in listOf("", "0".repeat(63), "X".repeat(64), alice.pin.lowercase())) {
+            assertThrows(IllegalArgumentException::class.java) {
+                PeerChannel.context(alice.key,alice.cert,pin)
+            }
+        }
+    }
+
+    @Test fun lowerCaseFingerprintStillRequiresTheSameCertificate() {
+        val sender = PeerChannel.context(alice.key,alice.cert,bob.pin.lowercase())
+        exchange(sender,bob.trusting(alice),"","بيانات تجريبية".toByteArray())
+    }
+
     @Test fun wrongPinAtEitherEndpointFailsBeforeConsent() {
         val bytes = "synthetic".toByteArray()
         exchange(PeerChannel.context(alice.key,alice.cert,"0".repeat(64)),bob.trusting(alice),"",bytes,expectOffer=false)

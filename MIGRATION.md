@@ -23,6 +23,6 @@ The 1.0.2 reference has an Android Debug certificate. Its presence does not esta
 
 ## Scope and recovery
 
-Import replaces the entire identity and contact list. The local PIN, preferences and audit remain local, subject to retention. NXB1 does not transport browsing content, transfer history or Android Keystore keys. The limits are 1 MiB and 250 contacts. Invalid records and duplicate identifiers cause the entire import to fail.
+Import replaces the entire identity and contact list. A successful restore clears trusted device certificates and the previous export details. Blocked certificates remain blocked. Verify trusted devices again and make a fresh backup. The local PIN, preferences and audit remain local, subject to retention. NXB1 does not transport browsing content, transfer history or Android Keystore keys. The limits are 1 MiB and 250 contacts. Invalid records and duplicate identifiers cause the entire import to fail.
 
 If a file is truncated, damaged or rejected for a wrong password, return to a verified copy. For insufficient space, free storage outside app data and reopen the vault before retrying. After interruption, first check whether the change committed. Never reset or silently retry. Preserve the installation and files if unlocking fails. Do not send backup passwords, exports, identifiers or keys to support.
