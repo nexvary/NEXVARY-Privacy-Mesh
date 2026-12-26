@@ -45,7 +45,7 @@ class Check(HTMLParser):
             assert tag == "a"
             assert target == "mailto:info@nexvary.com" or (
                 url.scheme == "https" and url.netloc in {
-                    "nexvary.com", "nexvary.net", "github.com", "www.youtube.com", "x.com"
+                    "nexvary.com", "nexvary.net", "github.com", "www.youtube.com", "www.facebook.com", "x.com"
                 })
             return
         file = ROOT / target[len(BASE):] if target.startswith(BASE) else self.page.parent / target

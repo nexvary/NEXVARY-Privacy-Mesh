@@ -88,4 +88,4 @@ Send a synthetic reproduction privately to info@nexvary.com. Omit keys, PINs, id
 
 **Developed by NEXVARY Inc.**
 
-[NEXVARY Inc.](https://nexvary.com/) · [Nexvary.net](https://nexvary.net/) · [GitHub](https://github.com/nexvary) · [X](https://x.com/Nexvary) · [YouTube](https://www.youtube.com/@NexvaryInc) · [info@nexvary.com](mailto:info@nexvary.com) · [Product](https://github.com/nexvary/NEXVARY-Privacy-Mesh)
+[NEXVARY Inc.](https://nexvary.com/) · [Nexvary.net](https://nexvary.net/) · [GitHub](https://github.com/nexvary) · [X](https://x.com/Nexvary) · [YouTube](https://www.youtube.com/@NexvaryInc) · [Facebook](https://www.facebook.com/nexvary/) · [info@nexvary.com](mailto:info@nexvary.com) · [Product](https://github.com/nexvary/NEXVARY-Privacy-Mesh)
