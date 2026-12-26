@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXVARY Privacy Mesh | Android privacy lab</title>
+<meta name="description" content="An Android lab for managing local identities, checking privacy settings and testing routed HTTPS requests with synthetic data.">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="NEXVARY Privacy Mesh | Android privacy lab">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nexvary.github.io/NEXVARY-Privacy-Mesh/en/">
+<meta property="og:description" content="An Android lab for managing local identities, checking privacy settings and testing routed HTTPS requests with synthetic data.">
+<meta property="og:image" content="https://nexvary.github.io/NEXVARY-Privacy-Mesh/assets/social.png">
+<link rel="canonical" href="https://nexvary.github.io/NEXVARY-Privacy-Mesh/en/">
+<link rel="alternate" hreflang="en" href="https://nexvary.github.io/NEXVARY-Privacy-Mesh/en/">
+<link rel="alternate" hreflang="ar" href="https://nexvary.github.io/NEXVARY-Privacy-Mesh/ar/">
+<link rel="alternate" hreflang="x-default" href="https://nexvary.github.io/NEXVARY-Privacy-Mesh/">
+<link rel="icon" href="assets/mesh.svg">
+<link rel="apple-touch-icon" href="assets/apple.png">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NEXVARY Privacy Mesh", "operatingSystem": "Android", "applicationCategory": "UtilitiesApplication", "inLanguage": "en"}</script>
+<script defer src="assets/nav.js"></script>
+<noscript><style>#menu,#theme{display:none}nav{display:flex;position:static;width:100%}</style></noscript>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap">
+<a class="brand" href="#main" aria-label="NEXVARY"><img src="assets/mesh.svg" alt="" width="40" height="40"><span>NEXVARY</span></a>
+<nav id="navigation"><a href="#features">Features</a><a href="#networks">Networks</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a><a href="#release">Release</a></nav>
+<a class="lang" href="ar/index.html" lang="ar">العربية</a>
+<button id="theme" aria-label="Light theme" aria-pressed="false">◐</button>
+<button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+<div class="hero"><div class="wrap"><div>
+<strong class="kicker">Internal Release Candidate · RC1.4</strong>
+<h1 dir="ltr">NEXVARY <span>Privacy Mesh</span></h1>
+<p class="tag">Your Identity. Your Privacy. Your Control.</p><p>An Android lab for managing local identities, checking privacy settings and testing routed HTTPS requests with synthetic data.</p>
+<div class="actions"><a href="#features">Explore features</a><a href="https://github.com/nexvary/NEXVARY-Privacy-Mesh">View on GitHub</a></div>
+<small>Public Download Coming Soon</small>
+</div><img src="assets/shield.svg" alt="Mesh emblem on a shield" width="600" height="600"></div></div>
+<section class="wrap" id="features">
+<strong class="kicker">Why Mesh?</strong><h2>Choose what leaves your device</h2>
+<div class="grid">
+<article><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5h16v14H4z M8 11V9a4 4 0 0 1 8 0v2 M9 11h6v5H9z"/></svg><h3>Local vault</h3><p>Android Keystore protects the AES-GCM key. Your PIN controls access to the app. Leaving it locks the screen.</p></article>
+<article><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M4 21v-2a8 6 0 0 1 16 0v2 M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg><h3>Identity and contacts</h3><p>Enter an identifier or read a QR image. Compare the fingerprint over an independent trusted channel before marking it checked.</p></article>
+<article><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M3 3v18h18 M8 16v-4 M13 16V5 M18 16V9"/></svg><h3>Privacy center</h3><p>Review local checks, adjust event retention and inspect a redacted report before sharing. Counts may reveal usage.</p></article>
+<article><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M4 7h16v13H4z M12 16V2 M7 7l5-5 5 5"/></svg><h3>Backup and recovery</h3><p>Export identity and contacts as NXB1 with a separate password. Keep the original and verify the preview before replacing data.</p></article>
+<article><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M3 4h18v16H3z M3 9h18 M7 14h10"/></svg><h3>Text reader</h3><p>Read up to 64 KiB of HTTPS text. No scripts, cookies, redirects or automatic downloads. A trusted TLS certificate is required.</p></article>
+<article><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M3 4h8v16H3z M15 7h6v13h-6z"/></svg><h3>Device connections</h3><p>Confirm a single POST of up to 1 MiB to an authorized service. Opt-in local Wi-Fi text and file exchange with mutual TLS is an unverified experiment planned for internal and debug builds only. It runs outside Tor.</p></article>
+</div></section>
+<section class="wrap" id="networks">
+<strong class="kicker">Network support</strong><h2>What each check can tell you</h2>
+<p>A local HTTP response cannot verify the network or destination. The proxy can see hostnames. Independent field tests of DNS, IPv4, IPv6 and WebRTC leakage are pending.</p><details><summary>Tor · API 29+</summary><p>Bundled service. Wait for a circuit before requesting a v3 onion address.</p></details>
+<details><summary>I2P · API 26+</summary><p>A b32.i2p address needs a local HTTP proxy supporting CONNECT on port 4444.</p></details>
+<details><summary>Hyphanet · API 26+</summary><p>Local HTTP detection only on port 8888.</p></details>
+<details><summary>ZeroNet · API 26+</summary><p>Local HTTP detection only on port 43110.</p></details>
+</section>
+<section class="wrap" id="privacy">
+<strong class="kicker">How it works</strong><h2>Privacy architecture</h2>
+<img src="assets/flow.svg" alt="Approved actions use the local vault with Keystore or pass the URL policy before reaching a local proxy." width="1000" height="210"><p>Approved actions use the local vault with Keystore or pass the URL policy before reaching a local proxy.</p><p>INTERNET enables requests. ACCESS_NETWORK_STATE detects network changes. The system picker grants access to the file you select. Its provider may see the data.</p>
+<div class="panel"><h3>App gallery</h3><p>No approved RC1.4 screenshots yet. Only synthetic captures from the isolated lab build qualify for display.</p></div>
+</section>
+<section class="wrap" id="faq"><h2>Frequently asked questions</h2>
+<details><summary>Does Mesh protect other apps?</summary><p>No. Mesh is independent of these networks and provides no device VPN or anonymity guarantee.</p></details>
+<details><summary>Does a matching QR authenticate a person?</summary><p>No. Matching identifies a saved value only. End-to-end security has no independent validation.</p></details>
+<details><summary>Can I replace 1.0.2?</summary><p>Keep the original installation and backup. The internal package is separate. Rehearse migration with synthetic records first.</p></details></section>
+<section class="wrap" id="release">
+<strong class="kicker">Internal Release Candidate</strong><h2>Public Download Coming Soon</h2>
+<h3>1.1.0-RC1.4</h3><p>Android 8+ · API 26 minimum · Target 35. Build 39 is pending qualification. No public APK, date, size or checksum has been approved.</p><p>Next steps include signed upgrade tests, independent network measurements and two-phone qualification before owner review.</p>
+<div class="panel"><h3>Documentation</h3>
+<div class="links"><a href="https://github.com/nexvary/NEXVARY-Privacy-Mesh/blob/development/rc1.4-completion/BUILDING.md">Build</a><a href="https://github.com/nexvary/NEXVARY-Privacy-Mesh/blob/development/rc1.4-completion/MIGRATION.md">Migration</a><a href="https://github.com/nexvary/NEXVARY-Privacy-Mesh/blob/development/rc1.4-completion/PRIVACY.md">Privacy</a><a href="https://github.com/nexvary/NEXVARY-Privacy-Mesh/blob/development/rc1.4-completion/SIGNING.md">Verification</a><a href="https://github.com/nexvary/NEXVARY-Privacy-Mesh/blob/development/rc1.4-completion/docs/release/1.1.0-RC1.4-EN.md">Release notes</a></div>
+<h3>Responsible disclosure</h3><p>Send a synthetic reproduction privately to info@nexvary.com. Omit keys, PINs, identifiers, backups and raw logs.</p></div>
+</section></main>
+<footer class="wrap"><strong>Developed by NEXVARY Inc.</strong><div class="links"><a href="https://nexvary.com/">NEXVARY Inc.</a><a href="https://nexvary.net/">Nexvary.net</a><a href="https://github.com/nexvary">GitHub</a><a href="https://x.com/Nexvary">X</a><a href="https://www.youtube.com/@NexvaryInc">YouTube</a><a href="https://www.facebook.com/nexvary/">Facebook</a><a href="mailto:info@nexvary.com">info@nexvary.com</a></div></footer>
+</body></html>

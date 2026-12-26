@@ -1,0 +1,23 @@
+<resources>
+    <string name="peer">Local Wi-Fi exchange · experimental</string>
+    <string name="peer_help">Use an authorized private Wi-Fi lab only. Discovery and listening expose local network information. Each side must enter the full certificate fingerprint shown on the other device via a trusted channel. This identifies an installation, not a vault contact. One transfer per approval. Leaving cancels the connection.</string>
+    <string name="peer_error">No confirmed receipt. Check Wi-Fi, full fingerprints, port, consent and file access. Check for partial files before retrying.</string>
+    <string name="peer_ip">Receiver IPv4</string>
+    <string name="peer_pin">Other device certificate SHA-256</string>
+    <string name="peer_port">Receiver port</string>
+    <string name="peer_notice">Discovery supplies an unverified address only. Check it before sending. Start receiving first.</string>
+    <string name="discover">Find a local receiver</string>
+    <string name="peer_name">File name to show recipient</string>
+    <string name="peer_destination">Prepare new destination for a file</string>
+    <string name="peer_ready">File destination selected. Existing data will be refused.</string>
+    <string name="peer_receive">Listen for one offer and announce on Wi-Fi</string>
+    <string name="peer_send">Review local transfer</string>
+    <string name="peer_offer">Accept %1$s · %2$d bytes?</string>
+    <string name="peer_done">Transfer complete · SHA-256 matched</string>
+    <string name="peer_known">Saved devices</string>
+    <string name="peer_blocked">Blocked certificates</string>
+    <string name="peer_unblock">Unblock certificate</string>
+    <string name="peer_block">Block entered certificate</string>
+    <string name="peer_remove">Forget entered certificate</string>
+    <string name="peer_remember">Save verified certificate for later selection</string>
+</resources>

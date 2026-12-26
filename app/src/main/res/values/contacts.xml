@@ -1,0 +1,26 @@
+<resources>
+    <string name="directory">Contacts · %1$d / 250</string>
+    <string name="directory_search">Search by name or case-sensitive ID</string>
+    <string name="directory_newest">Sort by date added</string>
+    <string name="directory_alpha">Sort by name</string>
+    <string name="directory_all">All contacts</string>
+    <string name="directory_unchecked">Unverified</string>
+    <string name="directory_empty">No contacts yet. Add a name and identifier above.</string>
+    <string name="directory_count">Matches %1$d · Page %2$d of %3$d</string>
+    <string name="directory_none">No matches. Change the search or filter.</string>
+    <string name="directory_filter">Filter · %1$s</string>
+    <string name="directory_select">Select %1$s · %2$s</string>
+    <string name="directory_created">Added %1$s</string>
+    <string name="directory_edit">Save changes</string>
+    <string name="directory_delete">Delete selected (%1$d)</string>
+    <string name="directory_remove">Delete contact</string>
+    <string name="directory_confirm">Permanently delete these contacts (%1$d) from this vault?</string>
+    <string name="directory_changed">Identity changed. The previous comparison will be cleared. Verify the new fingerprint separately before trusting this contact.</string>
+    <string name="directory_duplicate">Similar name, different identity. Keep both as separate entries? Verify each fingerprint independently.</string>
+    <string name="directory_invalid">Use a valid name and a unique contact ID different from your own.</string>
+    <string name="directory_full">This vault already has 250 contacts. Back up the vault before removing entries.</string>
+    <string name="directory_check">Compare the entire SHA-256 fingerprint in person or through a separate trusted channel. A QR image alone cannot authenticate someone.</string>
+    <string name="directory_details">Contact details</string>
+    <string name="directory_revoke">Clear local comparison?</string>
+    <string name="directory_limits">Edit the saved entry below. Save changes before comparing the new identity.</string>
+</resources>

@@ -13,8 +13,8 @@ import qualification as q
 
 A, B = "fake-device-a", "fake-device-b"
 PAYLOAD = b"unreal fixture"
-APK = q.APK(q.INTERNAL, 37, "1.1.0-RC1.2", 26, ("arm64-v8a", "x86_64"),
-            hashlib.sha256(PAYLOAD).hexdigest(), "a" * 64, len(PAYLOAD), False)
+APK = q.APK(q.INTERNAL, 39, "1.1.0-RC1.4", 26, ("arm64-v8a", "armeabi-v7a", "x86_64"),
+            hashlib.sha256(PAYLOAD).hexdigest(), q.CERT, len(PAYLOAD), False)
 OLD = dataclasses.replace(APK, code=36, version="1.1.0-RC1.1", sha256="c" * 64)
 
 class MockSDK:
@@ -156,7 +156,7 @@ class KitTest(unittest.TestCase):
         self.assertTrue(all(row["install"] == "verified" for row in rows))
 
     def test_both_checked_before_mutation(self):
-        for bad, msg in [(dict(code=38), "downgrade"), (dict(code=37), "same_code"),
+        for bad, msg in [(dict(code=40), "downgrade"), (dict(code=39), "same_code"),
                          (dict(certificate="b"*64), "signer")]:
             self.sdk.installed["2"] = dataclasses.replace(OLD, **bad)
             with self.assertRaisesRegex(q.Blocked, msg):
@@ -254,9 +254,36 @@ class KitTest(unittest.TestCase):
             self.assertIn(reason, out.getvalue())
         self.assertFalse(self.sdk.commands)
 
+    def test_candidate_gate(self):
+        q.verify_candidate(APK)
+        for change in [dict(package=q.DEBUG), dict(debuggable=True), dict(code=38),
+                       dict(certificate="b" * 64), dict(abis=("x86",)), dict(minimum=25),
+                       dict(version="1.1.0-RC1.3")]:
+            with self.subTest(change=change), self.assertRaises(q.Blocked):
+                q.verify_candidate(dataclasses.replace(APK, **change))
+        legacy = dataclasses.replace(APK, version="1.1.0-RC1.3", code=38)
+        with self.assertRaisesRegex(q.Blocked, "legacy_digest"):
+            q.verify_candidate(legacy, True)
+        q.verify_candidate(dataclasses.replace(legacy, sha256=q.BUILD38_SHA), True)
+        with self.assertRaises(q.Blocked):
+            q.verify_candidate(legacy)
+
+    def test_apk_mode_needs_independent_pins(self):
+        for args, status in [([], 2), (["--sha256", APK.sha256], 2),
+                             (["--certificate", q.CERT], 2),
+                             (["--sha256", APK.sha256, "--certificate", q.CERT], 0)]:
+            with patch("qualification.tools", return_value=self.sdk), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(q.main(["--mode", "apk", "--apk", str(self.artifact),
+                                         "--out", str(self.work)] + args), status)
+        self.assertFalse(self.sdk.commands)
+
+    def test_monitor_rejects_reconnect(self):
+        with self.assertRaisesRegex(q.Blocked, "transport_changed"):
+            q.observe(self.sdk, [A, B], ["1", "7"])
+
     def test_modern_and_classic_signer_format(self):
-        badging = (f"package: name='{q.INTERNAL}' versionCode='37' versionName='1.1.0-RC1.2'\n"
-                   "minSdkVersion:'26'\nnative-code: 'arm64-v8a' 'x86_64'")
+        badging = (f"package: name='{q.INTERNAL}' versionCode='39' versionName='1.1.0-RC1.4'\n"
+                   "minSdkVersion:'26'\nnative-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'")
         for name in ("V2 Signer:", "Signer #1"):
             signer = ("Verified using v2 scheme (APK Signature Scheme v2): true\nNumber of signers: 1\n"
                       f"{name} certificate SHA-256 digest: {APK.certificate}")

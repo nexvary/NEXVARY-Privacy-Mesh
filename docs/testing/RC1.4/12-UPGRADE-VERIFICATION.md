@@ -1,0 +1,3 @@
+# Upgrade hold
+35→39, 36→39, 37→39, 38→39 and 35→36→37→38→39 are all BLOCKED. No signed target is available. Historical 1.0.2 requires separate backup migration testing. The synthetic legacy NXB1 fixture passed JVM checks only.
+On disposable devices, populate synthetic fields first. Check package, signer, code, UID and first install time before and after each non-destructive upgrade. Reopen and compare identity, every contact field, verification, language, theme, lock policy, authentication and a fresh backup. Stop on mismatch. Never clear, uninstall or replace a differently signed installation.

@@ -22,7 +22,7 @@ class MainActivity : Activity() {
     companion object {
         // Serialize persistent operations across Activity recreation; keep connectivity away from this lane.
         // Main-thread hint only. Never cache credentials, key handles or unlocked state.
-        private var knownLogin: Pair<String?,Boolean>? = null
+        private var knownLogin: Pair<String?,Boolean?>? = null
         private val disk = Executors.newSingleThreadExecutor()
         private val worker by lazy { Executors.newFixedThreadPool(3) }
         private val monitor by lazy { Executors.newSingleThreadExecutor() }
@@ -31,10 +31,11 @@ class MainActivity : Activity() {
     private var ui: Context = this
     private var appearanceReady = false
     private var languageCode: String? = null
+    private var themePreference: Boolean? = true
     private var dark = true
     private val ink get() = if (dark) 0xFFF1FAFF.toInt() else 0xFF10263B.toInt()
-    private val paper get() = if (dark) 0xFF0B1929.toInt() else 0xFFF1F6FA.toInt()
-    private val panel get() = if (dark) 0xFF172F46.toInt() else 0xFFFFFFFF.toInt()
+    private val paper get() = if (dark) 0xFF071426.toInt() else 0xFFF1F6FA.toInt()
+    private val panel get() = if (dark) 0xFF132C46.toInt() else 0xFFFFFFFF.toInt()
     private val accent get() = if (dark) 0xFF67E4C7.toInt() else 0xFF006653.toInt()
     private val vault by lazy { Vault(applicationContext) }
     private val sessionHolder = lazy { Session(this) { runOnUiThread { invalidateRoute() } } }
@@ -74,7 +75,9 @@ class MainActivity : Activity() {
     private fun tr(id: Int, vararg args: Any): String =
         if (args.isEmpty()) ui.getString(id) else ui.getString(id,*args)
 
-    private fun renderAppearance(lang: String?, night: Boolean) {
+    private fun renderAppearance(lang: String?, preference: Boolean?) {
+        themePreference = preference
+        val night = preference ?: ((resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
         languageCode = lang
         dark = night
         appearanceReady = true
@@ -171,7 +174,7 @@ class MainActivity : Activity() {
         async(true,{
             check(ticket == epoch)
             val prefs = applicationContext.getSharedPreferences("ui",MODE_PRIVATE)
-            Triple(prefs.getString("lang",null), prefs.getBoolean("dark",true), vault.exists())
+            Triple(prefs.getString("lang",null), if (prefs.getBoolean("systemTheme",false)) null else prefs.getBoolean("dark",true), vault.exists())
         }) { (lang,night,existing) ->
             renderAppearance(lang,night)
             loginForm(existing)
@@ -197,6 +200,7 @@ class MainActivity : Activity() {
             private fun changed(cancel: Boolean) = runOnUiThread {
                 if (watched === this) {
                     if (cancel && sessionHolder.isInitialized()) session.transport.cancel()
+                    if (cancel && peer != null) { dialog?.dismiss(); show(2); toast(S.peer_error) }
                     invalidateRoute()
                 }
             }
@@ -221,7 +225,22 @@ class MainActivity : Activity() {
         }
     }
 
+    private val timer = Handler(Looper.getMainLooper())
+    private val expire = Runnable {
+        if (foreground && state != null) { shield(); login() }
+    }
+    private fun armLock() {
+        timer.removeCallbacks(expire)
+        val minutes = state?.idleMinutes ?: return
+        timer.postDelayed(expire,minutes * 60000L)
+    }
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        armLock()
+    }
+
     private fun shield() {
+        timer.removeCallbacks(expire)
         epoch++
         backupPassword?.cancel()
         backupPassword = null
@@ -244,11 +263,11 @@ class MainActivity : Activity() {
         if (sessionHolder.isInitialized()) session.stop()
     }
 
-    private fun changeAppearance(lang: String?, night: Boolean) {
+    private fun changeAppearance(lang: String?, night: Boolean?) {
         val context = applicationContext
         disk.execute {
             context.getSharedPreferences("ui",MODE_PRIVATE).edit().putString("lang",lang)
-                .putBoolean("dark",night).apply()
+                .putBoolean("systemTheme",night == null).putBoolean("dark",night ?: true).apply()
         }
         if (knownLogin != null) knownLogin = lang to night
         renderAppearance(lang,night)
@@ -266,6 +285,7 @@ class MainActivity : Activity() {
     private var headerCount = 1
 
     private fun canvas(keepTabs: Boolean = false) {
+        stopPeer()
         val reuse = keepTabs && tabsVisible && scroll.context === ui
         if (!reuse) {
             navigation.clear()
@@ -314,7 +334,13 @@ class MainActivity : Activity() {
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
             window.insetsController?.setSystemBarsAppearance(if (dark) 0 else bars,bars)
         }
-        label("NEXVARY  /  MESH",true)
+        label("NEXVARY  /  MESH",true).apply {
+            val mark = ui.getDrawable(R.drawable.mesh)
+            mark?.setBounds(0,0,dp(32),dp(32))
+            compoundDrawablePadding = dp(10)
+            setCompoundDrawablesRelative(mark,null,null,null)
+            gravity = Gravity.CENTER_VERTICAL
+        }
     }
     private fun <V: View> add(view: V): V {
         column.addView(view,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(10) })
@@ -414,7 +440,7 @@ class MainActivity : Activity() {
     }
 
     private fun loginForm(existing: Boolean) {
-        if (existing) knownLogin = languageCode to dark
+        if (existing) knownLogin = languageCode to themePreference
         canvas()
         say(S.migration)
         val pin = field(S.pin,12).apply {
@@ -450,8 +476,9 @@ class MainActivity : Activity() {
                 when (result) {
                     is Access.Open -> {
                         measured(Phase.UI) {
-                            knownLogin = languageCode to dark
+                            knownLogin = languageCode to themePreference
                             state = result.record
+                            armLock()
                             watchNetwork()
                             resumePicker()
                         }
@@ -467,14 +494,57 @@ class MainActivity : Activity() {
         language()
         reportLogin(pin)
     }
-    private fun update(next: State) {
+    private fun update(next: State, notice: Int? = null) {
         canvas()
         progress(S.wait_label)
-        async(true,{ vault.save(next) }) { state = it; show(page) }
+        val ticket = epoch
+        async(true,{ check(ticket == epoch); vault.save(next) }) { state = it; armLock(); show(page); notice?.let { id -> toast(id) } }
     }
+    private fun changePin(record: State) {
+        canvas()
+        fun entry(id: Int) = field(id,12).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            transformationMethod = PasswordTransformationMethod.getInstance()
+        }
+        val current = entry(S.current_pin)
+        val next = entry(S.new_pin)
+        val repeat = entry(S.repeat_pin)
+        val form = epoch
+        act(S.change_pin) {
+            if (form != epoch || !foreground) return@act
+            if (!validPin(current.text) || !validPin(next.text) || !TextUtils.equals(next.text,repeat.text)) {
+                toast(S.pin_mismatch)
+                return@act
+            }
+            val old = PendingPin(CharArray(current.length()) { current.text[it] })
+            val replacement = PendingPin(CharArray(next.length()) { next.text[it] })
+            listOf(current,next,repeat).forEach { it.text.clear() }
+            pendingPin = old
+            backupPassword = replacement
+            canvas()
+            progress(S.wait_label)
+            val ticket = epoch
+            async(true,{
+                try {
+                    old.consume { before -> replacement.consume { after ->
+                        vault.changePin(record.revision,before,after) { ticket == epoch }
+                    } }
+                } finally { replacement.cancel() }
+            }) { result ->
+                shield()
+                login()
+                toast(when (result) {
+                    is Access.Open -> S.pin_changed
+                    is Access.Denied -> if (result.locked) S.locked else S.denied_pin
+                })
+            }
+        }
+        act(S.cancel) { show(4) }
+    }
+
     private fun language() {
         act(S.language) {
-            changeAppearance(if (ui.resources.configuration.locales[0].language == "ar") "en" else "ar",dark)
+            changeAppearance(if (ui.resources.configuration.locales[0].language == "ar") "en" else "ar",themePreference)
         }
     }
     private fun show(index: Int) {
@@ -517,6 +587,12 @@ class MainActivity : Activity() {
         when (page) {
             0 -> {
                 status = say(S.status)
+                label(tr(S.home_summary,record.contacts.size,record.peers.trusted.size))
+                if (record.exportTime > 0) label(tr(S.last_export,
+                    java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
+                else say(S.no_export)
+                act(S.quick_contacts) { show(2) }
+                act(S.export_backup) { picker(5) }
                 act(S.networks) { show(1) }
                 say(S.intro)
                 label(tr(S.reader),true)
@@ -526,6 +602,7 @@ class MainActivity : Activity() {
             1 -> networks()
             2 -> {
                 status = say(S.status)
+                if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen() } }
                 request(true)
                 identity(record)
                 refresh()
@@ -548,7 +625,19 @@ class MainActivity : Activity() {
             }
             4 -> {
                 language()
+                act(S.change_pin) { changePin(record) }
+                add(button(tr(S.idle_minutes,record.idleMinutes)) {
+                    val choices = listOf(1,2,5)
+                    dialog = AlertDialog.Builder(ui).setItems(choices.map { tr(S.idle_minutes,it) }.toTypedArray()) { _,i ->
+                        update(record.copy(idleMinutes = choices[i]))
+                    }.create()
+                    dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    dialog?.show()
+                })
+                if (record.exportTime > 0) label(tr(S.last_export,
+                    java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
                 act(S.theme) { changeAppearance(languageCode,!dark) }
+                act(S.system_theme) { changeAppearance(languageCode,null) }.isEnabled = themePreference != null
                 say(S.migration)
                 act(S.import_backup) { picker(4) }
                 act(S.export_backup) { picker(5) }
@@ -572,7 +661,7 @@ class MainActivity : Activity() {
     }
     private fun links() = listOf("https://github.com/nexvary/NEXVARY-Privacy-Mesh","https://nexvary.com/",
         "https://nexvary.net/","https://github.com/nexvary","https://x.com/Nexvary",
-        "https://www.youtube.com/@NexvaryInc","https://www.facebook.com/share/14p9krEn5ij/","mailto:info@nexvary.com")
+        "https://www.youtube.com/@NexvaryInc","https://www.facebook.com/nexvary/","mailto:info@nexvary.com")
     private fun findLabel(value: Finding): String = tr(when(value) {
         Finding.VERIFIED -> S.diag_verified
         Finding.WARNING -> S.diag_warning
@@ -584,6 +673,8 @@ class MainActivity : Activity() {
 
     private fun diagnosticPanel(record: State) {
         label(tr(S.diag_title),true)
+        label(tr(S.privacy_state,record.contacts.count { it.verified },record.contacts.size))
+        say(S.privacy_access)
         label(tr(S.diag_android,Build.VERSION.SDK_INT,BuildConfig.VERSION_NAME))
         label(tr(S.diag_policy),true)
         say(S.diag_rules)
@@ -713,6 +804,7 @@ class MainActivity : Activity() {
         act(S.stop) { session.stop(); invalidateRoute() }
         act(S.recheck) { refresh() }
         say(S.external)
+        say(S.probe_help)
         val result = label("I2P · 4444\nHyphanet · 8888\nZeroNet · 43110")
         gatewayView = result
         lateinit var probeAction: Button
@@ -720,7 +812,16 @@ class MainActivity : Activity() {
             val ticket = probes.invalidate()
             result.text = tr(S.wait_label)
             probeAction.isEnabled = false
-            async(false,{ listOf(4444,8888,43110).associateWith { probe(it) } }) { results ->
+            val generation = epoch
+            async(false,{
+                listOf(4444,8888,43110).associateWith {
+                    check(generation == epoch)
+                    val start = SystemClock.elapsedRealtime()
+                    val observation = probe(it)
+                    Triple(observation,SystemClock.elapsedRealtime() - start,Date())
+                }
+            }) { timings ->
+                val results = timings.mapValues { it.value.first }
                 probeAction.isEnabled = true
                 if (!probes.record(ticket,SystemClock.elapsedRealtime(),results)) return@async
                 result.text = listOf("I2P" to 4444,"Hyphanet" to 8888,"ZeroNet" to 43110).joinToString("\n") { (name,port) ->
@@ -729,7 +830,8 @@ class MainActivity : Activity() {
                         Probe.ABSENT -> S.absent
                         Probe.TIMEOUT -> S.timeout
                         Probe.UNKNOWN -> S.unknown
-                    })
+                    }) + "\n" + tr(S.probe_timing,timings.getValue(port).second,
+                        java.text.DateFormat.getTimeInstance().format(timings.getValue(port).third))
                 }
                 result.postDelayed({
                     if (gatewayView === result && probes.current(SystemClock.elapsedRealtime()).isEmpty()) {
@@ -739,6 +841,193 @@ class MainActivity : Activity() {
             }
         }
         refresh()
+    }
+
+    private var peer: LocalPeer? = null
+    private var peerPayload: ByteArray? = null
+    private var peerDeadline: Runnable? = null
+    private fun stopPeer() {
+        peerDeadline?.let { timer.removeCallbacks(it) }
+        peerDeadline = null
+        peerPayload?.fill(0)
+        peerPayload = null
+        val active = peer ?: return
+        peer = null
+        dialog?.dismiss()
+        active.decision.complete(false)
+        monitor.execute { active.close() }
+    }
+
+    private fun peerScreen(destination: Uri? = null, outgoing: ByteArray? = null) {
+        if (BuildConfig.BUILD_TYPE == "release" || state == null) return
+        canvas()
+        peerPayload = outgoing
+        progress(S.wait_label)
+        async(false,{ LocalPeer(manager,getSystemService(android.net.nsd.NsdManager::class.java)) },S.peer_error) { local ->
+            peerPayload = null
+            canvas()
+            peerPayload = outgoing
+            peer = local
+            val ticket = epoch
+            cancelAction = { show(2) }
+            label(tr(S.peer),true)
+            say(S.peer_help)
+            label(local.address.hostAddress.orEmpty() + "\n" + local.print.chunked(8).joinToString(" "))
+                .textDirection = View.TEXT_DIRECTION_LTR
+            val pin = field(S.peer_pin,96).apply { textDirection = View.TEXT_DIRECTION_LTR }
+            val record = requireNotNull(state)
+            val trust = record.peers
+            if (trust.trusted.isNotEmpty()) act(S.peer_known) {
+                val choices = trust.trusted.toList()
+                dialog = AlertDialog.Builder(ui).setItems(choices.toTypedArray()) { _,i ->
+                    pin.setText(choices[i])
+                }.create()
+                dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                dialog?.show()
+            }
+            if (trust.blocked.isNotEmpty()) act(S.peer_blocked) {
+                val choices = trust.blocked.toList()
+                dialog = AlertDialog.Builder(ui).setItems(choices.toTypedArray()) { _,i ->
+                    confirm(tr(S.peer_unblock) + "\n" + choices[i]) {
+                        update(record.copy(peers = trust.forget(choices[i])))
+                    }
+                }.create()
+                dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                dialog?.show()
+            }
+            fun entered() = pin.text.toString().replace(" ","").uppercase(Locale.ROOT)
+            act(S.peer_block) {
+                val value = entered()
+                if (!trust.accepts(value) || trust.blocked.size >= 32) toast(S.peer_error)
+                else confirm(tr(S.peer_block) + "\n" + value) { update(record.copy(peers = trust.block(value))) }
+            }
+            act(S.peer_remove) {
+                val value = entered()
+                if (value !in trust.trusted) toast(S.peer_error)
+                else confirm(tr(S.peer_remove) + "\n" + value) { update(record.copy(peers = trust.forget(value))) }
+            }
+            val ip = field(S.peer_ip,15).apply { textDirection = View.TEXT_DIRECTION_LTR }
+            val port = field(S.peer_port,5).apply { inputType = InputType.TYPE_CLASS_NUMBER }
+            val info = say(S.peer_notice)
+            lateinit var discovery: Button
+            discovery = act(S.discover) {
+                discovery.isEnabled = false
+                val fail = { runOnUiThread { if (epoch == ticket) info.text = tr(S.peer_error) } }
+                runCatching {
+                    local.discover({ host,number ->
+                        runOnUiThread {
+                            if (epoch == ticket) {
+                                ip.setText(host)
+                                port.setText(String.format(Locale.ROOT,"%d",number))
+                                info.text = tr(S.peer_notice)
+                            }
+                        }
+                    },fail)
+                }.onFailure { fail() }
+            }
+            val text = if (outgoing == null) field(S.message,8192) else null
+            val name = if (outgoing != null) field(S.peer_name,120) else null
+            if (outgoing == null) act(S.pick) { picker(6) }
+            else label(tr(S.chosen) + " " + outgoing.size)
+            if (destination == null) act(S.peer_destination) { picker(7) }
+            else say(S.peer_ready)
+            fun begin(sending: Boolean) {
+                if (ticket != epoch || peer !== local) return
+                val expected = entered()
+                val host = ip.text.toString()
+                val number = port.text.toString().toIntOrNull() ?: 0
+                val title = name?.text?.toString()?.trim().orEmpty()
+                if (!trust.accepts(expected) || expected == local.print ||
+                    (sending && (host.isEmpty() || number !in 1024..65535 ||
+                        (name != null && title.isEmpty()) || text?.text?.isEmpty() == true))) {
+                    toast(S.peer_error)
+                    return
+                }
+                val summary = if (sending) "$host · $number\n" + (text?.text?.toString() ?: "$title · ${requireNotNull(outgoing).size} B")
+                    else tr(S.peer_receive)
+                confirm(summary + "\n" + expected) {
+                    if (ticket != epoch || peer !== local) return@confirm
+                    val data = if (sending) outgoing ?: text?.text?.toString()?.toByteArray() else null
+                    if (sending) peerPayload = null
+                    peer = null
+                    canvas()
+                    peer = local
+                    val generation = epoch
+                    val status = say(S.busy).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+                    cancelAction = { show(2) }
+                    act(S.cancel) { show(2) }
+                    fun active() = generation == epoch && !local.decision.isCancelled
+                    fun display(value: String) = runOnUiThread { if (active()) status.text = value }
+                    val progress: (Int)->Unit = { value -> check(active()); display("$value%") }
+                    val deadline = Runnable { if (active()) { dialog?.dismiss(); show(2); toast(S.peer_error) } }
+                    peerDeadline = deadline
+                    timer.postDelayed(deadline,180000)
+                    async(false,{
+                        try {
+                            check(active())
+                            var result: String? = null
+                            if (sending) {
+                                local.connect(host,number,expected).use {
+                                    PeerChannel.send(it,title,requireNotNull(data),progress)
+                                }
+                            } else {
+                                local.listen(expected) { display("${local.address.hostAddress} · $it") }.use { socket ->
+                                    PeerChannel.receive(socket,{ offered,size ->
+                                        if (offered.isNotEmpty() && destination == null) false
+                                        else {
+                                            runOnUiThread {
+                                                if (active()) {
+                                                    confirm(tr(S.peer_offer,offered.ifEmpty { tr(S.message) },size)) {
+                                                        local.decision.complete(true)
+                                                    }
+                                                    dialog?.setOnDismissListener { local.decision.complete(false) }
+                                                }
+                                            }
+                                            local.decision.get(55,java.util.concurrent.TimeUnit.SECONDS) && active()
+                                        }
+                                    },progress) { offered,bytes ->
+                                        check(active())
+                                        if (offered.isEmpty()) result = bytes.decodeToString(throwOnInvalidSequence = true)
+                                        else {
+                                            val uri = requireNotNull(destination)
+                                            requireNotNull(contentResolver.openInputStream(uri)).use { check(it.read() == -1) }
+                                            check(active())
+                                            requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(bytes) }
+                                            val copy = ByteArray(bytes.size)
+                                            try {
+                                                requireNotNull(contentResolver.openInputStream(uri)).use {
+                                                    java.io.DataInputStream(it).readFully(copy)
+                                                    check(it.read() == -1 && copy.contentEquals(bytes))
+                                                }
+                                            } finally { copy.fill(0) }
+                                        }
+                                        check(active())
+                                    }
+                                }
+                            }
+                            result
+                        } finally {
+                            data?.fill(0)
+                            local.close()
+                        }
+                    },S.peer_error) { received ->
+                        canvas()
+                        say(S.peer_done)
+                        if (received != null) label(received)
+                        if (expected !in trust.trusted && trust.trusted.size < 32) act(S.peer_remember) {
+                            confirm(tr(S.peer_remember) + "\n" + expected) {
+                                update(record.copy(peers = trust.remember(expected)))
+                            }
+                        }
+                        act(S.share) { show(2) }
+                        act(S.lock) { shield(); login() }
+                    }
+                }
+            }
+            act(S.peer_send) { begin(true) }
+            act(S.peer_receive) { begin(false) }
+            act(S.cancel) { show(2) }
+        }
     }
 
     private fun request(post: Boolean) {
@@ -817,7 +1106,7 @@ class MainActivity : Activity() {
         })
         async(false,{
             val matrix = QRCodeWriter().encode("nexvary:identity:" + record.id,BarcodeFormat.QR_CODE,320,320)
-            Backup.fingerprint(record.id) to Bitmap.createBitmap(IntArray(320*320) { if (matrix[it%320,it/320]) Color.BLACK else Color.WHITE },
+            ContactDirectory.fullPrint(record.id) to Bitmap.createBitmap(IntArray(320*320) { if (matrix[it%320,it/320]) Color.BLACK else Color.WHITE },
                 320,320,Bitmap.Config.ARGB_8888)
         }) { (print,bitmap) ->
             identifier.text = tr(S.identity_lines,record.id,print)
@@ -827,54 +1116,198 @@ class MainActivity : Activity() {
             confirm(tr(S.rotate)) {
                 canvas()
                 progress(S.wait_label)
-                async(false,{ Backup.identity() }) { update(record.copy(id = it).event(Event.ROTATED)) }
+                async(false,{ Backup.identity() }) { update(record.copy(id = it,peers = PeerTrust(blocked = record.peers.blocked)).event(Event.ROTATED)) }
             }
         }
-        val name = field(S.name,40)
-        val id = field(S.contact,529).apply { setText(scanned) }
+        val name = field(S.name,41)
+        val id = field(S.contact,530).apply {
+            textDirection = View.TEXT_DIRECTION_LTR
+            setText(scanned)
+        }
         act(S.qr) { picker(2) }
-        act(S.save) {
-            val key = name.text.toString().trim()
-            val value = runCatching { Backup.normalize(id.text.toString()) }.getOrNull()
-            if (key.isBlank() || value == null || !Backup.validAlias(key) || record.contacts.any { it.id == value } || record.contacts.size >= 250) toast(S.contact_failed)
-            else {
-                scanned = ""
-                update(record.copy(contacts = record.contacts + Contact(key,value,System.currentTimeMillis(),false)).event(Event.CONTACT))
-            }
-        }
+        act(S.save) { saveContact(record,name,id,null) }
         act(S.compare) {
             val candidate = runCatching { Backup.normalize(id.text.toString()) }.getOrNull()
             val found = record.contacts.find { it.name == name.text.toString().trim() && it.id == candidate }
-            if (found == null) toast(S.mismatch)
-            else confirm(tr(S.match) + "\n" + Backup.fingerprint(found.id) + "\n" + tr(S.verify)) {
-                update(record.copy(contacts = record.contacts.map {
-                    if (it.id == found.id) it.copy(verified = true) else it
-                }).event(Event.CONTACT))
-            }
+            if (found == null) id.error = tr(S.mismatch) else compareContact(record,found)
         }
-        // Bound UI work and fingerprint only the visible slice off the main thread.
-        val size = 10
-        contactPage = contactPage.coerceIn(0,(record.contacts.size - 1).coerceAtLeast(0) / size)
-        val start = contactPage * size
-        val contacts = record.contacts.drop(start).take(size)
-        if (contactPage > 0) act(S.previous) { contactPage--; show(page) }
-        if (contacts.isNotEmpty()) {
-            val rows = contacts.map { label(it.name) }
-            async(false,{ contacts.map { Backup.fingerprint(it.id) } }) { prints ->
-                rows.forEachIndexed { i,row ->
-                    val item = contacts[i]
-                    row.text = if (item.verified) tr(S.verified_lines,item.name,item.id,prints[i],tr(S.local_check))
-                        else tr(S.contact_lines,item.name,item.id,prints[i])
+        label(tr(S.directory,record.contacts.size),true)
+        if (record.contacts.isEmpty()) {
+            say(S.directory_empty)
+            return
+        }
+        val locale = ui.resources.configuration.locales[0]
+        val pendingIndex = say(S.wait_label)
+        async(false,{
+            ContactDirectory(record.contacts,locale) to record.contacts.associate { it.id to Backup.fingerprint(it.id) }
+        }) { (index,prints) ->
+            pendingIndex.visibility = View.GONE
+            directory(record,index,prints)
+        }
+    }
+
+    private fun saveContact(record: State, name: EditText, id: EditText, old: Contact?) {
+        if (old == null && record.contacts.size >= 250) {
+            id.error = tr(S.directory_full)
+            return
+        }
+        val entry = try {
+            ContactDirectory.proposed(record.id,record.contacts,name.text.toString(),id.text.toString(),old)
+        } catch (_: IllegalArgumentException) {
+            id.error = tr(S.directory_invalid)
+            return
+        }
+        val save = {
+            scanned = ""
+            val next = if (old == null) record.contacts + entry
+                else record.contacts.map { if (it.id == old.id) entry else it }
+            update(record.copy(contacts = next).event(Event.CONTACT))
+        }
+        val warnings = mutableListOf<String>()
+        if (old != null && old.id != entry.id) warnings += tr(S.directory_changed)
+        if (ContactDirectory.nameConflict(record.contacts,entry,old)) warnings += tr(S.directory_duplicate)
+        if (warnings.isEmpty()) save()
+        else confirm(warnings.joinToString("\n") + "\n" + entry.name + "\n\u2066" +
+            ContactDirectory.fullPrint(entry.id) + "\u2069",save)
+    }
+
+    private fun compareContact(record: State, person: Contact) {
+        confirm(tr(S.match) + "\n" + person.name + "\n" + tr(S.directory_check) +
+            "\n\u2066" + ContactDirectory.fullPrint(person.id) + "\u2069\n" + tr(S.verify)) {
+            markContact(record,person,true)
+        }
+    }
+
+    private fun markContact(record: State, person: Contact, compared: Boolean) {
+        update(record.copy(contacts = record.contacts.map {
+            if (it.id == person.id) it.copy(verified = compared) else it
+        }).event(Event.CONTACT))
+    }
+
+    private fun deleteContacts(record: State, selected: Set<String>, prints: Map<String,String>) {
+        val ids = selected.toSet()
+        val names = record.contacts.filter { it.id in ids }.joinToString("\n") {
+            it.name + " · \u2066" + prints.getValue(it.id) + "\u2069"
+        }
+        confirm(tr(S.directory_confirm,ids.size) + "\n" + names) {
+            update(record.copy(contacts = ContactDirectory.remove(record.contacts,ids)).event(Event.CONTACT))
+        }
+    }
+
+    private fun contactDetails(record: State, person: Contact, prints: Map<String,String>) {
+        canvas()
+        cancelAction = { show(page) }
+        label(tr(S.directory_details),true)
+        label(person.name)
+        label(person.id).textDirection = View.TEXT_DIRECTION_LTR
+        label(ContactDirectory.fullPrint(person.id)).textDirection = View.TEXT_DIRECTION_LTR
+        say(if (person.verified) S.local_check else S.directory_unchecked)
+        val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,
+            java.text.DateFormat.SHORT,ui.resources.configuration.locales[0])
+        label(tr(S.directory_created, if (person.created > 0) date.format(Date(person.created)) else tr(S.diag_unknown)))
+        act(S.compare) { compareContact(record,person) }
+        if (person.verified) act(S.directory_revoke) {
+            confirm(tr(S.directory_revoke)) { markContact(record,person,false) }
+        }
+        say(S.directory_limits)
+        val name = field(S.name,41).apply { setText(person.name) }
+        val id = field(S.contact,530).apply { textDirection = View.TEXT_DIRECTION_LTR; setText(person.id) }
+        act(S.directory_edit) { saveContact(record,name,id,person) }
+        act(S.directory_remove) { deleteContacts(record,setOf(person.id),prints) }
+        act(S.cancel) { show(page) }
+    }
+
+    private fun directory(record: State, index: ContactDirectory, prints: Map<String,String>) {
+        val search = field(S.directory_search,512)
+        val selected = mutableSetOf<String>()
+        var newest = true
+        var verified: Boolean? = null
+        lateinit var render: (Boolean) -> Unit
+        val order = act(S.directory_alpha) {
+            newest = !newest
+            render(true)
+        }
+        val filter = act(S.directory_all) {
+            verified = when (verified) { null -> true; true -> false; false -> null }
+            render(true)
+        }
+        val summary = say(S.directory_all).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        val previous = act(S.previous) { contactPage--; render(false) }
+        // Rebind at most ten rows. No view or selection survives a page switch or lock.
+        var found = emptyList<Contact>()
+        val size = minOf(10,record.contacts.size)
+        val rows = List(size) { rowIndex ->
+            val row = add(LinearLayout(ui).apply { gravity = Gravity.CENTER_VERTICAL; background = card(panel) })
+            val box = CheckBox(ui).apply { isSaveEnabled = false }
+            val details = button(tr(S.directory_details)) {
+                val position = contactPage * size + rowIndex
+                found.getOrNull(position)?.let { person ->
+                    contactDetails(record,person,prints)
+                }
+            }.apply {
+                background = null
+                setTextColor(ink)
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            }
+            row.addView(box,LinearLayout.LayoutParams(dp(48),dp(48)))
+            row.addView(details,LinearLayout.LayoutParams(0,-2,1f))
+            Triple(row,box,details)
+        }
+        val next = act(S.next) { contactPage++; render(false) }
+        val delete = add(button(tr(S.directory_delete,0)) { deleteContacts(record,selected,prints) })
+        fun selectionChanged() {
+            delete.visibility = if (selected.isEmpty()) View.GONE else View.VISIBLE
+            delete.text = tr(S.directory_delete,selected.size)
+        }
+        render = { reset ->
+            order.text = tr(if (newest) S.directory_alpha else S.directory_newest)
+            filter.text = tr(S.directory_filter,tr(when (verified) {
+                null -> S.directory_all
+                true -> S.local_check
+                false -> S.directory_unchecked
+            }))
+            if (reset) {
+                selected.clear()
+                contactPage = 0
+            }
+            found = index.find(search.text.toString(),verified,newest)
+            val last = (found.size - 1).coerceAtLeast(0) / rows.size
+            contactPage = contactPage.coerceIn(0,last)
+            summary.text = if (found.isEmpty()) tr(S.directory_none)
+                else tr(S.directory_count,found.size,contactPage+1,last+1)
+            previous.visibility = if (contactPage > 0) View.VISIBLE else View.GONE
+            next.visibility = if (contactPage < last) View.VISIBLE else View.GONE
+            rows.forEachIndexed { i,(row,box,details) ->
+                val person = found.getOrNull(contactPage * rows.size + i)
+                row.visibility = if (person == null) View.GONE else View.VISIBLE
+                if (person != null) {
+                    val print = prints.getValue(person.id)
+                    box.contentDescription = tr(S.directory_select,person.name,print)
+                    box.setOnCheckedChangeListener(null)
+                    box.isChecked = person.id in selected
+                    box.setOnCheckedChangeListener { _, checked ->
+                        if (checked) selected.add(person.id) else selected.remove(person.id)
+                        selectionChanged()
+                    }
+                    details.text = tr(S.contact_lines,person.name,"\u2066$print\u2069",
+                        tr(if (person.verified) S.local_check else S.directory_unchecked))
                 }
             }
+            selectionChanged()
         }
-        if (start + size < record.contacts.size) act(S.next) { contactPage++; show(page) }
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) { render(true) }
+        })
+        render(false)
     }
 
     private fun picker(code: Int) {
-        val intent = Intent(if (code == 3 || code == 5) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_GET_CONTENT)
+        val intent = Intent(if (code == 3 || code == 5 || code == 7) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_GET_CONTENT)
             .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_LOCAL_ONLY,true)
         intent.type = when (code) { 2 -> "image/*"; 3,5 -> "text/plain"; else -> "*/*" }
+        if (code == 7) { intent.type = "application/octet-stream"; intent.putExtra(Intent.EXTRA_TITLE,"mesh-received.bin") }
         if (code == 5) intent.putExtra(Intent.EXTRA_TITLE,"mesh.nxb1")
         if (code == 3) intent.putExtra(Intent.EXTRA_TITLE,"mesh-counts.txt")
         runCatching { startActivityForResult(intent,code) }.onFailure { toast(S.failed) }
@@ -890,6 +1323,7 @@ class MainActivity : Activity() {
         if (selection == null) { show(page); return }
         pending = null
         val (code,uri) = selection
+        if (code == 7) { peerScreen(uri); return }
         if (code == 4 || code == 5) { backupScreen(uri,code == 4); return }
         val record = requireNotNull(state)
         val backup = backupStatus
@@ -915,7 +1349,7 @@ class MainActivity : Activity() {
                 out.toByteArray()
             }
             require(bytes.isNotEmpty())
-            if (code == 1) return@async bytes to ""
+            if (code == 1 || code == 6) return@async bytes to ""
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
             val w = bounds.outWidth
@@ -927,6 +1361,7 @@ class MainActivity : Activity() {
             val value = QRCodeReader().decode(bitmap).text
             ByteArray(0) to Backup.qrIdentity(value)
         }, S.file_failed) { (bytes,value) ->
+            if (code == 6) { peerScreen(outgoing = bytes); return@async }
             if (code == 1) file = bytes
             if (code == 2) scanned = value
             if (code == 3) toast(S.done)
@@ -942,7 +1377,34 @@ class MainActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             transformationMethod = PasswordTransformationMethod.getInstance()
         }
+        val repeat = if (importing) null else field(S.pass_repeat,128).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            transformationMethod = PasswordTransformationMethod.getInstance()
+        }
+        if (!importing) {
+            label(tr(S.export_count,current.contacts.size))
+            val feedback = say(S.pass_short)
+            secret.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun afterTextChanged(s: Editable?) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    feedback.text = tr(when (s?.length ?: 0) {
+                        in 0..7 -> S.pass_short
+                        in 8..15 -> S.pass_medium
+                        else -> S.pass_long
+                    })
+                }
+            })
+        }
+        val form = epoch
         act(if (importing) S.import_backup else S.export_backup) {
+            if (epoch != form || !foreground) return@act
+            if (repeat != null && !TextUtils.equals(secret.text,repeat.text)) {
+                repeat.text.clear()
+                repeat.error = tr(S.pass_mismatch)
+                return@act
+            }
+            repeat?.text?.clear()
             val pass = CharArray(secret.length())
             TextUtils.getChars(secret.text,0,secret.length(),pass,0)
             secret.text.clear()
@@ -972,33 +1434,40 @@ class MainActivity : Activity() {
                             out.toString("US-ASCII")
                         }
                         check(generation == epoch)
-                        Backup.open(data,password) to Finding.UNKNOWN
+                        Triple(Backup.open(data,password),Finding.UNKNOWN,data.length)
                     } else {
                         val data = Backup.seal(Snapshot(current.id,current.contacts),password)
                         check(generation == epoch)
                         val encoded = data.toByteArray()
+                        // CREATE_DOCUMENT should be fresh. Refuse providers returning existing data.
+                        requireNotNull(contentResolver.openInputStream(uri)).use { check(it.read() == -1) }
+                        check(generation == epoch)
                         requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(encoded) }
                         val readback = runCatching {
                             requireNotNull(contentResolver.openInputStream(uri)).use { input ->
                                 val actual = ByteArray(encoded.size)
                                 java.io.DataInputStream(input).readFully(actual)
-                                if (input.read() == -1 && actual.contentEquals(encoded)) Finding.VERIFIED
+                                if (input.read() == -1 && actual.contentEquals(encoded) && generation == epoch &&
+                                    Backup.open(String(actual,Charsets.US_ASCII),password) == Snapshot(current.id,current.contacts))
+                                    Finding.VERIFIED
                                 else Finding.FAILED
                             }
                         }.getOrDefault(Finding.UNKNOWN)
-                        null to readback
+                        Triple(null,readback,encoded.size)
                     }
                 }
-            }, S.backup_failed) { (incoming,readback) ->
+            }, S.backup_failed) { (incoming,readback,size) ->
                 backupPassword = null
-                show(4)
                 if (incoming == null) {
                     backupStatus = readback
-                    toast(if (readback == Finding.VERIFIED) S.verify_backup else S.backup_warning)
+                    if (readback == Finding.VERIFIED)
+                        update(current.copy(exportTime = System.currentTimeMillis(),exportBytes = size),S.verify_backup)
+                    else { show(4); toast(S.backup_warning) }
                 } else {
-                    val preview = tr(S.replace) + "\n" + Backup.fingerprint(current.id) + " → " +
-                        Backup.fingerprint(incoming.id) + "\n" + current.contacts.size + " → " + incoming.people.size
-                    confirm(preview) { update(current.restored(incoming)) }
+                    show(4)
+                    val preview = tr(S.replace) + "\n" + ContactDirectory.fullPrint(current.id) + " → " +
+                        ContactDirectory.fullPrint(incoming.id) + "\n" + current.contacts.size + " → " + incoming.people.size
+                    confirm(preview) { update(current.restored(incoming),S.restore_done) }
                 }
             }
         }

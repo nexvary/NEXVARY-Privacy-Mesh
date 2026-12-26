@@ -1,0 +1,4 @@
+# Before RC1.4
+PR 1 head f34411a (release/1.1.0-rc1.2) contains all advertised branches including main 8d52444. No tags or AGENTS.md found. Build 38 is the highest version in branch history. 261 paths differ from main. No edits were present.
+Nine Kotlin files, 1836 lines, 1007 in MainActivity. One launcher, private Tor service, no declared workers, INTERNET and ACCESS_NETWORK_STATE only. API 26–35 min/target, compile 37.2. Tor 0.4.9.18.1, ZXing 3.5.3, OkHttp 4.12.0. No active workflow. Manual checks under tools. No TODO/FIXME/NotImplementedError found in app sources. Startup placeholder is deliberate.
+Check cancellation across session boundaries, NXB1 restore, 250 limit, Android 15 recreation, RTL and large text. HTTP probe does not prove identity or routing. BUILDING and changelog lag build 38. Previous results do not qualify 39.

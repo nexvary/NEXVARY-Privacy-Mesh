@@ -9,7 +9,7 @@ Use a clean checkout on Linux, Temurin JDK 17, Android SDK platform 37.2, Build 
 tools/check-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk unsigned
 ```
 
-AGP 9.2.1 with built-in Kotlin 2.2.10 and Gradle 9.4.1 replaces the old AGP 8.7.3 marker because the Guardian Project 0.4.9.18.1 AAR requires compile API 37.2. AGP warns about testing through 37.0. Resolve that warning before qualification. Target 35 retains the reference behavior baseline. Version code 35 is provisional. Only arm64-v8a, armeabi-v7a and x86_64 are packaged. No signing configuration is present in Release. Debug uses the SDK lab key only.
+AGP 9.2.1 with built-in Kotlin 2.2.10 and Gradle 9.4.1 replaces the old AGP 8.7.3 marker because the Guardian Project 0.4.9.18.1 AAR requires compile API 37.2. AGP warns about testing through 37.0. Resolve that warning before qualification. Target 35 retains the reference behavior baseline. Build 39 is 1.1.0-RC1.4. Also run :app:assembleInternalRc and check the unsigned result using tools/check-apk.sh with internal-unsigned. Only arm64-v8a, armeabi-v7a and x86_64 are packaged. No signing configuration is present in Release. Debug uses the SDK lab key only.
 
 ## Owner workstation only
 

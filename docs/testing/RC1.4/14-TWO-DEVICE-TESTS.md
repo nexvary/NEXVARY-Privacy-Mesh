@@ -1,0 +1,2 @@
+# Device evidence
+PHYSICAL DEVICE VALIDATION PENDING. Zero connected phones. No AVD sessions. Use [guest preflight](dual-emulator/Environment.md), [launcher](../../../tools/rc14/README.md) and [field kit](../../../field-kit/README.md) separately. The directional CSV is a checklist. A sender event alone never confirms delivery. Require receiver consent, saved-byte digest and an independent receipt. Check certificate changes and revocation before reconnecting. No screenshots or videos exist.

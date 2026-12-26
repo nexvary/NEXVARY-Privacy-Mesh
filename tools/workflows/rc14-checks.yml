@@ -1,0 +1,50 @@
+name: Manual RC1.4 checks
+on:
+  workflow_dispatch:
+    inputs:
+      free_minutes_confirmed:
+        description: "I reserved 45 included Linux minutes and verified paid Actions spending is blocked"
+        required: true
+        type: boolean
+        default: false
+      emulator:
+        description: "Run instrumentation in a new Android 15 or 16 AVD (requires writable KVM)"
+        required: true
+        type: boolean
+        default: false
+      api:
+        description: "Disposable guest API"
+        type: choice
+        options: ["35", "36"]
+        default: "35"
+permissions:
+  contents: read
+concurrency:
+  group: mesh-rc14-checks
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: >-
+      github.repository == 'nexvary/NEXVARY-Privacy-Mesh' &&
+      inputs.free_minutes_confirmed &&
+      vars.MESH_FREE_CI == 'enabled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check revision and provision SDK
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+      - name: Verify source, localization, site, dependencies, tests, lint and APKs
+        run: bash tools/ci.sh
+      - name: Exercise a dedicated disposable AVD
+        if: inputs.emulator
+        env:
+          MESH_API: ${{ inputs.api }}
+        run: bash tools/ci-emulator.sh

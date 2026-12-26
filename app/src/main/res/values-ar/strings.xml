@@ -73,11 +73,10 @@
     <string name="unverified">تعذّر التحقق من الاتصال</string>
     <string name="backup_failed">تعذّر إتمام عملية النسخة الاحتياطية. تحقق من كلمة المرور والملف والأذونات والمساحة المتاحة.</string>
     <string name="file_failed">تعذّر استخدام الملف. تحقّق من صيغته وحجمه وإمكانية الوصول إليه.</string>
-    <string name="contact_failed">تحقّق من اسم الجهة ومعرّفها. لا يمكن تكرار المعرّف.</string>
     <string name="invalid_target">أدخل عنوان HTTPS مدعومًا. يتطلّب الإرسال تحديد بيانات أيضًا.</string>
     <string name="network_failed">فشل الطلب أو انقطع. لن تتكرر المحاولة تلقائيًا.</string>
     <string name="tor_required">شغّل Tor من الشبكات وانتظر جاهزية الدارة.</string>
-    <string name="diag_title">مركز تشخيص الخصوصية</string>
+    <string name="diag_title">مركز الخصوصية</string>
     <string name="diag_policy">إعدادات الحماية</string>
     <string name="diag_rules">نص HTTPS فقط دون WebView أو JavaScript أو ملفات تعريف ارتباط أو ذاكرة تخزين دائمة للمتصفح. قراءة صور QR لا تتطلب إذن الكاميرا.</string>
     <string name="diag_local">فحوص محلية</string>
@@ -118,5 +117,8 @@
     <string name="tor_unsupported">يتطلّب Tor أندرويد 10 أو أحدث ومعمارية معالج مدعومة.</string>
     <string name="identity_lines">%1$s\n%2$s</string>
     <string name="contact_lines">%1$s\n%2$s\n%3$s</string>
-    <string name="verified_lines">%1$s\n%2$s\n%3$s · %4$s</string>
+    <string name="system_theme">اتباع مظهر النظام</string>
+    <string name="home_summary">الخزنة مفتوحة · جهات الاتصال %1$d · الأجهزة المحفوظة %2$d</string>
+    <string name="no_export">لم يُسجَّل تصدير متحقق منه في هذا التثبيت</string>
+    <string name="quick_contacts">جهات الاتصال ورمز QR والنقل</string>
 </resources>

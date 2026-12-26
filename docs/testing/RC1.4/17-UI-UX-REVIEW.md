@@ -1,0 +1,2 @@
+# Screen review
+Source paths include locked login, unlock, home summary, reader, network checks, share, identity, contact details and selection, diagnostics, settings, PIN change, backup and Wi-Fi exchange. Loading and failures are handled through progress, inline errors and messages. The picker locks the session. Choose source or destination before typing pins. Only a single offer can be active per app. Large confirmations, layout changes, keyboard visibility and back navigation still require hands-on review. No real UI sign-off.

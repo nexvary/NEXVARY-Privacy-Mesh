@@ -1,0 +1,14 @@
+Direction,Case,Target,Attempts,Successes,Failures,Unconfirmed attempts,Status,Evidence
+Both,message,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,file,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,locale,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,theme,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,lock,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,network,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,background,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,recreate,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,ANR,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,crash,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,failed transfers,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,duplicates,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md
+Both,data integrity,120 continuous minutes,0,0,0,0,BLOCKED,Environment.md

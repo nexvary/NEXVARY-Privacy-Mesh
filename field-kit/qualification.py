@@ -20,6 +20,8 @@ import time
 BASE = "com.nexvary.privacymesh"
 INTERNAL = BASE + ".internal"
 DEBUG = BASE + ".debug"
+CERT = "ca76514fe15e22648dd38c2c76861744c45be6b1cda812c1f9c16108cc28daff"
+BUILD38_SHA = "94b44f805b81171a2af7dbcb6f80b9bb81983c0ed5472c937d320ab5d4a7fcc2"
 ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64", "x86", "riscv64"}
 SCENARIOS = {
     "A": "Clean install on two empty lab profiles. Confirm the first-run screen.",
@@ -36,7 +38,7 @@ SCENARIOS = {
     "L": "Use a newer signed internal build. Verify the original vault, contacts and PIN after update.",
     "M": "Consent to local diagnostics export. No synthetic identifiers, URLs, PINs or filenames appear.",
     "N": "Check permission denial and manual input. Image-only QR cannot qualify a live camera test.",
-    "O": "Observe for 60 minutes or more. Review battery, memory, ANRs and idle behavior on both devices.",
+    "O": "Observe continuously for 120 minutes or more. Review battery, memory, ANRs and idle behavior on both devices.",
 }
 
 class Blocked(Exception):
@@ -109,6 +111,17 @@ class APK:
     certificate: str
     size: int
     debuggable: bool
+
+def verify_candidate(apk, legacy=False):
+    """Enforce field release identity even if the CLI is used directly."""
+    expected = (38, "1.1.0-RC1.3") if legacy else (39, "1.1.0-RC1.4")
+    require(apk.package == INTERNAL and not apk.debuggable, "internal_only")
+    require((apk.code, apk.version) == expected, "wrong_candidate")
+    require(apk.minimum == 26 and set(apk.abis) == {"arm64-v8a", "armeabi-v7a", "x86_64"},
+            "unexpected_sdk_or_abis")
+    check_pin(CERT, apk.certificate, "unexpected_lab_signer")
+    if legacy:
+        check_pin(BUILD38_SHA, apk.sha256, "legacy_digest_mismatch")
 
 def parse_apk(badging, signature, sha, size):
     pkg = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging, re.M)
@@ -272,14 +285,15 @@ def perform_install(sdk, devices, apk, file, work, rows, expected_transports):
         require(after == apk, "post_install_mismatch")
         row["install"] = "verified"
 
-def render_plan():
-    print("Privacy Mesh Field Qualification Kit | RC1.3")
+def render_plan(legacy=False):
+    print("Privacy Mesh Field Qualification Kit |", "RC1.3" if legacy else "RC1.4")
     for key, summary in SCENARIOS.items():
         print(f"FIELD-{key}  {summary}")
 
-def observe(sdk, names):
+def observe(sdk, names, expected=None):
     """Bounded host sampling. No raw Android reports are saved."""
     ids = authorized(sdk, names, False)
+    require(expected is None or ids == expected, "transport_changed")
     summary = []
     for index, device in enumerate(ids):
         pss = sdk.adb("-t", device, "shell", "dumpsys", "meminfo", INTERNAL)
@@ -300,15 +314,16 @@ def observe(sdk, names):
                         "battery_level": int(level[1]) if level else None})
     return {"devices": summary}
 
-def survey(report, sdk, names, duration):
+def survey(report, sdk, names, duration, transports):
     if duration:
         started = time.monotonic()
         samples = report["samples"] = []
         print("Keep USB connected and defer reboots. Sampling memory, frames and battery every minute.")
         for minute in range(duration + 1):
             time.sleep(max(0, started + minute * 60 - time.monotonic()))
-            sample = observe(sdk, names)
+            sample = observe(sdk, names, transports)
             sample["elapsed_s"] = round(time.monotonic() - started)
+            require(sample["elapsed_s"] - minute * 60 < 60, "sampling_gap")
             samples.append(sample)
             print(f"Collected sample {minute + 1} of {duration + 1}", flush=True)
     for key, summary in SCENARIOS.items():
@@ -316,8 +331,10 @@ def survey(report, sdk, names, duration):
             needed = "clean" if key == "A" else "upgrade"
             if not all(r.get("install") == "verified" and r["action"] == needed for r in report["devices"]):
                 continue
-        if key == "O" and duration < 60:
+        if key == "O" and (duration < 120 or samples[-1]["elapsed_s"] - samples[0]["elapsed_s"] < 7200):
             continue
+        if key == "O":
+            require(authorized(sdk, names, False) == transports, "transport_changed")
         print(f"FIELD-{key}  {summary}")
         answer = input("Both devices: [p] observed pass, [f] failed, [b] blocked, [Enter] not run > ")
         report["operator_checks"]["FIELD-" + key] = {
@@ -347,8 +364,9 @@ def main(argv=None):
     parser.add_argument("--lab", action="store_true", help="I authorize the selected dedicated lab devices")
     parser.add_argument("--guide", action="store_true", help="Collect observations interactively after checks")
     parser.add_argument("--minutes", type=int, default=0, help="Sample PSS and battery each minute during guide")
+    parser.add_argument("--legacy-38", action="store_true", help="Use the pinned RC1.3 artifact only")
     args = parser.parse_args(argv)
-    render_plan()
+    render_plan(args.legacy_38)
     if args.mode == "plan":
         return 0
     report = {"started_utc": utc(), "mode": args.mode, "preflight": "NOT RUN", "devices": [],
@@ -364,16 +382,16 @@ def main(argv=None):
             work = Path(tmp)
             candidate = work / "candidate.apk"
             shutil.copyfile(args.apk, candidate)
-            if args.mode != "apk" or args.sha256:
-                check_pin(args.sha256, digest(candidate), "apk_pin_missing_or_mismatch")
+            check_pin(args.sha256, digest(candidate), "apk_pin_missing_or_mismatch")
             apk = sdk.inspect(candidate)
             report["candidate"] = dataclasses.asdict(apk)
-            if args.mode != "apk" or args.certificate:
-                check_pin(args.certificate, apk.certificate, "certificate_pin_missing_or_mismatch")
+            check_pin(args.certificate, apk.certificate, "certificate_pin_missing_or_mismatch")
+            if args.mode != "emulator":
+                verify_candidate(apk, args.legacy_38)
             if args.mode == "apk":
                 print("APK SHA-256:", apk.sha256)
                 print("Certificate SHA-256:", apk.certificate)
-                report["preflight"] = "APK INSPECTED ONLY"
+                report["preflight"] = "APK VERIFIED ONLY"
             else:
                 require(args.lab, "lab_attestation_required")
                 emulated = args.mode == "emulator"
@@ -404,7 +422,7 @@ def main(argv=None):
                 if args.guide:
                     require(all(row["action"] == "identical" or row.get("install") == "verified"
                                 for row in rows), "install_candidate_before_guide")
-                    survey(report, sdk, names, args.minutes)
+                    survey(report, sdk, names, args.minutes, transports)
                     if "FAILED" in report["operator_checks"].values():
                         exitcode = 1
         report["run"] = "FINISHED"

@@ -1,0 +1,1 @@
+Data loss on interrupted restore (critical): keep originals, reopen candidate before accepting. False network trust (high): report protocol evidence only. Upgrade mismatch (critical): require pinned signer and package. Field evidence absent (high): block release.

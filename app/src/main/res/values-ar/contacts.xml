@@ -1,0 +1,26 @@
+<resources>
+    <string name="directory">جهات الاتصال · %1$d من 250</string>
+    <string name="directory_search">بحث بالاسم أو المعرّف مع مراعاة حالة أحرفه</string>
+    <string name="directory_newest">الترتيب بحسب تاريخ الإضافة</string>
+    <string name="directory_alpha">الترتيب بحسب الاسم</string>
+    <string name="directory_all">جميع الجهات</string>
+    <string name="directory_unchecked">لم يتم التحقق</string>
+    <string name="directory_empty">لا توجد جهات بعد. أدخل اسمًا ومعرّفًا أعلاه.</string>
+    <string name="directory_count">النتائج %1$d · الصفحة %2$d من %3$d</string>
+    <string name="directory_none">لا توجد نتائج. غيّر عبارة البحث أو التصفية.</string>
+    <string name="directory_filter">التصفية · %1$s</string>
+    <string name="directory_select">تحديد %1$s · %2$s</string>
+    <string name="directory_created">أُضيفت في %1$s</string>
+    <string name="directory_edit">حفظ التعديلات</string>
+    <string name="directory_delete">حذف المحدد (%1$d)</string>
+    <string name="directory_remove">حذف جهة الاتصال</string>
+    <string name="directory_confirm">هل تريد حذف الجهات التالية (%1$d) نهائيًا من هذه الخزنة؟</string>
+    <string name="directory_changed">تغيّرت الهوية. سيُمسح سجل المقارنة السابقة لهذه الجهة. تحقّق من البصمة الجديدة بشكل مستقل قبل الوثوق بها.</string>
+    <string name="directory_duplicate">اسم مشابه لهوية مختلفة. هل تريد الاحتفاظ بالجهتين منفصلتين؟ تحقّق من كل بصمة على حدة.</string>
+    <string name="directory_invalid">أدخل اسمًا صالحًا ومعرّفًا فريدًا مختلفًا عن معرّفك.</string>
+    <string name="directory_full">وصلت الخزنة إلى حد 250 جهة. أنشئ نسخة احتياطية قبل حذف أي جهة.</string>
+    <string name="directory_check">قارن بصمة SHA-256 بالكامل وجهًا لوجه أو عبر قناة مستقلة موثوقة. صورة QR وحدها لا تثبت الهوية.</string>
+    <string name="directory_details">تفاصيل جهة الاتصال</string>
+    <string name="directory_revoke">مسح نتيجة المقارنة المحلية؟</string>
+    <string name="directory_limits">عدّل بيانات الجهة أدناه. احفظ التعديلات قبل مقارنة الهوية الجديدة.</string>
+</resources>

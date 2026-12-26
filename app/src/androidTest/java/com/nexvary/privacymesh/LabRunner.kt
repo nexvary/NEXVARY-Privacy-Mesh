@@ -87,6 +87,7 @@ class LabRunner : Instrumentation() {
                         check(!vault.exists())
                         val code = CharArray(8) { '0' + random.nextInt(10) }
                         val t = SystemClock.elapsedRealtime()
+                        val original = code.copyOf()
                         val fresh = vault.create(code.copyOf())
                         val saved = SystemClock.elapsedRealtime()
                         val access = vault.unlock(code)
@@ -105,6 +106,17 @@ class LabRunner : Instrumentation() {
                             check(read.id == fresh.id && read.contacts == rows.take(size))
                         }
                         phrase.fill(0.toChar())
+                        val replacement = CharArray(10) { '0' + random.nextInt(10) }
+                        val trust = PeerTrust().remember("A".repeat(64)).block("B".repeat(64))
+                        val prepared = vault.save(vault.read().copy(peers = trust,idleMinutes = 2))
+                        val denied = vault.changePin(prepared.revision,CharArray(7) { '0' },replacement.copyOf()) { true }
+                        check(denied is Access.Denied && vault.read().gate.failures == 1)
+                        val changed = vault.changePin(vault.read().revision,original.copyOf(),replacement.copyOf()) { true }
+                        check(changed is Access.Open && changed.record.salt != prepared.salt)
+                        check(vault.unlock(original) is Access.Denied)
+                        val reopened = Vault(ctx,slot).unlock(replacement)
+                        check(reopened is Access.Open && reopened.record.contacts == rows)
+                        check(reopened.record.peers == trust && reopened.record.idleMinutes == 2)
                         file.appendText("$slot,${saved-t},${opened-saved},${sizes.size},${sizes.sum()*4}\n")
                     }
                 }
@@ -288,7 +300,7 @@ class LabRunner : Instrumentation() {
                     data.appendText("$name,$index,$dt,$rss,$threads,$fds\n")
                 }
                 val full = scenario == "endurance"
-                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3")
+                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3","1.1.0-RC1.4")
                 val correct = if (full) 200 else 2
                 fun submit(value: String, iCheck: Boolean = false): Long {
                     var t = 0L
