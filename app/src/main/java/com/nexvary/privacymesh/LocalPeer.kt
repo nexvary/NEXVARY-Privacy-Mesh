@@ -100,6 +100,8 @@ internal class LocalPeer(private val cm: ConnectivityManager, private val nsd: N
         runCatching {
             nsd.registerService(NsdServiceInfo().apply {
                 if (Build.VERSION.SDK_INT >= 33) setNetwork(this@LocalPeer.network)
+                // Ordering hint only. No persistent identifier or fingerprint in DNS-SD.
+                setAttribute("issued", (System.currentTimeMillis() / 1000).toString())
                 serviceType = TYPE
                 serviceName = "Mesh-" + UUID.randomUUID().toString().take(8)
                 port = server.localPort
@@ -119,12 +121,22 @@ internal class LocalPeer(private val cm: ConnectivityManager, private val nsd: N
             private var current: String? = null
             private var lost = false
             private var done = false
-            val timeout = Runnable { finish(null, 0) }
+            // Android can return a cached port before the live announcement.
+            // Compare times only within the same host, never with the local clock.
+            private val offers = linkedMapOf<String, Offer>()
+            private fun select() {
+                val latest = preferredOffer(offers.values) ?: return
+                finish(latest.ip, latest.port)
+            }
+            private val settle = Runnable { select() }
+            val timeout = Runnable { if (offers.isEmpty()) finish(null, 0) else select() }
 
             private fun finish(ip: String?, port: Int) {
                 if (done) return
                 done = true
                 main.removeCallbacks(timeout)
+                main.removeCallbacks(settle)
+                offers.clear()
                 pending.clear()
                 runCatching { nsd.stopServiceDiscovery(this) }
                 if (closed) return
@@ -139,6 +151,8 @@ internal class LocalPeer(private val cm: ConnectivityManager, private val nsd: N
             override fun onServiceLost(info: NsdServiceInfo) {
                 main.post {
                     pending.remove(info.serviceName)
+                    offers.remove(info.serviceName)
+                    if (offers.isEmpty()) main.removeCallbacks(settle)
                     if (current == info.serviceName) lost = true
                 }
             }
@@ -166,9 +180,11 @@ internal class LocalPeer(private val cm: ConnectivityManager, private val nsd: N
                             val hosts = if (Build.VERSION.SDK_INT >= 34) service.hostAddresses
                                 else listOfNotNull(service.host)
                             val ip = hosts.firstOrNull { local(it) }?.hostAddress
-                            if (ip != null) {
-                                finish(ip, service.port)
-                                return@post
+                            if (ip != null && offers.size < 16) {
+                                val issued = service.attributes["issued"]?.toString(Charsets.US_ASCII)
+                                    ?.toLongOrNull()?.takeIf { it in 1..9999999999L } ?: 0L
+                                if (offers.isEmpty()) main.postDelayed(settle, 5000)
+                                offers[name] = Offer(ip, service.port, issued)
                             }
                         }
                         resolveNext()
