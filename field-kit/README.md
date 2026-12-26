@@ -3,6 +3,9 @@
 Run the same Python 3.10+ checks on Windows and Linux. Install Android SDK Platform-Tools, a stable Build Tools version with aapt2 and apksigner, and JDK 17. The kit does not download dependencies. The wrappers look in ANDROID_HOME, ANDROID_SDK_ROOT, normal SDK locations and the SDK containing adb on PATH. Use --sdk to choose a specific directory and JAVA_HOME to choose Java.
 
 ## RC1.4 build 39
+
+The internal candidate must target API 37 and declare exactly INTERNET, ACCESS_NETWORK_STATE and ACCESS_LOCAL_NETWORK. The field report records the target SDK and whether the permission inventory matches. The pinned legacy build 38 follows its original digest check.
+
 Start with `./Start-Nexvary-Testing.ps1 -Action Plan`. When an independent owner record exists, pass `-Apk $apk -Sha256 $apkHash` for the bilingual menu. The PowerShell wrappers also accept MESH_RC14_SHA256 and default to NEXVARY-Privacy-Mesh-1.1.0-RC1.4-Build39-Internal.apk beside the scripts. Do not derive trust from the file being tested. Without approved pins, stop at the plan. Use `-Build38` or Python `--legacy-38` explicitly for the earlier pinned artifact. The CLI requires both digests, including APK-only mode.
 Copy Directions-39.csv outside Git for each session. Mark unsupported operations BLOCKED in both directions. A routed POST does not qualify as native peer transfer. Keep reports private. Manual CSV summaries are separated by build under MeshFieldReports.
 

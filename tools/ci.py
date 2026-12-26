@@ -197,12 +197,15 @@ def verify_badging(badging):
     base = "com.nexvary.privacymesh"
     check(package and package[1] in {base, base + ".debug", base + ".internal", base + ".capture"},
           "Unexpected Mesh package")
-    check("targetSdkVersion:'37'" in badging.splitlines(), "Unexpected target SDK")
+    targets = [line for line in badging.splitlines() if line.startswith("targetSdkVersion:")]
+    check(targets == ["targetSdkVersion:'37'"], "Unexpected target SDK")
     expected = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}
     if package[1] != base:
         expected.add("android.permission.ACCESS_LOCAL_NETWORK")
-    declared = set(re.findall(r"^uses-permission(?:-sdk-\d+)?: name='([^']+)'", badging, re.M))
-    check(declared == expected, "Unexpected permission inventory for " + package[1])
+    declared = [line for line in badging.splitlines() if line.startswith("uses-permission")]
+    check(len(declared) == len(expected) and set(declared) == {
+        f"uses-permission: name='{name}'" for name in expected
+    }, "Unexpected permission inventory for " + package[1])
     return package[1]
 
 

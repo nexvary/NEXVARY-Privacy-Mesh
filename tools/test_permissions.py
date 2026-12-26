@@ -25,6 +25,13 @@ class PackagePolicy(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 verify_badging(self.badging("", permissions))
 
+    def test_ambiguous_manifest_is_rejected(self):
+        listing = self.badging(".internal", self.lab)
+        for extra in ("targetSdkVersion:'37'", "uses-permission: name='android.permission.INTERNET'",
+                      "uses-permission-sdk-23: name='android.permission.INTERNET'"):
+            with self.subTest(extra=extra), self.assertRaises(SystemExit):
+                verify_badging(listing + "\n" + extra)
+
     def test_labs_require_network_consent_declaration(self):
         for suffix in (".internal", ".debug", ".capture"):
             with self.assertRaises(SystemExit):
