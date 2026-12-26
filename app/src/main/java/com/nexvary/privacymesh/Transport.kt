@@ -9,6 +9,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
+internal class ResponseRejected : IOException()
+
 /** Every request gets a separate pool and a single fixed loopback CONNECT proxy. */
 class Transport internal constructor(private val base: OkHttpClient? = null) {
     private val active = AtomicReference<Call?>()
@@ -40,7 +42,13 @@ class Transport internal constructor(private val base: OkHttpClient? = null) {
             Route.TOR -> requireNotNull(torPort)
         }
         val sent = AtomicBoolean()
-        val http = client(port).newBuilder().addNetworkInterceptor { chain ->
+        val http = client(port).newBuilder()
+            .apply {
+                if (target.route == Route.TOR) {
+                    readTimeout(30,TimeUnit.SECONDS)
+                    callTimeout(60,TimeUnit.SECONDS)
+                }
+            }.addNetworkInterceptor { chain ->
             if (!valid() || !sent.compareAndSet(false,true)) throw IOException("Request denied")
             chain.proceed(chain.request())
         }.build()
@@ -70,12 +78,13 @@ class Transport internal constructor(private val base: OkHttpClient? = null) {
         try {
             check(valid())
             return call.execute().use { response ->
-                check(response.isSuccessful && valid() && !call.isCanceled())
+                check(valid() && !call.isCanceled())
+                if (!response.isSuccessful) throw ResponseRejected()
                 if (payload != null) return@use response.code.toString()
                 val body = requireNotNull(response.body)
-                check(body.contentType()?.type == "text")
+                if (body.contentType()?.type != "text") throw ResponseRejected()
                 val source = body.source()
-                check(!source.request(65537))
+                if (source.request(65537)) throw ResponseRejected()
                 check(valid() && !call.isCanceled())
                 source.readUtf8()
             }
