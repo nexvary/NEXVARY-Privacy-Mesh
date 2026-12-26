@@ -2,7 +2,9 @@ package com.nexvary.privacymesh
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.nsd.NsdManager
+import android.os.SystemClock
 import android.os.Bundle
 import java.io.File
 import java.security.MessageDigest
@@ -28,6 +30,19 @@ internal class PairLab(
     fun run(): String {
         val manager = requireNotNull(ctx.getSystemService(ConnectivityManager::class.java))
         val nsd = requireNotNull(ctx.getSystemService(NsdManager::class.java))
+        // A newly started instrumentation process can briefly lack an active
+        // network even while the emulator reports wlan0. Never retry a transfer.
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        while (true) {
+            val wifi = manager.activeNetwork
+            if (wifi != null &&
+                manager.getNetworkCapabilities(wifi)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true &&
+                manager.getLinkProperties(wifi)?.linkAddresses?.any {
+                    it.address is java.net.Inet4Address && it.address.isSiteLocalAddress
+                } == true) break
+            if (SystemClock.elapsedRealtime() >= deadline) throw java.util.concurrent.TimeoutException()
+            SystemClock.sleep(200)
+        }
         return LocalPeer(manager, nsd).use { peer ->
             val local = requireNotNull(peer.address.hostAddress)
             guest(local)

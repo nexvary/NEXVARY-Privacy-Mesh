@@ -25,11 +25,13 @@ ADB server on 5047. From the checkout in PowerShell run
 ```powershell
 python tools/rc14/capture_pair.py --sdk "$env:ANDROID_HOME" --install-fresh
 python tools/rc14/capture_pair.py --sdk "$env:ANDROID_HOME" --discovery
+python tools/rc14/capture_pair.py --sdk "$env:ANDROID_HOME" --mismatch
 ```
 
 The first run compares independent identities, then exercises text,
 a guest-generated 64 KiB file and rejection in both directions. The second
-requires NSD resolution before each text transfer. ADB supplies control
+requires NSD resolution before each text transfer. The third verifies rejection
+of a deliberately mismatched certificate fingerprint in both directions. ADB supplies control
 arguments including expected endpoints and public fingerprints. Payloads
 travel through LocalPeer and PeerChannel. Receipts compare hashes after a
 temporary private cache round trip. This isolates transport from UI pairing,

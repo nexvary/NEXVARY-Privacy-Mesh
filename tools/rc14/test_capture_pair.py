@@ -43,6 +43,15 @@ class CapturePairTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lab.compare(mode, ok, other)
 
+    def test_wrong_pin_requires_specific_handshake_refusal(self):
+        response = "INSTRUMENTATION_RESULT: stream=MESH_LAB_FAIL pair-send  SSLHandshakeException\nINSTRUMENTATION_CODE: 0"
+        self.assertEqual(lab.rejected_handshake(response, "send"), "refused")
+        for result in (response.replace("send", "receive"), response.replace("0", "-1"),
+                       response.replace("SSLHandshake", "SocketTimeout"),
+                       "INSTRUMENTATION_RESULT: mesh=PAIR_OK\n" + response):
+            with self.assertRaises(ValueError):
+                lab.rejected_handshake(result, "send")
+
     def test_wrong_avd_blocks_before_install(self):
         with patch.object(lab, "invoke", return_value="OtherGuest\nOK") as run:
             with self.assertRaisesRegex(ValueError, "wrong_avd"):

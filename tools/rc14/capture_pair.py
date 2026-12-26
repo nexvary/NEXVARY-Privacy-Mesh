@@ -85,7 +85,7 @@ class Guest:
         self.verify()
         self.ip, self.pin = endpoint(completed(invoke(self.command("info"), 240)))
 
-    def listen(self, other, mode, ready):
+    def listen(self, other, mode, ready, mismatch=False):
         proc = subprocess.Popen(self.command("receive", ip=other.ip, pin=other.pin, mode=mode),
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
                                 encoding="utf-8", errors="replace")
@@ -102,7 +102,8 @@ class Guest:
             output = pool.submit(collect)
             try:
                 require(proc.wait(timeout=220) == 0, "listener_failed")
-                return completed(output.result(timeout=10))
+                raw = output.result(timeout=10)
+                return rejected_handshake(raw, "receive") if mismatch else completed(raw)
             finally:
                 if proc.poll() is None:
                     proc.kill()
@@ -110,14 +111,36 @@ class Guest:
                 proc.stdout.close()
 
 
-def exchange(sender, receiver, mode, discover):
+def rejected_handshake(output, role):
+    # A connection timeout or unrelated instrumentation failure cannot pass.
+    allowed = ["SSLHandshakeException"] if role == "send" else [
+        "SSLHandshakeException", "SSLProtocolException", "SSLException", "SocketException"]
+    lines = output.splitlines()
+    codes = [line for line in lines if line.startswith("INSTRUMENTATION_CODE:")]
+    failures = re.findall(r"MESH_LAB_FAIL pair-(send|receive) +([A-Za-z]+Exception)$", output, re.M)
+    require(codes == ["INSTRUMENTATION_CODE: 0"] and len(failures) == 1 and
+            failures[0][0] == role and failures[0][1] in allowed and
+            "INSTRUMENTATION_RESULT: mesh=" not in output and "INSTRUMENTATION_FAILED" not in output,
+            "expected_tls_refusal_" + role)
+    return "refused"
+
+
+def exchange(sender, receiver, mode, discover, mismatch=False):
     ready = queue.Queue()
     with ThreadPoolExecutor(1) as pool:
-        received = pool.submit(receiver.listen, sender, mode, ready)
+        pin = "0" * 64 if mismatch else receiver.pin
+        if mismatch:
+            require(pin not in (sender.pin, receiver.pin), "invalid_fixture")
+        received = pool.submit(receiver.listen, sender, mode, ready, mismatch)
         port = ready.get(timeout=100)
+        if port is None:
+            received.result(timeout=15)
         require(port and 1024 <= port <= 65535, "listener_not_ready")
-        output = invoke(sender.command("send", ip=receiver.ip, port=port, pin=receiver.pin,
+        output = invoke(sender.command("send", ip=receiver.ip, port=port, pin=pin,
                                        mode=mode, discover="yes" if discover else "no"), 170)
+        if mismatch:
+            require(rejected_handshake(output, "send") == received.result(timeout=230), "unexpected_receipt")
+            return "mismatched fingerprint refused"
         if discover:
             require("INSTRUMENTATION_STATUS: mesh=PAIR_DISCOVERED" in output.splitlines(), "nsd_failed")
         return compare(mode, completed(output), received.result(timeout=230))
@@ -127,7 +150,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdk", type=Path, required=True)
     parser.add_argument("--install-fresh", action="store_true")
-    parser.add_argument("--discovery", action="store_true")
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument("--discovery", action="store_true")
+    checks.add_argument("--mismatch", action="store_true")
     args = parser.parse_args()
     a, b = [Guest(args.sdk, name) for name in GUESTS]
     if args.install_fresh:
@@ -151,10 +176,10 @@ def main():
     require(a.ip != b.ip and a.pin != b.pin, "duplicate_address_or_identity")
     failed = False
     for sender, receiver in ((a, b), (b, a)):
-        for mode in (("text",) if args.discovery else ("text", "file", "reject")):
+        for mode in (("text",) if args.discovery or args.mismatch else ("text", "file", "reject")):
             label = f"{sender.name} to {receiver.name} {mode}"
             try:
-                print(label, exchange(sender, receiver, mode, args.discovery), flush=True)
+                print(label, exchange(sender, receiver, mode, args.discovery, args.mismatch), flush=True)
             except (ValueError, subprocess.TimeoutExpired, queue.Empty) as error:
                 failed = True
                 print(label, "FAILED", str(error) if isinstance(error, ValueError) else "timeout", flush=True)
