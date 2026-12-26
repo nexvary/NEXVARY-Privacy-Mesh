@@ -111,7 +111,11 @@ class VaultFileTest {
     @Test fun ambiguousLegacyFilesBlockReplacement() {
         val revision = VaultFile(base).commit(current,null)
         val fallback = File(base.path + ".bak").apply { writeBytes(replacement) }
-        assertThrows(IllegalStateException::class.java) { VaultFile(base).load { _,_ -> Unit } }
+        assertThrows(IllegalStateException::class.java) {
+            VaultFile(base).load { _,_ ->
+                throw AssertionError("Ambiguous files must be rejected before authentication")
+            }
+        }
         assertThrows(IllegalStateException::class.java) { VaultFile(base).commit(current,revision) }
         assertArrayEquals(current,base.readBytes())
         assertArrayEquals(replacement,fallback.readBytes())
