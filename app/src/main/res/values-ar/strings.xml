@@ -77,7 +77,7 @@
     <string name="invalid_target">أدخل عنوان HTTPS مدعومًا. يتطلّب الإرسال تحديد بيانات أيضًا.</string>
     <string name="network_failed">فشل الطلب أو انقطع. لن تتكرر المحاولة تلقائيًا.</string>
     <string name="tor_required">شغّل Tor من الشبكات وانتظر جاهزية الدارة.</string>
-    <string name="diag_title">مركز تشخيص الخصوصية</string>
+    <string name="diag_title">مركز الخصوصية</string>
     <string name="diag_policy">إعدادات الحماية</string>
     <string name="diag_rules">نص HTTPS فقط دون WebView أو JavaScript أو ملفات تعريف ارتباط أو ذاكرة تخزين دائمة للمتصفح. قراءة صور QR لا تتطلب إذن الكاميرا.</string>
     <string name="diag_local">فحوص محلية</string>

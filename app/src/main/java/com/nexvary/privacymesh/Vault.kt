@@ -26,7 +26,10 @@ data class State(
     val verifier: String = "",
     val gate: Gate = Gate(),
     val days: Int = 7,
-    internal val revision: String? = null
+    internal val revision: String? = null,
+    val idleMinutes: Int = 5,
+    val exportTime: Long = 0,
+    val exportBytes: Int = 0
 ) {
     override fun toString() = "State(redacted)"
 
@@ -93,6 +96,28 @@ class Vault internal constructor(context: Context, slot: Int) {
         } finally { pin.fill(0.toChar()) }
     }
 
+    internal fun changePin(expected: String?, current: CharArray, replacement: CharArray,
+                           active: () -> Boolean): Access = synchronized(lock) {
+        try {
+            check(expected != null && active())
+            val handle = key()
+            val old = readWith(handle)
+            check(old.revision == expected)
+            decide(old, System.currentTimeMillis(), { old.check(current) }) { next ->
+                if (next.gate.failures > 0) persist(next,handle)
+                else {
+                    val rotated = next.copy(salt = UUID.randomUUID().toString())
+                    val hash = rotated.hash(replacement)
+                    check(active())
+                    persist(rotated.copy(verifier = hash),handle)
+                }
+            }
+        } finally {
+            current.fill(0.toChar())
+            replacement.fill(0.toChar())
+        }
+    }
+
     fun create(pin: CharArray): State = try {
         synchronized(lock) { createLocked(pin) }
     } finally { pin.fill(0.toChar()) }
@@ -118,6 +143,7 @@ class Vault internal constructor(context: Context, slot: Int) {
             events = retained(state.events,System.currentTimeMillis(),state.days))
         validate(clean)
         val json = JSONObject().put("days",clean.days).put("id",clean.id).put("salt",clean.salt).put("hash",clean.verifier)
+            .put("idleMinutes",clean.idleMinutes).put("exportTime",clean.exportTime).put("exportBytes",clean.exportBytes)
             .put("people",JSONArray().apply {
                 clean.contacts.forEach { put(JSONArray().put(it.name).put(it.id).put(it.created).put(it.verified)) }
             }).put("failures",clean.gate.failures)
@@ -153,6 +179,8 @@ class Vault internal constructor(context: Context, slot: Int) {
         Backup.validate(Snapshot(state.id,state.contacts))
         require(state.days in setOf(7,30,90,365))
         require(state.salt.isNotEmpty())
+        require(state.idleMinutes in setOf(1,2,5))
+        require(state.exportTime >= 0 && state.exportBytes in 0..1048576)
         val checkBytes = Base64.getDecoder().decode(state.verifier)
         try { require(checkBytes.size == 32) } finally { checkBytes.fill(0) }
         require(state.gate.failures in 0..10 && state.gate.until >= 0)
@@ -180,6 +208,7 @@ class Vault internal constructor(context: Context, slot: Int) {
         val days = if (json.has("days")) json.getInt("days") else 7
         return State(json.getString("id"),contacts,retained(records,System.currentTimeMillis(),days),
             json.getString("salt"),json.getString("hash"),
-            Gate(json.getInt("failures"),json.getLong("until")),days,revision)
+            Gate(json.getInt("failures"),json.getLong("until")),days,revision,
+            json.optInt("idleMinutes",5),json.optLong("exportTime",0L),json.optInt("exportBytes",0))
     }
 }

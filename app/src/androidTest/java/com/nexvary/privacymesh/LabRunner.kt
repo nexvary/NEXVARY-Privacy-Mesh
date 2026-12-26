@@ -288,7 +288,7 @@ class LabRunner : Instrumentation() {
                     data.appendText("$name,$index,$dt,$rss,$threads,$fds\n")
                 }
                 val full = scenario == "endurance"
-                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3")
+                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3","1.1.0-RC1.4")
                 val correct = if (full) 200 else 2
                 fun submit(value: String, iCheck: Boolean = false): Long {
                     var t = 0L

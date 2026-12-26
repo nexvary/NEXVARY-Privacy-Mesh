@@ -1,0 +1,21 @@
+<resources>
+    <string name="current_pin">الرمز الحالي</string>
+    <string name="new_pin">الرمز الجديد · من 6 إلى 12 رقمًا</string>
+    <string name="repeat_pin">أعد إدخال الرمز الجديد</string>
+    <string name="pin_mismatch">استخدم 6 إلى 12 رقمًا وتأكد من تطابق الرمز الجديد.</string>
+    <string name="change_pin">تغيير رمز الدخول</string>
+    <string name="pin_changed">تم تغيير الرمز. سجّل الدخول مجددًا.</string>
+    <string name="idle_minutes">القفل بعد %1$d دقيقة من الخمول</string>
+    <string name="last_export">آخر تصدير تم فحصه · %1$s · %2$d بايت</string>
+    <string name="privacy_state">الخزنة مفتوحة · جهات الاتصال المؤكدة %1$d من %2$d. البصمة واقتران الأجهزة غير متاحين.</string>
+    <string name="privacy_access">إذن الإنترنت لطلبات الوكيل وTor. نستخدم حالة الشبكة لإلغاء الطلبات عند تغير المسار. يطلب التطبيق حماية الشاشة من الالتقاط. اقفل الخزنة قبل تسليم الجهاز.</string>
+    <string name="pass_repeat">تأكيد كلمة مرور النسخة المستقلة</string>
+    <string name="pass_short">قصيرة · استخدم 8 محارف على الأقل</string>
+    <string name="pass_long">عبارة أطول · استخدم كلمات فريدة غير مترابطة</string>
+    <string name="pass_medium">يفضل استخدام 16 محرفًا أو أكثر</string>
+    <string name="pass_mismatch">كلمتا المرور مختلفتان. لم تُكتب بيانات.</string>
+    <string name="export_count">عدد جهات الاتصال في النسخة · %1$d</string>
+    <string name="probe_timing">فحص محلي · %1$d مللي ثانية · %2$s</string>
+    <string name="probe_help">لا توجد استجابة؟ تحقق من التطبيق المحلي والمنفذ وأعد المحاولة. يتطلب I2P دعم HTTPS CONNECT. وجود مستمع على المنفذ لا يثبت هوية الخدمة.</string>
+    <string name="restore_done">تمت استعادة الهوية وجهات الاتصال</string>
+</resources>

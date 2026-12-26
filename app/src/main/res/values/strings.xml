@@ -77,7 +77,7 @@
     <string name="invalid_target">Enter a supported HTTPS address. Sending also requires data.</string>
     <string name="network_failed">Request failed or interrupted. Nothing will be retried automatically.</string>
     <string name="tor_required">Start Tor in Networks and wait for a circuit.</string>
-    <string name="diag_title">NEXVARY Privacy Diagnostics</string>
+    <string name="diag_title">NEXVARY Privacy Center</string>
     <string name="diag_policy">Configured safeguards</string>
     <string name="diag_rules">HTTPS text only · no WebView, JavaScript, cookies or persistent browser cache. Camera permission is unnecessary for QR images.</string>
     <string name="diag_local">Local checks</string>
