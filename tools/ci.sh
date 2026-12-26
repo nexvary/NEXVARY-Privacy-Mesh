@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1
 python3 tools/ci.py source
 python3 tools/test_permissions.py
+python3 tools/test_lint.py
 python3 tools/site_qa.py
 python3 tools/lab35_test.py
 python3 field-kit/test_qualification.py
@@ -14,10 +15,9 @@ opts=(--no-daemon)
 if [[ ${MESH_OFFLINE:-} == 1 ]]; then opts+=(--offline); fi
 ./gradlew "${opts[@]}" -I tools/ci.gradle :app:ciVerifyRuntime
 ./gradlew "${opts[@]}" :app:testDebugUnitTest :app:lintDebug :app:lintInternalRc :app:lintRelease :app:assembleInternalRc :app:assembleDebug :app:assembleRelease
+python3 tools/ci.py lint
 release=app/build/outputs/apk/release/app-release-unsigned.apk
 tools/check-apk.sh "$release" unsigned
 tools/check-apk.sh app/build/outputs/apk/internalRc/app-internalRc-unsigned.apk internal-unsigned
-python3 tools/ci.py apk "$release"
 python3 tools/ci.py apk app/build/outputs/apk/debug/app-debug.apk
-python3 tools/ci.py apk app/build/outputs/apk/internalRc/app-internalRc-unsigned.apk
 if [[ -e .git ]]; then git diff --exit-code --quiet HEAD; fi

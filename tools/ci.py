@@ -180,6 +180,18 @@ def source():
     print("Wrapper, source pattern scan, SPDX, runtime licenses and notices verified")
 
 
+def verify_lint(directory):
+    for variant in ("debug", "internalRc", "release"):
+        path = directory / f"lint-results-{variant}.xml"
+        try:
+            root = ET.parse(path).getroot()
+        except (OSError, ET.ParseError):
+            raise SystemExit(f"Missing or unreadable lint report for {variant}") from None
+        check(root.tag == "issues" and not len(root),
+              f"Expected a clean lint report for {variant}. Review {path}")
+    print("All three Android lint reports are clean")
+
+
 def verify_badging(badging):
     package = re.search(r"^package: name='([^']+)'", badging, re.M)
     base = "com.nexvary.privacymesh"
@@ -229,7 +241,9 @@ def apk(path):
 if __name__ == "__main__":
     if sys.argv[1:] == ["source"]:
         source()
+    elif sys.argv[1:] == ["lint"]:
+        verify_lint(ROOT / "app/build/reports")
     elif len(sys.argv) == 3 and sys.argv[1] == "apk":
         apk(str(Path(sys.argv[2]).resolve()))
     else:
-        raise SystemExit("Use tools/ci.py source or tools/ci.py apk <APK>")
+        raise SystemExit("Use tools/ci.py source, lint or apk <APK>")
