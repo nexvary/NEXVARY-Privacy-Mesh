@@ -6,6 +6,9 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import java.io.Closeable
 import java.net.*
 import java.security.*
@@ -96,6 +99,7 @@ internal class LocalPeer(private val cm: ConnectivityManager, private val nsd: N
         }
         runCatching {
             nsd.registerService(NsdServiceInfo().apply {
+                if (Build.VERSION.SDK_INT >= 33) setNetwork(this@LocalPeer.network)
                 serviceType = TYPE
                 serviceName = "Mesh-" + UUID.randomUUID().toString().take(8)
                 port = server.localPort
@@ -108,30 +112,88 @@ internal class LocalPeer(private val cm: ConnectivityManager, private val nsd: N
     }
     @Suppress("DEPRECATION")
     fun discover(found: (String,Int)->Unit, failed: ()->Unit) {
-        val listener = object : NsdManager.DiscoveryListener {
+        // Serialize callbacks across both legacy and executor-based NSD APIs.
+        val main = Handler(Looper.getMainLooper())
+        val listener = object : NsdManager.DiscoveryListener, Closeable {
+            private val pending = linkedMapOf<String, NsdServiceInfo>()
+            private var current: String? = null
+            private var lost = false
+            private var done = false
+            val timeout = Runnable { finish(null, 0) }
+
+            private fun finish(ip: String?, port: Int) {
+                if (done) return
+                done = true
+                main.removeCallbacks(timeout)
+                pending.clear()
+                runCatching { nsd.stopServiceDiscovery(this) }
+                if (closed) return
+                if (ip == null || network != cm.activeNetwork) failed() else found(ip, port)
+            }
+
+            override fun close() { main.post { finish(null, 0) } }
             override fun onDiscoveryStarted(type: String) {}
             override fun onDiscoveryStopped(type: String) {}
-            override fun onStartDiscoveryFailed(type: String, code: Int) { failed() }
+            override fun onStartDiscoveryFailed(type: String, code: Int) { close() }
             override fun onStopDiscoveryFailed(type: String, code: Int) {}
-            override fun onServiceLost(info: NsdServiceInfo) {}
-            private var resolving = false
+            override fun onServiceLost(info: NsdServiceInfo) {
+                main.post {
+                    pending.remove(info.serviceName)
+                    if (current == info.serviceName) lost = true
+                }
+            }
             override fun onServiceFound(info: NsdServiceInfo) {
-                if (closed || resolving || !info.serviceName.startsWith("Mesh-")) return
-                resolving = true
-                runCatching {
-                    nsd.resolveService(info,object : NsdManager.ResolveListener {
-                        override fun onResolveFailed(service: NsdServiceInfo,code: Int) { failed() }
-                        override fun onServiceResolved(service: NsdServiceInfo) {
-                            val host = service.host
-                            if (!closed && host != null && local(host)) found(requireNotNull(host.hostAddress),service.port)
-                            else failed()
+                main.post {
+                    if (closed || done || !info.serviceName.startsWith("Mesh-")) return@post
+                    if (pending.size < 16 && (current != info.serviceName || lost)) {
+                        pending[info.serviceName] = info
+                        resolveNext()
+                    }
+                }
+            }
+
+            private fun resolveNext() {
+                if (closed || done || current != null) return
+                val name = pending.keys.firstOrNull() ?: return
+                val info = pending.remove(name) ?: return
+                current = name
+                lost = false
+                fun resolved(service: NsdServiceInfo?) {
+                    main.post {
+                        if (closed || done || current != name) return@post
+                        current = null
+                        if (!lost && service != null && service.port in 1024..65535) {
+                            val hosts = if (Build.VERSION.SDK_INT >= 34) service.hostAddresses
+                                else listOfNotNull(service.host)
+                            val ip = hosts.firstOrNull { local(it) }?.hostAddress
+                            if (ip != null) {
+                                finish(ip, service.port)
+                                return@post
+                            }
                         }
+                        resolveNext()
+                    }
+                }
+                runCatching {
+                    nsd.resolveService(info, object : NsdManager.ResolveListener {
+                        override fun onResolveFailed(service: NsdServiceInfo, code: Int) = resolved(null)
+                        override fun onServiceResolved(service: NsdServiceInfo) = resolved(service)
                     })
-                }.onFailure { failed() }
+                }.onFailure { resolved(null) }
             }
         }
-        nsd.discoverServices(TYPE,NsdManager.PROTOCOL_DNS_SD,listener)
-        track(Closeable { nsd.stopServiceDiscovery(listener) })
+        main.postDelayed(listener.timeout, 20000)
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                nsd.discoverServices(TYPE, NsdManager.PROTOCOL_DNS_SD, network, { it.run() }, listener)
+            } else {
+                nsd.discoverServices(TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
+            }
+            track(listener)
+        } catch (e: RuntimeException) {
+            main.removeCallbacks(listener.timeout)
+            throw e
+        }
     }
     companion object { private const val TYPE = "_nxmesh._tcp." }
 }

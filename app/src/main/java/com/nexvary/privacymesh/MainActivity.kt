@@ -938,13 +938,19 @@ class MainActivity : Activity() {
             lateinit var discovery: Button
             discovery = act(S.discover) {
                 discovery.isEnabled = false
-                val fail = { runOnUiThread { if (epoch == ticket) info.text = tr(S.peer_error) } }
+                val fail = { runOnUiThread {
+                    if (epoch == ticket) {
+                        discovery.isEnabled = true
+                        info.text = tr(S.peer_error)
+                    }
+                } }
                 runCatching {
                     local.discover({ host,number ->
                         runOnUiThread {
                             if (epoch == ticket) {
                                 ip.setText(host)
                                 port.setText(String.format(Locale.ROOT,"%d",number))
+                                discovery.isEnabled = true
                                 info.text = tr(S.peer_notice)
                             }
                         }
