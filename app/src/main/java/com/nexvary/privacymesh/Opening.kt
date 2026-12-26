@@ -6,8 +6,13 @@ import android.util.Log
 /** Synthetic capture builds only. Never accept labels, IDs or messages from callers outside this enum. */
 internal enum class Phase { INPUT, QUEUE, STORE, KDF, VERIFY, READ, DECRYPT_AND_VERIFY, PARSE, WRITE, UI, VISIBLE, READY, FEEDBACK }
 
+// Local JVM tests also build the capture variant, but Android tracing APIs
+// are stubs there. Only the Android runtime can collect these timings.
+internal val captureTiming = BuildConfig.DEBUG && BuildConfig.APPLICATION_ID.endsWith(".capture") &&
+    System.getProperty("java.vm.name") == "Dalvik"
+
 internal inline fun <T> measured(phase: Phase, work: () -> T): T {
-    if (!BuildConfig.DEBUG || !BuildConfig.APPLICATION_ID.endsWith(".capture")) return work()
+    if (!captureTiming) return work()
     val start = System.nanoTime()
     Trace.beginSection(phase.name)
     return try { work() } finally {
@@ -17,7 +22,7 @@ internal inline fun <T> measured(phase: Phase, work: () -> T): T {
 }
 
 internal fun elapsed(phase: Phase, start: Long) {
-    if (BuildConfig.DEBUG && BuildConfig.APPLICATION_ID.endsWith(".capture")) {
+    if (captureTiming) {
         Log.i("MeshTiming",phase.name + " " + (System.nanoTime() - start) / 1000L)
     }
 }
