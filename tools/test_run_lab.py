@@ -30,9 +30,14 @@ case "$*" in
     printf 'package:android\\r\\n'
     if [[ $CASE == occupied ]]; then echo package:com.nexvary.privacymesh.capture.test; fi ;;
   install*) echo "$2" >> "$RECORD" ;;
-  *"scenario restore "*) echo MESH_MIGRATION_OK restore ;;
-  *"scenario reopen "*) echo MESH_MIGRATION_OK reopen ;;
-  "shell am instrument "*) echo MESH_LAB_OK 10 ;;
+  *"scenario restore "*) echo MESH_MIGRATION_OK restore; echo 'INSTRUMENTATION_CODE: -1' ;;
+  *"scenario reopen "*) echo MESH_MIGRATION_OK reopen; echo 'INSTRUMENTATION_CODE: -1' ;;
+  "shell am instrument "*)
+    if [[ $CASE == timeout ]]; then exit 124; fi
+    echo "INSTRUMENTATION_RESULT: stream=MESH_LAB_OK 10 home_ms=20"
+    if [[ $CASE == conflicting ]]; then echo MESH_LAB_FAIL; fi
+    if [[ $CASE == cancelled ]]; then echo 'INSTRUMENTATION_CODE: 0'
+    else echo 'INSTRUMENTATION_CODE: -1'; fi ;;
   *) exit 8 ;;
 esac
 """,
@@ -66,6 +71,19 @@ esac
         result, installs = self.attempt("fresh", "physical")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(installs, [])
+
+    def test_timeout_is_distinct_from_failure(self):
+        result, _ = self.attempt("timeout")
+        self.assertEqual(result.returncode, 124)
+        self.assertIn("views timed out", result.stderr)
+
+    def test_conflicting_success_markers_stop_before_restore(self):
+        for case in ("conflicting", "cancelled"):
+            with self.subTest(case=case):
+                result, _ = self.attempt(case)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("views did not confirm success", result.stderr)
+                self.assertNotIn("MESH_MIGRATION_OK", result.stdout)
 
     def test_fresh_avd_runs_all_scenarios(self):
         result, installs = self.attempt("fresh")

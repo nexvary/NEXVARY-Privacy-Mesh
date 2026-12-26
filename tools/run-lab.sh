@@ -26,9 +26,28 @@ done
 for file in "${files[@]}"; do
   "${device[@]}" install "$file"
 done
-out=$(timeout 900 "${device[@]}" shell am instrument -w "$pkg.test/com.nexvary.privacymesh.LabRunner")
-echo "$out"
-grep -q 'MESH_LAB_OK 10' <<< "$out"
+run_scenario() {
+  local name=$1 expected=$2 out status
+  shift 2
+  out=$(timeout 900 "${device[@]}" shell am instrument -w "$@" "$pkg.test/com.nexvary.privacymesh.LabRunner") || {
+    status=$?
+    if [[ $status == 124 ]]; then
+      echo "$name timed out after 900 seconds" >&2
+    else
+      echo "$name instrumentation command failed ($status)" >&2
+    fi
+    return "$status"
+  }
+  out=${out//$'\r'/}
+  if ! grep -Eq "(^|[= ])$expected([[:space:]]|$)" <<< "$out" ||
+     ! grep -Fxq 'INSTRUMENTATION_CODE: -1' <<< "$out" ||
+     grep -Eq 'MESH_LAB_FAIL|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED' <<< "$out"; then
+    echo "$name did not confirm success" >&2
+    return 1
+  fi
+  echo "$expected"
+}
+run_scenario views 'MESH_LAB_OK 10'
 if [[ -n ${2:-} ]]; then
   mkdir -p "$2"
   for name in {en,ar}-{0..4}.png; do
@@ -37,7 +56,5 @@ if [[ -n ${2:-} ]]; then
   done
 fi
 for scenario in restore reopen; do
-  out=$(timeout 900 "${device[@]}" shell am instrument -w -e scenario "$scenario" "$pkg.test/com.nexvary.privacymesh.LabRunner")
-  echo "$out"
-  grep -q "MESH_MIGRATION_OK $scenario" <<< "$out"
+  run_scenario "$scenario" "MESH_MIGRATION_OK $scenario" -e scenario "$scenario"
 done
