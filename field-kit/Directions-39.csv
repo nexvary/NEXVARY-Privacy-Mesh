@@ -1,0 +1,27 @@
+﻿Direction,Observation,Status
+A to B,Exchange QR and compare via independent channel,NOT RUN
+A to B,Pair and confirm code on both devices,NOT RUN
+A to B,Send text once,NOT RUN
+A to B,Receive text verbatim,NOT RUN
+A to B,Send file once,NOT RUN
+A to B,Approve before receipt and verify size,NOT RUN
+A to B,Reject request without writing,NOT RUN
+A to B,Cancel mid-transfer without retry,NOT RUN
+A to B,Disconnect mid-transfer,NOT RUN
+A to B,Switch network without fallback,NOT RUN
+A to B,Lock mid-transfer,NOT RUN
+A to B,Reopen and authenticate,NOT RUN
+A to B,Compare file SHA-256 independently,NOT RUN
+B to A,Exchange QR and compare via independent channel,NOT RUN
+B to A,Pair and confirm code on both devices,NOT RUN
+B to A,Send text once,NOT RUN
+B to A,Receive text verbatim,NOT RUN
+B to A,Send file once,NOT RUN
+B to A,Approve before receipt and verify size,NOT RUN
+B to A,Reject request without writing,NOT RUN
+B to A,Cancel mid-transfer without retry,NOT RUN
+B to A,Disconnect mid-transfer,NOT RUN
+B to A,Switch network without fallback,NOT RUN
+B to A,Lock mid-transfer,NOT RUN
+B to A,Reopen and authenticate,NOT RUN
+B to A,Compare file SHA-256 independently,NOT RUN

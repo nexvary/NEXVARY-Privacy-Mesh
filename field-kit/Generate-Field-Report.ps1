@@ -1,5 +1,7 @@
+param([switch]$Build38)
 $ErrorActionPreference = 'Stop'
-$files = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'Observed-*.csv' -File)
+$folder = Join-Path $HOME ('MeshFieldReports/' + $(if ($Build38) { '38' } else { '39' }))
+$files = @(Get-ChildItem -LiteralPath $folder -Filter 'Observed-*.csv' -File)
 if (!$files.Count) { throw 'No manual observations' }
 $summary = foreach ($file in $files) {
     $rows = @(Import-Csv -LiteralPath $file.FullName)
@@ -7,6 +9,8 @@ $summary = foreach ($file in $files) {
     foreach ($row in $rows) {
         if ($row.ID -notmatch '^Phone(One|Two)-([1-9]|1[0-9]|20)$' -or $row.Status -notin @('PASS','FAILED','PARTIAL','BLOCKED','NOT RUN')) { throw 'Invalid result' }
     }
-    $rows | Group-Object Status | Select-Object Name,Count
+    $labs = @($rows.ID | ForEach-Object { ($_ -split '-')[0] } | Sort-Object -Unique)
+    if ($labs.Count -ne 1) { throw 'Mixed phone observations' }
+    [pscustomobject]@{Phone=$labs[0];Counts=@($rows | Group-Object Status | Select-Object Name,Count)}
 }
-$summary | ConvertTo-Json | Out-File -Encoding UTF8 -NoClobber (Join-Path $PSScriptRoot ('Field-'+[guid]::NewGuid().ToString()+'.json'))
+$summary | ConvertTo-Json -Depth 5 | Out-File -Encoding UTF8 -NoClobber (Join-Path $folder ('Field-'+[guid]::NewGuid().ToString()+'.json'))
