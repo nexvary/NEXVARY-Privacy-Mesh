@@ -897,6 +897,7 @@ class MainActivity : Activity() {
             cancelAction = { show(2) }
             label(tr(S.peer),true)
             say(S.peer_help)
+            if (local.hasLegacyIdentity) say(S.peer_new_identity)
             label(local.address.hostAddress.orEmpty() + "\n" + local.print.chunked(8).joinToString(" "))
                 .textDirection = View.TEXT_DIRECTION_LTR
             val pin = field(S.peer_pin,96).apply { textDirection = View.TEXT_DIRECTION_LTR }

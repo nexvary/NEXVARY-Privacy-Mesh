@@ -21,4 +21,5 @@
     <string name="peer_remove">Forget entered certificate</string>
     <string name="peer_remember">Save verified certificate for later selection</string>
     <string name="peer_permission">Wi-Fi exchange needs local network access. After granting access, unlock the vault and choose exchange again.</string>
+    <string name="peer_new_identity">This update changed this device’s Wi-Fi fingerprint. Compare the new fingerprint in person on both devices before trusting it. Your vault identity is unchanged.</string>
 </resources>

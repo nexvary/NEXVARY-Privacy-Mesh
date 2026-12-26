@@ -24,15 +24,20 @@ internal class LocalPeer(private val cm: ConnectivityManager, private val nsd: N
     private val open = mutableListOf<Closeable>()
     @Volatile private var closed = false
     val decision = CompletableFuture<Boolean>()
-    private val alias = "mesh-local-peer-v1"
+    // Keystore authorizations cannot be changed on an existing key. Retain v1
+    // for rollback. A new installation certificate requires a fresh comparison.
+    private val alias = "mesh-local-peer-v2"
     private val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+    val hasLegacyIdentity = store.containsAlias("mesh-local-peer-v1")
     init {
         check(cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true)
         synchronized(LocalPeer::class.java) {
             if (!store.containsAlias(alias)) {
                 val generator = KeyPairGenerator.getInstance("EC","AndroidKeyStore")
                 generator.initialize(KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
-                    .setDigests(KeyProperties.DIGEST_SHA256,KeyProperties.DIGEST_SHA384,KeyProperties.DIGEST_SHA512)
+                    // Android TLS hashes the handshake before calling the EC signer.
+                    // Authorize prehashed input only on this dedicated TLS key.
+                    .setDigests(KeyProperties.DIGEST_NONE, KeyProperties.DIGEST_SHA256)
                     .setAlgorithmParameterSpec(java.security.spec.ECGenParameterSpec("secp256r1")).build())
                 generator.generateKeyPair()
             }

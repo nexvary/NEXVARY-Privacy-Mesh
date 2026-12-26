@@ -21,4 +21,5 @@
     <string name="peer_remove">نسيان الشهادة المدخلة</string>
     <string name="peer_remember">حفظ الشهادة المتحققة للاختيار لاحقًا</string>
     <string name="peer_permission">يلزم إذن الشبكة المحلية للتبادل عبر Wi-Fi. بعد السماح، افتح الخزنة واختر التبادل مجددًا.</string>
+    <string name="peer_new_identity">غيّر هذا التحديث بصمة اتصال Wi-Fi لهذا الجهاز. قبل منح الثقة، طابق البصمة الجديدة وجهًا لوجه على الجهازين. لم تتغيّر هوية الخزنة.</string>
 </resources>
