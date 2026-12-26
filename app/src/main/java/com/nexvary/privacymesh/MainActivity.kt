@@ -33,10 +33,10 @@ class MainActivity : Activity() {
     private var languageCode: String? = null
     private var themePreference: Boolean? = true
     private var dark = true
-    private val ink get() = if (dark) 0xFFF1FAFF.toInt() else 0xFF10263B.toInt()
-    private val paper get() = if (dark) 0xFF071426.toInt() else 0xFFF1F6FA.toInt()
-    private val panel get() = if (dark) 0xFF132C46.toInt() else 0xFFFFFFFF.toInt()
-    private val accent get() = if (dark) 0xFF67E4C7.toInt() else 0xFF006653.toInt()
+    private val ink get() = if (dark) 0xFFE6EDF1.toInt() else 0xFF10263B.toInt()
+    private val paper get() = if (dark) 0xFF030506.toInt() else 0xFFF1F6FA.toInt()
+    private val panel get() = if (dark) 0xFF101416.toInt() else 0xFFFFFFFF.toInt()
+    private val accent get() = if (dark) 0xFF48FF94.toInt() else 0xFF006653.toInt()
     private val vault by lazy { Vault(applicationContext) }
     private val sessionHolder = lazy { Session(this) { runOnUiThread { invalidateRoute() } } }
     private val session get() = sessionHolder.value
@@ -206,6 +206,10 @@ class MainActivity : Activity() {
             private var previous: Network? = null
             private fun changed(cancel: Boolean) = runOnUiThread {
                 if (watched === this) {
+                    if (cancel) {
+                        probes.invalidate()
+                        gatewayView?.setText(tr(S.expired))
+                    }
                     if (cancel && sessionHolder.isInitialized()) session.transport.cancel()
                     if (cancel && peer != null) { dialog?.dismiss(); show(2); toast(S.peer_error) }
                     invalidateRoute()
@@ -353,7 +357,33 @@ class MainActivity : Activity() {
         column.addView(view,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(10) })
         return view
     }
-    private fun card(color: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(14).toFloat() }
+    private val yellow get() = if (dark) 0xFFFFF449.toInt() else 0xFF695900.toInt()
+    private fun card(color: Int) = GradientDrawable().apply {
+        if (dark && color == panel) {
+            orientation = GradientDrawable.Orientation.TOP_BOTTOM
+            colors = intArrayOf(0xFF242A2D.toInt(),panel,0xFF080A0C.toInt())
+        } else setColor(color)
+        setStroke(dp(1), if (dark) 0xFFB5C2CB.toInt() else 0xFF667681.toInt())
+        cornerRadius = dp(14).toFloat()
+    }
+
+    private fun Button.symbol(id: Int, above: Boolean = false) {
+        val icon = when (id) {
+            S.home -> R.drawable.mesh_home
+            S.networks -> R.drawable.mesh_networks
+            S.share, S.send, S.quick_contacts -> R.drawable.mesh_share
+            S.audit, S.route_report -> R.drawable.mesh_audit
+            S.settings -> R.drawable.mesh_settings
+            S.lock, S.unlock, S.create -> R.drawable.mesh_lock
+            S.start -> R.drawable.mesh_start
+            S.stop -> R.drawable.mesh_stop
+            S.export_backup, S.import_backup -> R.drawable.mesh_backup
+            S.probe, S.recheck, S.open -> R.drawable.mesh_probe
+            else -> return
+        }
+        compoundDrawablePadding = dp(if (above) 4 else 10)
+        setCompoundDrawablesRelativeWithIntrinsicBounds(if (above) 0 else icon,if (above) icon else 0,0,0)
+    }
     private fun label(value: String, title: Boolean = false) = add(TextView(ui).apply {
         text = value
         textSize = if (title) 22f else 16f
@@ -381,13 +411,17 @@ class MainActivity : Activity() {
     private fun button(name: String, action: () -> Unit) = Button(ui).apply {
         text = name
         isAllCaps = false
-        background = card(accent)
-        setTextColor(paper)
+        backgroundTintList = null
+        background = android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x445AAB91),card(panel),null)
+        setTextColor(android.content.res.ColorStateList(
+            arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),
+            intArrayOf(if (dark) 0xFF96A1A8.toInt() else 0xFF596368.toInt(),accent)))
         minHeight = dp(48)
         setPadding(dp(14),dp(8),dp(14),dp(8))
         setOnClickListener { action() }
     }
-    private fun act(id: Int, action: () -> Unit) = add(button(tr(id),action))
+    private fun act(id: Int, action: () -> Unit) = add(button(tr(id),action).apply { symbol(id) })
     private fun toast(id: Int) = Toast.makeText(this,tr(id),Toast.LENGTH_LONG).show()
     private fun confirm(message: String, action: () -> Unit) {
         dialog = AlertDialog.Builder(ui).setMessage(message)
@@ -408,7 +442,17 @@ class MainActivity : Activity() {
                         say(S.vault_error)
                         act(S.retry) { if (appearanceReady) login() else prepareLogin() }
 
-                    } else { toast(error); if (state != null) show(page) }
+                    } else {
+                        val message = if (error != S.network_failed) error else when (it) {
+                            is javax.net.ssl.SSLException -> S.route_tls
+                            is java.net.ConnectException -> S.route_refused
+                            is java.io.InterruptedIOException -> S.route_timeout
+                            is ResponseRejected -> S.route_response
+                            else -> error
+                        }
+                        if (state != null) show(page)
+                        if (error == S.network_failed && state != null) say(message) else toast(message)
+                    }
                 }
             }
         }
@@ -576,6 +620,7 @@ class MainActivity : Activity() {
                 val row = add(LinearLayout(ui))
                 for ((i,id) in group) {
                     val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
+                        symbol(id,true)
                         setPadding(dp(4),dp(8),dp(4),dp(8))
                     }
                     navigation.add(tab)
@@ -591,8 +636,8 @@ class MainActivity : Activity() {
             val selected = i == index
             if (tab.isSelected != selected) {
                 tab.isSelected = selected
-                tab.setTextColor(if (selected) accent else paper)
-                tab.background = card(if (selected) panel else accent)
+                tab.setTextColor(if (selected) yellow else ink)
+                tab.background = card(panel).apply { if (selected) setStroke(dp(2),accent) }
                 tab.setTypeface(null,if (selected) Typeface.BOLD else Typeface.NORMAL)
             }
         }
@@ -738,8 +783,6 @@ class MainActivity : Activity() {
     }
 
     private fun invalidateRoute() {
-        probes.invalidate()
-        gatewayView?.setText(tr(S.expired))
         submit?.isEnabled = false
         startTor?.isEnabled = false
         status?.text = tr(S.unverified)
@@ -791,7 +834,8 @@ class MainActivity : Activity() {
                     else -> S.ready
                 }
                 status?.let { view ->
-                    val message = tr(connection)
+                    val message = if (connection == S.starting || connection == S.tor_failed)
+                        tr(connection) + "\n" + torDetail() else tr(connection)
                     if (view.text != message) view.text = message
                 }
                 diagnosticView?.text = if (reading == null) tr(S.unverified) else diagnosticsText(reading)
@@ -807,6 +851,36 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun torDetail(): String {
+        val phase = when (session.stage) {
+            Session.Stage.IDLE -> S.tor_stopped
+            Session.Stage.LOADING -> S.route_loading
+            Session.Stage.BINDING -> S.route_binding
+            Session.Stage.CONTROL -> S.route_control
+            Session.Stage.BOOTSTRAP -> S.route_bootstrap
+            Session.Stage.TUNNEL -> S.route_tunnel
+            Session.Stage.READY -> if (session.port() != null) S.circuit else S.unverified
+        }
+        return tr(phase) + (session.progress?.let { " · $it%" } ?: "")
+    }
+
+    private fun routeReport() {
+        val readings = probes.current(SystemClock.elapsedRealtime())
+        val report = buildString {
+            appendLine("Mesh " + BuildConfig.VERSION_NAME + " · Android API " + Build.VERSION.SDK_INT)
+            appendLine("Tor · " + if (!session.supported) tr(S.tor_unsupported) else torStatus().name + " · " + torDetail())
+            for ((name,port) in listOf("I2P" to 4444,"Hyphanet" to 8888,"ZeroNet" to 43110)) {
+                appendLine("$name · $port · " + (readings[port]?.name ?: tr(S.unverified)))
+            }
+        }
+        confirm(report + "\n" + tr(S.route_copy)) {
+            runCatching {
+                requireNotNull(getSystemService(android.content.ClipboardManager::class.java))
+                    .setPrimaryClip(ClipData.newPlainText("Mesh",report))
+            }.onFailure { toast(S.failed) }
+        }
+    }
+
     private fun networks() {
         status = say(S.status)
         if (!session.supported) say(S.tor_unsupported)
@@ -815,7 +889,9 @@ class MainActivity : Activity() {
             invalidateRoute()
         }.apply { isEnabled = false }
         act(S.stop) { session.stop(); invalidateRoute() }
-        act(S.recheck) { refresh() }
+        act(S.recheck) { watchNetwork(); refresh() }
+        act(S.route_report) { routeReport() }
+        say(S.route_help)
         say(S.external)
         say(S.probe_help)
         val result = label("I2P · 4444\nHyphanet · 8888\nZeroNet · 43110")
@@ -847,7 +923,7 @@ class MainActivity : Activity() {
                         java.text.DateFormat.getTimeInstance().format(timings.getValue(port).third))
                 }
                 result.postDelayed({
-                    if (gatewayView === result && probes.current(SystemClock.elapsedRealtime()).isEmpty()) {
+                    if (probeAction.isEnabled && gatewayView === result && probes.current(SystemClock.elapsedRealtime()).isEmpty()) {
                         result.text = tr(S.expired)
                     }
                 },30_000)

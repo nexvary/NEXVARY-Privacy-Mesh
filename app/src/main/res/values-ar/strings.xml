@@ -121,4 +121,16 @@
     <string name="home_summary">الخزنة مفتوحة · جهات الاتصال %1$d · الأجهزة المحفوظة %2$d</string>
     <string name="no_export">لم يُسجَّل تصدير متحقق منه في هذا التثبيت</string>
     <string name="quick_contacts">جهات الاتصال ورمز QR والنقل</string>
+    <string name="route_report">عرض تقرير الشبكات</string>
+    <string name="route_copy">اضغط تأكيد لنسخ هذه التفاصيل إلى الحافظة.</string>
+    <string name="route_loading">تحميل مكتبة Tor</string>
+    <string name="route_binding">الاتصال بخدمة أندرويد</string>
+    <string name="route_control">انتظار قناة التحكم في Tor</string>
+    <string name="route_bootstrap">إنشاء مسار Tor</string>
+    <string name="route_tunnel">انتظار نفق HTTP المحلي</string>
+    <string name="route_help">ابقَ داخل التطبيق أثناء اتصال Tor. الانتقال لتطبيق آخر يقفل الخزنة ويوقف Tor. استخدم قارئ الصفحة الرئيسية مع عنوان ‎.onion من الإصدار الثالث عبر HTTPS بشهادة موثوقة.</string>
+    <string name="route_tls">تعذّر إتمام الاتصال الآمن. تحقّق من شهادة الوجهة وساعة الجهاز.</string>
+    <string name="route_refused">تعذّر الاتصال بالوكيل المحلي. راجع صفحة الشبكات وتشغيل الخدمة المطلوبة.</string>
+    <string name="route_timeout">انتهت مهلة الطلب. افحص المسار قبل المحاولة مجددًا.</string>
+    <string name="route_response">أعاد الخادم خطأ أو محتوى غير مدعوم. يقبل القارئ نصًا حتى 64 كيلوبايت ثنائي.</string>
 </resources>

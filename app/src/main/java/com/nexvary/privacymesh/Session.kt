@@ -19,7 +19,7 @@ internal class Circuit(private val startedAt: Long) {
 
     fun update(now: Long, established: Boolean, listener: String?): Boolean {
         val previous = sample?.port
-        val endpoint = listener?.removeSurrounding("\"")
+        val endpoint = listener?.trim()?.removeSurrounding("\"")
         val number = endpoint?.takeIf { it.startsWith("127.0.0.1:") }?.substringAfter(':')?.toIntOrNull()
         sample = if (established && number != null && number in 1..65535) Sample(now,number) else null
         return previous != sample?.port
@@ -46,6 +46,12 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         if (Process.is64Bit()) it == "arm64-v8a" || it == "x86_64" else it == "armeabi-v7a"
     }
 
+    enum class Stage { IDLE, LOADING, BINDING, CONTROL, BOOTSTRAP, TUNNEL, READY }
+    var stage = Stage.IDLE
+        private set
+    var progress: Int? = null
+        private set
+
     fun port(): Int? {
         val current = binding ?: return null
         return current.circuit.port(SystemClock.elapsedRealtime())?.takeIf { binding === current }
@@ -55,6 +61,8 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         if (started) return
         failed = false
         if (!supported) { failed = true; changed(); return }
+        stage = Stage.LOADING
+        progress = null
         val next = Binding()
         binding = next
         // TorService's static initializer loads libtor. Resolve it on our dedicated worker,
@@ -69,6 +77,7 @@ class Session(private val context: Context, private val changed: () -> Unit) {
                   catch (_: SecurityException) { false }
                 next.schedule(0) {
                     if (!loaded) { next.fail(); return@schedule }
+                    stage = Stage.BINDING
                     next.requested = true
                     val bound = try {
                         context.bindService(Intent(context,TorService::class.java),next,Context.BIND_AUTO_CREATE)
@@ -86,11 +95,14 @@ class Session(private val context: Context, private val changed: () -> Unit) {
     fun stop() {
         val old = binding
         binding = null
+        stage = Stage.IDLE
+        progress = null
         failed = false
         transport.cancel()
         if (old != null) {
             main.removeCallbacksAndMessages(old)
             old.poll?.cancel(true)
+            control.purge()
             if (old.requested) {
                 try { context.unbindService(old) } catch (_: IllegalArgumentException) { /* Failed bind. */ }
             }
@@ -108,7 +120,9 @@ class Session(private val context: Context, private val changed: () -> Unit) {
 
         fun fail() {
             if (binding !== this) return
+            val last = stage
             stop()
+            stage = last
             failed = true
             changed()
         }
@@ -116,6 +130,7 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
             if (binding !== this) return
             val service = (binder as? TorService.LocalBinder)?.service ?: return fail()
+            stage = Stage.CONTROL
             checkCircuit(service)
         }
         override fun onServiceDisconnected(name: ComponentName) = fail()
@@ -126,18 +141,34 @@ class Session(private val context: Context, private val changed: () -> Unit) {
             if (binding !== this) return
             val began = SystemClock.elapsedRealtime()
             if (circuit.expired(began)) return fail()
+            // Startup may block briefly on native initialization. Established routes
+            // still expire under the original strict freshness and polling limits.
+            val budget = if (circuit.port(began) == null) 10_000L else 2_000L
             val job = try {
                 control.submit {
-                    val listener = runCatching {
-                        if (service.torControlConnection == null ||
-                            service.getInfo("status/circuit-established") != "1") null
-                        else service.getInfo("net/listeners/httptunnel")
+                    val connected = service.torControlConnection != null
+                    val established = connected && runCatching {
+                        service.getInfo("status/circuit-established")?.trim() == "1"
+                    }.getOrDefault(false)
+                    val percent = if (!connected || established) null else runCatching {
+                        bootstrapProgress(service.getInfo("status/bootstrap-phase"))
                     }.getOrNull()
+                    val listener = if (established) runCatching {
+                        service.getInfo("net/listeners/httptunnel")
+                    }.getOrNull() else null
                     schedule(0) {
                         val now = SystemClock.elapsedRealtime()
-                        if (now - began >= 2000 || circuit.expired(now)) return@schedule fail()
+                        if (now - began >= budget || circuit.expired(now)) return@schedule fail()
                         val was = circuit.port(now)
-                        if (circuit.update(now,listener != null,listener)) {
+                        val routeChanged = circuit.update(now, established, listener)
+                        progress = percent
+                        stage = when {
+                            circuit.port(now) != null -> Stage.READY
+                            established -> Stage.TUNNEL
+                            connected -> Stage.BOOTSTRAP
+                            else -> Stage.CONTROL
+                        }
+                        if (routeChanged) {
                             if (was != null) transport.cancel()
                             changed()
                         }
@@ -146,12 +177,16 @@ class Session(private val context: Context, private val changed: () -> Unit) {
                 }
             } catch (_: RejectedExecutionException) { return fail() }
             poll = job
-            schedule(2000) { if (!job.isDone) fail() }
+            schedule(budget) { if (!job.isDone) fail() }
         }
     }
 
     companion object {
         // A stalled native control channel cannot consume the app's UI or vault workers.
-        private val control = ThreadPoolExecutor(0,1,15,TimeUnit.SECONDS,SynchronousQueue<Runnable>())
+        private val control = ThreadPoolExecutor(0,1,15,TimeUnit.SECONDS,ArrayBlockingQueue<Runnable>(1))
     }
 }
+
+internal fun bootstrapProgress(phase: String?): Int? =
+    Regex("""(?:^|\s)PROGRESS=([0-9]{1,3})(?:\s|$)""")
+        .find(phase.orEmpty())?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 0..100 }

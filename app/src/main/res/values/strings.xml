@@ -121,4 +121,16 @@
     <string name="home_summary">Vault open · Contacts %1$d · Saved devices %2$d</string>
     <string name="no_export">No verified export recorded on this installation</string>
     <string name="quick_contacts">Contacts, QR and transfers</string>
+    <string name="route_report">Review network report</string>
+    <string name="route_copy">Confirm to copy these details to the clipboard.</string>
+    <string name="route_loading">Loading Tor library</string>
+    <string name="route_binding">Connecting to Android service</string>
+    <string name="route_control">Waiting for Tor control channel</string>
+    <string name="route_bootstrap">Building the Tor circuit</string>
+    <string name="route_tunnel">Waiting for local HTTP tunnel</string>
+    <string name="route_help">Stay in the app while Tor connects. Switching apps locks the vault and stops Tor. Use an HTTPS v3 .onion address with a trusted certificate in the Home reader.</string>
+    <string name="route_tls">Secure connection failed. Check the destination certificate and device clock.</string>
+    <string name="route_refused">Could not connect to the local proxy. Check Networks and the required service.</string>
+    <string name="route_timeout">Request timed out. Check the route before trying again.</string>
+    <string name="route_response">The server returned an error or unsupported content. The reader accepts text up to 64 KiB.</string>
 </resources>
