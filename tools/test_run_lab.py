@@ -21,6 +21,7 @@ if [[ $CASE != release ]]; then echo application-debuggable; fi
                 "adb": """
 [[ $1 == -s && $2 == emulator-5580 ]] || exit 9
 shift 2
+if [[ $* == "shell am instrument "* && $* != "shell am instrument -r -w "* ]]; then exit 10; fi
 case "$*" in
   "shell getprop ro.kernel.qemu") echo 1 ;;
   "shell getprop sys.boot_completed") if [[ $CASE == starting ]]; then echo 0; else echo 1; fi ;;
@@ -32,6 +33,10 @@ case "$*" in
   install*) echo "$2" >> "$RECORD" ;;
   *"scenario restore "*) echo MESH_MIGRATION_OK restore; echo 'INSTRUMENTATION_CODE: -1' ;;
   *"scenario reopen "*) echo MESH_MIGRATION_OK reopen; echo 'INSTRUMENTATION_CODE: -1' ;;
+  *"scenario seed "*) echo INSTRUMENTATION_RESULT: stream=MESH_RECORDS_OK seed 250; echo 'INSTRUMENTATION_CODE: -1' ;;
+  *"scenario check-records "*) echo INSTRUMENTATION_RESULT: stream=MESH_RECORDS_OK check-records 250; echo 'INSTRUMENTATION_CODE: -1' ;;
+  *"scenario recreate "*) echo INSTRUMENTATION_RESULT: stream=MESH_LAB_OK recreated 3; echo 'INSTRUMENTATION_CODE: -1' ;;
+  *"scenario slim "*) echo INSTRUMENTATION_RESULT: stream=MESH_LAB_OK slim; echo 'INSTRUMENTATION_CODE: -1' ;;
   "shell am instrument "*)
     if [[ $CASE == timeout ]]; then exit 124; fi
     echo "INSTRUMENTATION_RESULT: stream=MESH_LAB_OK 10 home_ms=20"
@@ -49,6 +54,7 @@ esac
             record = root / "installs"
             result = subprocess.run(["bash", str(Path(__file__).with_name("run-lab.sh")), serial],
                                     env=dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"],
+                                             MESH_EXTENDED_LAB="1" if case == "extended" else "0",
                                              CASE=case, RECORD=str(record)),
                                     capture_output=True, text=True, timeout=15)
             return result, record.read_text().splitlines() if record.exists() else []
@@ -84,6 +90,14 @@ esac
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("views did not confirm success", result.stderr)
                 self.assertNotIn("MESH_MIGRATION_OK", result.stdout)
+
+    def test_extended_run_checks_records_before_and_after_pin_change(self):
+        result, _ = self.attempt("extended")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines()[-5:], [
+            "MESH_RECORDS_OK seed 250", "MESH_RECORDS_OK check-records 250",
+            "MESH_LAB_OK recreated 3", "MESH_LAB_OK slim", "MESH_RECORDS_OK check-records 250",
+        ])
 
     def test_fresh_avd_runs_all_scenarios(self):
         result, installs = self.attempt("fresh")

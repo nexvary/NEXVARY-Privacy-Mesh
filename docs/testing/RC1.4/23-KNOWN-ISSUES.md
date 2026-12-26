@@ -1,5 +1,5 @@
 # Open issues
-1. Critical release hold. Missing authorized signing material, signed migration paths, device tests and independent review.
+1. Critical release hold. Missing authorized signing material, signed migration paths, physical device tests and independent review. See [Android 15 lab evidence](28-FINAL-CHECKS.md) for the separate capture build.
 2. High. Wi-Fi certificate lifecycle, Android NSD, TLS provider behavior, cancellation during writes, interrupted receipt and reconnection are unverified. One foreground transfer only. Reinstallation changes the device certificate. An installation certificate is distinct from a contact ID. No Wi-Fi Direct.
 3. High. No live overlay integration, leak validation, two-hour guest session, physical stability, startup P95, TalkBack or app gallery. Runtime crash and ANR rates are unknown.
 4. Medium. Biometrics, notes, groups, favorites, contact blocking and modified dates remain absent. Vault maximum 250. No short pairing code. No automatic retries. Backup password advice checks length, whitespace, repeated blocks and simple sequences locally. It does not estimate entropy or check breach lists.

@@ -29,7 +29,8 @@ done
 run_scenario() {
   local name=$1 expected=$2 out status
   shift 2
-  out=$(timeout 900 "${device[@]}" shell am instrument -w "$@" "$pkg.test/com.nexvary.privacymesh.LabRunner") || {
+  # Raw mode preserves the Android result code even when the runner returns a stream.
+  out=$(timeout 900 "${device[@]}" shell am instrument -r -w "$@" "$pkg.test/com.nexvary.privacymesh.LabRunner") || {
     status=$?
     if [[ $status == 124 ]]; then
       echo "$name timed out after 900 seconds" >&2
@@ -58,3 +59,11 @@ fi
 for scenario in restore reopen; do
   run_scenario "$scenario" "MESH_MIGRATION_OK $scenario" -e scenario "$scenario"
 done
+if [[ ${MESH_EXTENDED_LAB:-0} == 1 ]]; then
+  # These scenarios require the restored synthetic dataset and mutate only the lab vault.
+  run_scenario seed 'MESH_RECORDS_OK seed 250' -e scenario seed
+  run_scenario check-records 'MESH_RECORDS_OK check-records 250' -e scenario check-records
+  run_scenario recreate 'MESH_LAB_OK recreated 3' -e scenario recreate
+  run_scenario slim 'MESH_LAB_OK slim' -e scenario slim
+  run_scenario check-records 'MESH_RECORDS_OK check-records 250' -e scenario check-records
+fi

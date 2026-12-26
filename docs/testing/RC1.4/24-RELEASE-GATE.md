@@ -1,10 +1,10 @@
 # RELEASE BLOCKED
-Internal admission requires all builds and checks, no data loss, validated controls, screen and language tests, no reproducible crash or ANR, device verification and documented limitations. See [PR 3 verification](28-FINAL-CHECKS.md) for passing host checks and the emulator blockers. No Android application runtime evidence was obtained.
+Internal admission requires all builds and checks, no data loss, validated controls, screen and language tests, no reproducible crash or ANR, device verification and documented limitations. See [PR 3 verification](28-FINAL-CHECKS.md) for the host checks and Android 15 synthetic runtime results. Signed InternalRc and physical acceptance remain open.
 Public gates, one vote each, 0/9 closed. Partial evidence earns no approval.
 
 | Gate | Status | Missing evidence |
 |---|---|---|
-| Internal acceptance | BLOCKED | Signed install and Android execution |
+| Internal acceptance | BLOCKED | Signed InternalRc installation and field validation |
 | Two physical phones | BLOCKED | Independent directional evidence |
 | Advertised connectivity | PARTIAL | Live links, acceptance and receiver integrity |
 | Migration | PARTIAL | Signed populated upgrades |

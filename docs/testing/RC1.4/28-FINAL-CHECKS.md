@@ -1,6 +1,6 @@
 # RC1.4 build 39 · Engineering verification
 
-**قرار الإصدار معلّق.** تخص النتائج أدناه الكود المرفوع في طلب المراجعة الثالث. لا تصلح بصمات الحزم السابقة للتحقق من هذه النسخة. يلزم اختبار الترقية الموقّعة والهاتفين والمراجعة المستقلة قبل اعتماد الإصدار.
+**قرار الإصدار معلّق.** نجح اختبار عشر شاشات بالعربية والإنجليزية واستعادة النسخة الاحتياطية وإعادة فتحها على محاكي أندرويد 15 بحزمة الاختبار المنفصلة. لا تصلح بصمات الحزم السابقة للتحقق من هذه النسخة. يلزم اختبار الترقية الموقّعة والهاتفين والمراجعة المستقلة قبل اعتماد الإصدار.
 
 [PR 3](https://github.com/nexvary/NEXVARY-Privacy-Mesh/pull/3) · [Tested source](https://github.com/nexvary/NEXVARY-Privacy-Mesh/commit/ff9f3e78294034b0aab3b264f369f231ec13d2fb) · [Release gates](24-RELEASE-GATE.md)
 
@@ -11,7 +11,7 @@ Local source tree `4a8c53ceeb26b118722402832fd7975195ca09a4` matched the fetched
 | Check | Result |
 |---|---|
 | JVM | 86 passed, 0 failures, 0 errors, 0 skipped. Includes 120 synthetic NXB1 cycles and the legacy backup fixture. |
-| Python | 56 passed across permission policy (5), Lint policy (3), lab (18), qualification (25) and pair validation (5). |
+| Python | 63 passed across permission policy (5), Lint policy (3), lab runner (7), lab metrics (18), qualification (25) and pair validation (5). |
 | Runtime inventory | 10 external artifacts per app variant and 12 for unit tests matched the reviewed digests. |
 | Source | 191 bilingual strings, Markdown paths, wrapper, SPDX and license inventory checked. |
 | Website | 108 layouts passed across Chromium 143, Firefox 153 and WebKit 26.5. Each engine covered Arabic and English, nine widths and two themes. |
@@ -32,8 +32,28 @@ Gradle reports deprecated Configuration.setVisible(boolean) usage during Android
 
 Use [build setup](../../../BUILD.md) with JDK 17, Gradle 9.9.4, AGP 9.5.3, platform 37.2 and Build Tools 37.0.0. Run `bash tools/ci.sh`, then `python3 tools/site_qa.py chromium firefox webkit` with the Playwright engines installed. Local Gradle checks used cached artifacts, two workers and in-process Kotlin. GitHub Actions was not run.
 
-The capture APK and instrumentation APK built successfully. The isolated software emulators had no KVM acceleration. API 35 reached ADB without a confirmed complete boot. API 26 reported boot completion, then the Android runtime restarted. Three attempts to disable guest Wi-Fi failed before installation. No app installation, UI capture, on-device restore or reopen result is claimed. These are lab failures. They do not establish app crash rates.
+## Android runtime checks
 
-On a hardware-accelerated disposable AVD, build with `./gradlew -PlabCapture :app:assembleDebug :app:assembleDebugAndroidTest`, then run `bash tools/run-lab.sh emulator-5580` from the checkout with the fresh emulator on port 5580. Require all ten synthetic views and both restore and reopen success markers. Use a separate lab for signed upgrades.
+[Windows test revision](https://github.com/nexvary/NEXVARY-Privacy-Mesh/commit/d7ea8ab260a8331d55d9dc6cd16183eeb486b434) used unchanged Android sources. The Windows build ran all 74 requested tasks including runtime digest checks and assembly of the isolated Capture and instrumentation packages. The lab used Temurin 17, an API 35 x86_64 AVD, Android Emulator 35.2.10 with WHPX, airplane mode and Wi-Fi disabled. Both APKs installed successfully.
+
+| Scenario | Observation |
+|---|---|
+| First launch | Android System UI displayed an ANR dialog. The operator selected Wait. The app regained focus. This run cannot establish unattended startup or performance. |
+| Views | MESH_LAB_OK 10. Five tabs per language, English and Arabic. The runner checked layout direction, secure window flags, button ellipsis, lock and re-entry. Ten synthetic images were counted inside the sandbox. |
+| Restore | MESH_MIGRATION_OK restore. The legacy synthetic NXB1 fixture round-tripped. Preview left the saved record unchanged. The restored record preserved the local verifier and retention period. |
+| Reopen | MESH_MIGRATION_OK reopen. A separate instrumentation invocation verified the restored identity and contact. |
+
+The earlier unaccelerated Linux API 35 guest did not complete boot. An API 26 retry with emulator Wi-Fi disabled and cellular data unregistered installed both APKs. Its views invocation reached the 900-second limit without a success marker. No API 26 UI pass or confirmed application crash was recorded.
+
+### Reproduce
+
+Use a new disposable AVD on port 5580, offline and unlocked. Run these commands from a clean checkout with adb, aapt2, Bash and GNU timeout on PATH.
+
+```sh
+./gradlew -PlabCapture :app:assembleDebug :app:assembleDebugAndroidTest
+MESH_EXTENDED_LAB=1 bash tools/run-lab.sh emulator-5580
+```
+
+The default run stops after reopen. The optional extended run writes synthetic contacts into the restored test vault. Run it only on a disposable emulator. The runner now requests raw instrumentation output, checks the expected marker and Android success code, and distinguishes timeouts from failed assertions. Host tests for this wrapper use simulated commands and are counted separately from device evidence.
 
 Keep [the release hold](24-RELEASE-GATE.md). Verify grant, denial and revocation on API 37, signed populated upgrades, two-way transfers on two physical phones, route loss and leakage, accessibility and stability. Independent security, privacy and license reviews and owner approval remain open.
