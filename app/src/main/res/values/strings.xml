@@ -133,4 +133,7 @@
     <string name="route_refused">Could not connect to the local proxy. Check Networks and the required service.</string>
     <string name="route_timeout">Request timed out. Check the route before trying again.</string>
     <string name="route_response">The server returned an error or unsupported content. The reader accepts text up to 64 KiB.</string>
+    <string name="capture_enable">Allow screenshots until lock</string>
+    <string name="capture_disable">Block screenshots now</string>
+    <string name="capture_warning">Screenshots, recording and screen sharing can expose contacts, messages and network details on the main tabs. Protection resumes when you lock or leave the app. Allow for this session?</string>
 </resources>

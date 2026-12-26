@@ -250,7 +250,19 @@ class MainActivity : Activity() {
         armLock()
     }
 
+    // Consent lasts only for the unlocked foreground session. Sensitive sub-screens
+    // call canvas() independently and always start protected.
+    private var allowScreenshots = false
+
+    private fun applyCapturePolicy() {
+        if (allowScreenshots && foreground && state != null && tabsVisible) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
     private fun shield() {
+        allowScreenshots = false
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         timer.removeCallbacks(expire)
         epoch++
         backupPassword?.cancel()
@@ -296,6 +308,7 @@ class MainActivity : Activity() {
     private var headerCount = 1
 
     private fun canvas(keepTabs: Boolean = false) {
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         stopPeer()
         val reuse = keepTabs && tabsVisible && scroll.context === ui
         if (!reuse) {
@@ -683,6 +696,20 @@ class MainActivity : Activity() {
             }
             4 -> {
                 language()
+                act(if (allowScreenshots) S.capture_disable else S.capture_enable) {
+                    if (allowScreenshots) {
+                        allowScreenshots = false
+                        show(4)
+                    } else {
+                        val ticket = epoch
+                        confirm(tr(S.capture_warning)) {
+                            if (foreground && state != null && ticket == epoch) {
+                                allowScreenshots = true
+                                show(4)
+                            }
+                        }
+                    }
+                }
                 act(S.change_pin) { changePin(record) }
                 add(button(tr(S.idle_minutes,record.idleMinutes)) {
                     val choices = listOf(1,2,5)
@@ -708,6 +735,7 @@ class MainActivity : Activity() {
                 })
             }
         }
+        applyCapturePolicy()
         act(S.lock) { shield(); login() }
         if (restoreY > 0) {
             val y = restoreY

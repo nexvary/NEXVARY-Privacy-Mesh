@@ -25,11 +25,23 @@ internal class Circuit(private val startedAt: Long) {
         return previous != sample?.port
     }
 
-    fun expired(now: Long) = if (sample == null) now - startedAt >= START_MS else port(now) == null
+    private var bestProgress = 0
+    private var deadline = startedAt + START_MS
+
+    // A slow but advancing bootstrap may use up to five minutes. Repeated
+    // progress values, stalls and late replies cannot keep a session alive.
+    fun observeProgress(now: Long, percent: Int?) {
+        if (sample != null || now >= deadline || percent == null || percent !in 1..100 || percent <= bestProgress) return
+        bestProgress = percent
+        deadline = maxOf(deadline, minOf(startedAt + MAX_START_MS, now + 60_000L))
+    }
+
+    fun expired(now: Long) = if (sample == null) now >= deadline else port(now) == null
 
     companion object {
         const val FRESH_MS = 3000L
         const val START_MS = 120000L
+        const val MAX_START_MS = 300000L
     }
 }
 
@@ -68,7 +80,7 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         // TorService's static initializer loads libtor. Resolve it on our dedicated worker,
         // only on explicit user action, before Android instantiates the service on the UI thread.
         next.poll = try {
-            control.submit {
+            loader.submit {
                 val loaded = try {
                     Class.forName(TorService::class.java.name)
                     true
@@ -102,6 +114,7 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         if (old != null) {
             main.removeCallbacksAndMessages(old)
             old.poll?.cancel(true)
+            loader.purge()
             control.purge()
             if (old.requested) {
                 try { context.unbindService(old) } catch (_: IllegalArgumentException) { /* Failed bind. */ }
@@ -146,10 +159,13 @@ class Session(private val context: Context, private val changed: () -> Unit) {
             val budget = if (circuit.port(began) == null) 10_000L else 2_000L
             val job = try {
                 control.submit {
-                    val connected = service.torControlConnection != null
-                    val established = connected && runCatching {
-                        service.getInfo("status/circuit-established")?.trim() == "1"
-                    }.getOrDefault(false)
+                    // TorService publishes its control object before authentication.
+                    // A valid response is the signal that control is usable.
+                    val answer = if (service.torControlConnection == null) null else runCatching {
+                        service.getInfo("status/circuit-established")?.trim()
+                    }.getOrNull()
+                    val connected = answer == "0" || answer == "1"
+                    val established = answer == "1"
                     val percent = if (!connected || established) null else runCatching {
                         bootstrapProgress(service.getInfo("status/bootstrap-phase"))
                     }.getOrNull()
@@ -159,6 +175,7 @@ class Session(private val context: Context, private val changed: () -> Unit) {
                     schedule(0) {
                         val now = SystemClock.elapsedRealtime()
                         if (now - began >= budget || circuit.expired(now)) return@schedule fail()
+                        circuit.observeProgress(now, percent)
                         val was = circuit.port(now)
                         val routeChanged = circuit.update(now, established, listener)
                         progress = percent
@@ -183,7 +200,10 @@ class Session(private val context: Context, private val changed: () -> Unit) {
 
     companion object {
         // A stalled native control channel cannot consume the app's UI or vault workers.
-        private val control = ThreadPoolExecutor(0,1,15,TimeUnit.SECONDS,ArrayBlockingQueue<Runnable>(1))
+        private val loader = ThreadPoolExecutor(0,1,15,TimeUnit.SECONDS,ArrayBlockingQueue<Runnable>(1))
+        // An interrupted read on a previous binding can remain blocked in native I/O.
+        // Reserve capacity for one replacement binding without accumulating workers.
+        private val control = ThreadPoolExecutor(0,2,15,TimeUnit.SECONDS,SynchronousQueue<Runnable>())
     }
 }
 
