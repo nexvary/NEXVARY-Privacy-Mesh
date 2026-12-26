@@ -22,7 +22,7 @@ class MainActivity : Activity() {
     companion object {
         // Serialize persistent operations across Activity recreation; keep connectivity away from this lane.
         // Main-thread hint only. Never cache credentials, key handles or unlocked state.
-        private var knownLogin: Pair<String?,Boolean>? = null
+        private var knownLogin: Pair<String?,Boolean?>? = null
         private val disk = Executors.newSingleThreadExecutor()
         private val worker by lazy { Executors.newFixedThreadPool(3) }
         private val monitor by lazy { Executors.newSingleThreadExecutor() }
@@ -31,10 +31,11 @@ class MainActivity : Activity() {
     private var ui: Context = this
     private var appearanceReady = false
     private var languageCode: String? = null
+    private var themePreference: Boolean? = true
     private var dark = true
     private val ink get() = if (dark) 0xFFF1FAFF.toInt() else 0xFF10263B.toInt()
-    private val paper get() = if (dark) 0xFF0B1929.toInt() else 0xFFF1F6FA.toInt()
-    private val panel get() = if (dark) 0xFF172F46.toInt() else 0xFFFFFFFF.toInt()
+    private val paper get() = if (dark) 0xFF071426.toInt() else 0xFFF1F6FA.toInt()
+    private val panel get() = if (dark) 0xFF132C46.toInt() else 0xFFFFFFFF.toInt()
     private val accent get() = if (dark) 0xFF67E4C7.toInt() else 0xFF006653.toInt()
     private val vault by lazy { Vault(applicationContext) }
     private val sessionHolder = lazy { Session(this) { runOnUiThread { invalidateRoute() } } }
@@ -74,7 +75,9 @@ class MainActivity : Activity() {
     private fun tr(id: Int, vararg args: Any): String =
         if (args.isEmpty()) ui.getString(id) else ui.getString(id,*args)
 
-    private fun renderAppearance(lang: String?, night: Boolean) {
+    private fun renderAppearance(lang: String?, preference: Boolean?) {
+        themePreference = preference
+        val night = preference ?: ((resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
         languageCode = lang
         dark = night
         appearanceReady = true
@@ -171,7 +174,7 @@ class MainActivity : Activity() {
         async(true,{
             check(ticket == epoch)
             val prefs = applicationContext.getSharedPreferences("ui",MODE_PRIVATE)
-            Triple(prefs.getString("lang",null), prefs.getBoolean("dark",true), vault.exists())
+            Triple(prefs.getString("lang",null), if (prefs.getBoolean("systemTheme",false)) null else prefs.getBoolean("dark",true), vault.exists())
         }) { (lang,night,existing) ->
             renderAppearance(lang,night)
             loginForm(existing)
@@ -260,11 +263,11 @@ class MainActivity : Activity() {
         if (sessionHolder.isInitialized()) session.stop()
     }
 
-    private fun changeAppearance(lang: String?, night: Boolean) {
+    private fun changeAppearance(lang: String?, night: Boolean?) {
         val context = applicationContext
         disk.execute {
             context.getSharedPreferences("ui",MODE_PRIVATE).edit().putString("lang",lang)
-                .putBoolean("dark",night).apply()
+                .putBoolean("systemTheme",night == null).putBoolean("dark",night ?: true).apply()
         }
         if (knownLogin != null) knownLogin = lang to night
         renderAppearance(lang,night)
@@ -331,7 +334,13 @@ class MainActivity : Activity() {
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
             window.insetsController?.setSystemBarsAppearance(if (dark) 0 else bars,bars)
         }
-        label("NEXVARY  /  MESH",true)
+        label("NEXVARY  /  MESH",true).apply {
+            val mark = ui.getDrawable(R.drawable.mesh)
+            mark?.setBounds(0,0,dp(32),dp(32))
+            compoundDrawablePadding = dp(10)
+            setCompoundDrawablesRelative(mark,null,null,null)
+            gravity = Gravity.CENTER_VERTICAL
+        }
     }
     private fun <V: View> add(view: V): V {
         column.addView(view,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(10) })
@@ -431,7 +440,7 @@ class MainActivity : Activity() {
     }
 
     private fun loginForm(existing: Boolean) {
-        if (existing) knownLogin = languageCode to dark
+        if (existing) knownLogin = languageCode to themePreference
         canvas()
         say(S.migration)
         val pin = field(S.pin,12).apply {
@@ -467,7 +476,7 @@ class MainActivity : Activity() {
                 when (result) {
                     is Access.Open -> {
                         measured(Phase.UI) {
-                            knownLogin = languageCode to dark
+                            knownLogin = languageCode to themePreference
                             state = result.record
                             armLock()
                             watchNetwork()
@@ -535,7 +544,7 @@ class MainActivity : Activity() {
 
     private fun language() {
         act(S.language) {
-            changeAppearance(if (ui.resources.configuration.locales[0].language == "ar") "en" else "ar",dark)
+            changeAppearance(if (ui.resources.configuration.locales[0].language == "ar") "en" else "ar",themePreference)
         }
     }
     private fun show(index: Int) {
@@ -578,6 +587,12 @@ class MainActivity : Activity() {
         when (page) {
             0 -> {
                 status = say(S.status)
+                label(tr(S.home_summary,record.contacts.size,record.peers.trusted.size))
+                if (record.exportTime > 0) label(tr(S.last_export,
+                    java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
+                else say(S.no_export)
+                act(S.quick_contacts) { show(2) }
+                act(S.export_backup) { picker(5) }
                 act(S.networks) { show(1) }
                 say(S.intro)
                 label(tr(S.reader),true)
@@ -622,6 +637,7 @@ class MainActivity : Activity() {
                 if (record.exportTime > 0) label(tr(S.last_export,
                     java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
                 act(S.theme) { changeAppearance(languageCode,!dark) }
+                act(S.system_theme) { changeAppearance(languageCode,null) }.isEnabled = themePreference != null
                 say(S.migration)
                 act(S.import_backup) { picker(4) }
                 act(S.export_backup) { picker(5) }
@@ -902,7 +918,7 @@ class MainActivity : Activity() {
                         runOnUiThread {
                             if (epoch == ticket) {
                                 ip.setText(host)
-                                port.setText(number.toString())
+                                port.setText(String.format(Locale.ROOT,"%d",number))
                                 info.text = tr(S.peer_notice)
                             }
                         }
@@ -1273,8 +1289,8 @@ class MainActivity : Activity() {
                         if (checked) selected.add(person.id) else selected.remove(person.id)
                         selectionChanged()
                     }
-                    details.text = person.name + "\n\u2066" + print + "\u2069 · " +
-                        tr(if (person.verified) S.local_check else S.directory_unchecked)
+                    details.text = tr(S.contact_lines,person.name,"\u2066$print\u2069",
+                        tr(if (person.verified) S.local_check else S.directory_unchecked))
                 }
             }
             selectionChanged()

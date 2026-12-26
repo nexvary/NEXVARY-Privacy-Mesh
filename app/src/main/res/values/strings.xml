@@ -73,7 +73,6 @@
     <string name="unverified">Unable to verify the connection</string>
     <string name="backup_failed">Unable to process this backup. Check the password, file, permissions and free space.</string>
     <string name="file_failed">Cannot use this file. Check its format, size and access.</string>
-    <string name="contact_failed">Check the contact name and identifier. Duplicate identifiers are not allowed.</string>
     <string name="invalid_target">Enter a supported HTTPS address. Sending also requires data.</string>
     <string name="network_failed">Request failed or interrupted. Nothing will be retried automatically.</string>
     <string name="tor_required">Start Tor in Networks and wait for a circuit.</string>
@@ -118,5 +117,8 @@
     <string name="tor_unsupported">Tor requires Android 10 or later and a supported CPU architecture.</string>
     <string name="identity_lines">%1$s\n%2$s</string>
     <string name="contact_lines">%1$s\n%2$s\n%3$s</string>
-    <string name="verified_lines">%1$s\n%2$s\n%3$s · %4$s</string>
+    <string name="system_theme">Follow system appearance</string>
+    <string name="home_summary">Vault open · Contacts %1$d · Saved devices %2$d</string>
+    <string name="no_export">No verified export recorded on this installation</string>
+    <string name="quick_contacts">Contacts, QR and transfers</string>
 </resources>
