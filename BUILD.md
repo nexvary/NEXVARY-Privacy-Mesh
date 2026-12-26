@@ -11,23 +11,18 @@ tools/check-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk unsign
 
 AGP 9.2.1 with built-in Kotlin 2.2.10 and Gradle 9.4.1 replaces the old AGP 8.7.3 marker because the Guardian Project 0.4.9.18.1 AAR requires compile API 37.2. AGP warns about testing through 37.0. Resolve that warning before qualification. Target 35 retains the reference behavior baseline. Build 39 is 1.1.0-RC1.4. Also run :app:assembleInternalRc and check the unsigned result using tools/check-apk.sh with internal-unsigned. Only arm64-v8a, armeabi-v7a and x86_64 are packaged. No signing configuration is present in Release. Debug uses the SDK lab key only.
 
-## Owner workstation only
+## Internal candidate on the owner workstation
 
-First check distribution history, certificate continuity, version availability and policy approval. Keep any production key in durable company custody with tested recovery. Do not send passwords, key material or identifying artifacts to chat. Stop if the published certificate is unknown. The following offline commands assume an approved existing keystore, interactive password prompts, an independently trusted certificate digest and a qualified build. Run from a private directory outside Git, with SRC and KEYSTORE set to absolute paths.
+Use the InternalRc output for build 39. Its application ID ends in `.internal`. The Release output has a different application ID and cannot update an internal installation. Do not sign or rename a Release APK as Internal.
 
 ```sh
-set -eu
-umask 077
-apk=NEXVARY-Privacy-Mesh-1.1.0-RC1.2-Internal.apk
-test ! -e "$apk"
-zipalign -P 16 4 "$SRC/app/build/outputs/apk/release/app-release-unsigned.apk" aligned.apk
-apksigner sign --min-sdk-version 26 --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --out "$apk" aligned.apk
-export EXPECTED_CERT_SHA256
-"$SRC/tools/check-apk.sh" "$apk" signed
-sha256sum "$apk" > SHA256SUMS.txt
+./gradlew :app:assembleInternalRc
+tools/check-apk.sh app/build/outputs/apk/internalRc/app-internalRc-unsigned.apk internal-unsigned
 ```
 
-Install those exact bytes in a clean authorized lab. Repeat migration, route loss, network observations, 16 KiB and physical ARM64 checks before release. No public upload until all required gates pass. Verify the downloaded APK with cmp and the signed check above. See [Android signing](https://developer.android.com/studio/publish/app-signing), [zipalign](https://developer.android.com/tools/zipalign), [page sizes](https://developer.android.com/guide/practices/page-sizes) and [Guardian Project](https://github.com/guardianproject/tor-android).
+An unsigned APK cannot be installed. After source approval, follow [internal signing](SIGNING.md) with the original lab key on the owner workstation. Verify the signed artifact independently before testing. Stop on any package, signer or version mismatch. Do not uninstall an earlier build to work around a mismatch.
+
+Run [migration checks](MIGRATION.md), route loss, network observations, 16 KiB and physical ARM64 checks in an authorized lab. Keep production signing and publication separate until the [release gates](docs/testing/RC1.4/24-RELEASE-GATE.md) are satisfied.
 
 ## Synthetic regression fixture
 

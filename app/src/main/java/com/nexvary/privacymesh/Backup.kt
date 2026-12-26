@@ -109,3 +109,23 @@ object Backup {
         } finally { plain.fill(0) }
     }
 }
+
+/** Distinguish a readable but damaged export from an unavailable document provider. */
+internal fun checkBackupCopy(expected: ByteArray, open: () -> java.io.InputStream?,
+                            authenticate: (String) -> Boolean): Finding {
+    return try {
+        val stream = open() ?: return Finding.UNKNOWN
+        stream.use { input ->
+            val actual = ByteArray(expected.size)
+            try {
+                java.io.DataInputStream(input).readFully(actual)
+            } catch (_: java.io.EOFException) {
+                return Finding.FAILED
+            }
+            if (input.read() != -1 || !actual.contentEquals(expected)) return Finding.FAILED
+            if (authenticate(String(actual, Charsets.US_ASCII))) Finding.VERIFIED else Finding.FAILED
+        }
+    } catch (_: Exception) {
+        Finding.UNKNOWN
+    }
+}

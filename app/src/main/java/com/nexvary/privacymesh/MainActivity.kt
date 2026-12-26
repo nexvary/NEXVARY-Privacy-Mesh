@@ -494,11 +494,17 @@ class MainActivity : Activity() {
         language()
         reportLogin(pin)
     }
-    private fun update(next: State, notice: Int? = null) {
+    private fun update(next: State, notice: Int? = null, restoring: Boolean = false) {
         canvas()
         progress(S.wait_label)
         val ticket = epoch
-        async(true,{ check(ticket == epoch); vault.save(next) }) { state = it; armLock(); show(page); notice?.let { id -> toast(id) } }
+        async(true,{ check(ticket == epoch); vault.save(next) }) { saved ->
+            state = saved
+            if (restoring) backupStatus = Finding.UNKNOWN
+            armLock()
+            show(page)
+            notice?.let { toast(it) }
+        }
     }
     private fun changePin(record: State) {
         canvas()
@@ -1388,10 +1394,11 @@ class MainActivity : Activity() {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun afterTextChanged(s: Editable?) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    feedback.text = tr(when (s?.length ?: 0) {
-                        in 0..7 -> S.pass_short
-                        in 8..15 -> S.pass_medium
-                        else -> S.pass_long
+                    feedback.text = tr(when (backupAdvice(s)) {
+                        BackupAdvice.SHORT -> S.pass_short
+                        BackupAdvice.PATTERN -> S.pass_pattern
+                        BackupAdvice.MEDIUM -> S.pass_medium
+                        BackupAdvice.LONG -> S.pass_long
                     })
                 }
             })
@@ -1412,6 +1419,7 @@ class MainActivity : Activity() {
             canvas()
             progress(S.wait_label)
             val generation = epoch
+            if (!importing) backupStatus = Finding.UNKNOWN
             val credential = PendingPin(pass)
             backupPassword = credential
             if (importing) {
@@ -1443,16 +1451,10 @@ class MainActivity : Activity() {
                         requireNotNull(contentResolver.openInputStream(uri)).use { check(it.read() == -1) }
                         check(generation == epoch)
                         requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(encoded) }
-                        val readback = runCatching {
-                            requireNotNull(contentResolver.openInputStream(uri)).use { input ->
-                                val actual = ByteArray(encoded.size)
-                                java.io.DataInputStream(input).readFully(actual)
-                                if (input.read() == -1 && actual.contentEquals(encoded) && generation == epoch &&
-                                    Backup.open(String(actual,Charsets.US_ASCII),password) == Snapshot(current.id,current.contacts))
-                                    Finding.VERIFIED
-                                else Finding.FAILED
-                            }
-                        }.getOrDefault(Finding.UNKNOWN)
+                        val readback = checkBackupCopy(encoded, { contentResolver.openInputStream(uri) }) { actual ->
+                            generation == epoch &&
+                                Backup.open(actual,password) == Snapshot(current.id,current.contacts)
+                        }
                         Triple(null,readback,encoded.size)
                     }
                 }
@@ -1462,12 +1464,24 @@ class MainActivity : Activity() {
                     backupStatus = readback
                     if (readback == Finding.VERIFIED)
                         update(current.copy(exportTime = System.currentTimeMillis(),exportBytes = size),S.verify_backup)
-                    else { show(4); toast(S.backup_warning) }
+                    else {
+                        show(4)
+                        val warning = if (readback == Finding.FAILED) S.backup_damaged else S.backup_warning
+                        dialog = AlertDialog.Builder(ui).setMessage(tr(warning))
+                            .setPositiveButton(android.R.string.ok,null).create()
+                        dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        dialog?.show()
+                    }
                 } else {
                     show(4)
-                    val preview = tr(S.replace) + "\n" + ContactDirectory.fullPrint(current.id) + " → " +
-                        ContactDirectory.fullPrint(incoming.id) + "\n" + current.contacts.size + " → " + incoming.people.size
-                    confirm(preview) { update(current.restored(incoming),S.restore_done) }
+                    val preview = listOf(
+                        tr(S.replace),
+                        tr(S.restore_current,current.contacts.size) + "\n\u2066" +
+                            ContactDirectory.fullPrint(current.id) + "\u2069",
+                        tr(S.restore_incoming,incoming.people.size) + "\n\u2066" +
+                            ContactDirectory.fullPrint(incoming.id) + "\u2069"
+                    ).joinToString("\n\n")
+                    confirm(preview) { update(current.restored(incoming),S.restore_done,restoring = true) }
                 }
             }
         }

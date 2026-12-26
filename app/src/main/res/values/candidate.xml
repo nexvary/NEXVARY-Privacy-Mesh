@@ -18,4 +18,8 @@
     <string name="probe_timing">Local check · %1$d ms · %2$s</string>
     <string name="probe_help">No response? Check the local app and port, then retry. I2P needs HTTPS CONNECT support. A listener alone cannot verify the service.</string>
     <string name="restore_done">Identity and contacts restored</string>
+    <string name="pass_pattern">Avoid repeats and sequences. Choose unrelated words.</string>
+    <string name="backup_damaged">The saved copy is incomplete or different. Keep your previous backup and export to a new file.</string>
+    <string name="restore_current">Current vault · contacts %1$d</string>
+    <string name="restore_incoming">After restore · contacts %1$d</string>
 </resources>

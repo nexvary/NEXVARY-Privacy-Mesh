@@ -61,7 +61,7 @@
     <string name="passphrase">Backup password · 8–128 characters</string>
     <string name="verify">Mark the fingerprint as compared locally?</string>
     <string name="local_check">Compared locally</string>
-    <string name="replace">Replace identity and contacts? Fingerprint and count changes follow. PIN, settings and audit stay local. Export the current vault first.</string>
+    <string name="replace">Replace identity and contacts? Fingerprint and count changes follow. PIN, settings and audit stay local. Trusted devices and export history will be cleared. Blocked devices stay blocked. Export the current vault first.</string>
     <string name="change_days">Change retention in days</string>
     <string name="confirm_export">Save a text report to the selected provider? It includes app and Android versions, local checks after unlocking again, and event counts. It excludes addresses, identity, contacts, file names and messages. No report is sent automatically.</string>
     <string name="denied_pin">Incorrect PIN. Try again.</string>

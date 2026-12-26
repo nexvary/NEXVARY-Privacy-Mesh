@@ -18,4 +18,8 @@
     <string name="probe_timing">فحص محلي · %1$d مللي ثانية · %2$s</string>
     <string name="probe_help">لا توجد استجابة؟ تحقق من التطبيق المحلي والمنفذ وأعد المحاولة. يتطلب I2P دعم HTTPS CONNECT. وجود مستمع على المنفذ لا يثبت هوية الخدمة.</string>
     <string name="restore_done">تمت استعادة الهوية وجهات الاتصال</string>
+    <string name="pass_pattern">تجنّب التكرار والتسلسل. اختر كلمات غير مترابطة.</string>
+    <string name="backup_damaged">النسخة المحفوظة ناقصة أو مختلفة. احتفظ بالنسخة السابقة وأعد التصدير إلى ملف جديد.</string>
+    <string name="restore_current">الخزنة الحالية · عدد الجهات %1$d</string>
+    <string name="restore_incoming">بعد الاستعادة · عدد الجهات %1$d</string>
 </resources>
