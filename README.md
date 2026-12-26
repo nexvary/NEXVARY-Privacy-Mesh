@@ -17,7 +17,7 @@
 
 An Android lab for managing local identities, checking privacy settings and testing routed HTTPS requests with synthetic data. Mesh is independent of these networks and provides no device VPN or anonymity guarantee.
 
-[Latest verification](docs/testing/RC1.4/28-FINAL-CHECKS.md) · [Engineering checks](docs/testing/RC1.4/) · [Historical Android 15 and 16 performance](docs/release/1.1.0-RC1.2-EN.md)
+[Latest verification](docs/testing/RC1.4/29-WINDOWS-PAIR.md) · [Engineering checks](docs/testing/RC1.4/) · [Historical Android 15 and 16 performance](docs/release/1.1.0-RC1.2-EN.md)
 
 ## Key features
 
@@ -42,7 +42,7 @@ An Android lab for managing local identities, checking privacy settings and test
 
 **Text reader** · Read up to 64 KiB of HTTPS text. No scripts, cookies, redirects or automatic downloads. A trusted TLS certificate is required.
 
-**Device connections** · Confirm a single POST of up to 1 MiB to an authorized service. Opt-in local Wi-Fi text and file exchange with mutual TLS is an unverified experiment in internal and debug builds only. It runs outside Tor.
+**Device connections** · Confirm a single POST of up to 1 MiB to an authorized service. Opt-in local Wi-Fi text and file exchange with mutual TLS is available for lab use in internal and debug builds only, outside Tor. Two Android 15 emulators passed transport checks. Physical validation remains open. This update changes the Wi-Fi fingerprint on earlier installations. Compare the new fingerprint in person before trusting it. Discovery advertisements include the service port and issuance time.
 
 **Backup and recovery** · Export identity and contacts as NXB1 with a separate password. Keep the original and verify the preview before replacing data.
 

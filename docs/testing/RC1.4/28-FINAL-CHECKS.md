@@ -1,5 +1,7 @@
 # RC1.4 build 39 · Engineering verification
 
+> [Later Windows pair and build results](29-WINDOWS-PAIR.md) supersede the build counts and Gradle warning below.
+
 **قرار الإصدار معلّق.** نجح اختبار عشر شاشات بالعربية والإنجليزية واستعادة النسخة الاحتياطية وإعادة فتحها على محاكي أندرويد 15 بحزمة الاختبار المنفصلة. نجح أيضًا التحقق من 250 جهة اتصال وتغيير رمز الدخول في خزنة اختبار منفصلة. لا تصلح بصمات الحزم السابقة للتحقق من هذه النسخة. يلزم اختبار الترقية الموقّعة والهاتفين والمراجعة المستقلة قبل اعتماد الإصدار.
 
 [PR 3](https://github.com/nexvary/NEXVARY-Privacy-Mesh/pull/3) · [Tested source](https://github.com/nexvary/NEXVARY-Privacy-Mesh/commit/ff9f3e78294034b0aab3b264f369f231ec13d2fb) · [Release gates](24-RELEASE-GATE.md)
@@ -26,7 +28,7 @@ The field kit now checks the target and exact permission set for internal build 
 
 Two local Lint exceptions remain visible in source. GestureBackNavigation covers the legacy back override on API 26–32. API 33+ registers OnBackInvokedCallback. CustomX509TrustManager covers only PinnedPeerTrust. It requires one currently valid certificate matching the expected fingerprint, then delegates to the platform with that certificate as its sole trust anchor. Android provider behavior and gesture navigation still need device validation.
 
-Gradle reports deprecated Configuration.setVisible(boolean) usage during Android plugin configuration. The Gradle problems report attributes it to com.android.internal.application. A separate help run with --warning-mode=all --stacktrace traced the calls to the bundled Kotlin Gradle plugin. Keep warnings enabled and recheck when updating AGP before Gradle 11.
+This earlier build reported deprecated Configuration.setVisible(boolean) usage during Android plugin configuration. The Gradle problems report attributes it to com.android.internal.application. A separate help run with --warning-mode=all --stacktrace traced the calls to the bundled Kotlin Gradle plugin. Keep warnings enabled and recheck when updating AGP before Gradle 11.
 
 ## Reproduction and remaining work
 
