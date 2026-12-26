@@ -5,10 +5,10 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class QualificationTest {
-    @Test fun thirtyIndependentNxb1RestoresAtSupportedSizes() {
+    @Test fun thirtyIndependentNxb1RestoresPerSupportedSize() {
         val random = SecureRandom()
         val original = State(days=90)
-        repeat(30) { trial ->
+        repeat(120) { trial ->
             val count = listOf(0,10,100,250)[trial % 4]
             val rows = List(count) {
                 Contact("مثال + 🌿 Mesh".padEnd(40,'x'),Backup.identity(),it.toLong(),it%2==0)

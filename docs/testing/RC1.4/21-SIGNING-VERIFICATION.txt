@@ -1,0 +1,14 @@
+SIGNING BLOCKED · no original key available. APK is unsigned and cannot be installed. No replacement signer.
+Expected certificate only (not measured): ca76514fe15e22648dd38c2c76861744c45be6b1cda812c1f9c16108cc28daff
+21189313e98448e2b24098130aa29a4787b7d110ed1965013c5c54e9eb85b569  app/build/outputs/apk/internalRc/app-internalRc-unsigned.apk
+package: name='com.nexvary.privacymesh.internal' versionCode='39' versionName='1.1.0-RC1.4' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'26'
+targetSdkVersion:'35'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Verification successful
+minSdkVersion:'26'
+targetSdkVersion:'35'
+Native inventory, GeoIP tables, ZIP and 64-bit ELF alignment verified (static)
+Internal non-debuggable, unsigned, static checks passed.

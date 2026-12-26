@@ -1,0 +1,123 @@
+Direction,Case,Target,Attempts,Successes,Failures,Unconfirmed attempts,Status,Evidence
+A to B,TXT 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PDF 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PNG 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,JPG 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZIP 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,binary 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,TXT 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PDF 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PNG 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,JPG 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZIP 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,binary 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,TXT 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PDF 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PNG 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,JPG 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZIP 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,binary 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,TXT 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PDF 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PNG 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,JPG 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZIP 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,binary 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,TXT 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PDF 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PNG 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,JPG 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZIP 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,binary 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,TXT 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PDF 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PNG 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,JPG 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZIP 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,binary 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,TXT 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PDF 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PNG 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,JPG 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZIP 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,binary 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,TXT 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PDF 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PNG 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,JPG 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZIP 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,binary 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,TXT 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PDF 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,PNG 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,JPG 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZIP 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,binary 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,TXT 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PDF 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PNG 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,JPG 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZIP 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,binary 1 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,TXT 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PDF 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PNG 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,JPG 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZIP 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,binary 10 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,TXT 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PDF 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PNG 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,JPG 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZIP 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,binary 100 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,TXT 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PDF 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PNG 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,JPG 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZIP 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,binary 500 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,TXT 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PDF 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PNG 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,JPG 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZIP 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,binary 1024 KiB accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,TXT 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PDF 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PNG 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,JPG 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZIP 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,binary 5120 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,TXT 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PDF 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PNG 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,JPG 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZIP 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,binary 10240 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,TXT 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PDF 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PNG 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,JPG 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZIP 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,binary 51200 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,TXT 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PDF 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,PNG 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,JPG 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZIP 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,binary 102400 KiB reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,cancel,1,0,0,0,0,BLOCKED,Environment.md
+A to B,network loss,1,0,0,0,0,BLOCKED,Environment.md
+A to B,lock,1,0,0,0,0,BLOCKED,Environment.md
+A to B,close app,1,0,0,0,0,BLOCKED,Environment.md
+A to B,low space,1,0,0,0,0,BLOCKED,Environment.md
+A to B,duplicate filename,1,0,0,0,0,BLOCKED,Environment.md
+B to A,reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,cancel,1,0,0,0,0,BLOCKED,Environment.md
+B to A,network loss,1,0,0,0,0,BLOCKED,Environment.md
+B to A,lock,1,0,0,0,0,BLOCKED,Environment.md
+B to A,close app,1,0,0,0,0,BLOCKED,Environment.md
+B to A,low space,1,0,0,0,0,BLOCKED,Environment.md
+B to A,duplicate filename,1,0,0,0,0,BLOCKED,Environment.md

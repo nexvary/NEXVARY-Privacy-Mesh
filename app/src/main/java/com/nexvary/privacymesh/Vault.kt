@@ -26,7 +26,11 @@ data class State(
     val verifier: String = "",
     val gate: Gate = Gate(),
     val days: Int = 7,
-    internal val revision: String? = null
+    internal val revision: String? = null,
+    val idleMinutes: Int = 5,
+    val exportTime: Long = 0,
+    val exportBytes: Int = 0,
+    val peers: PeerTrust = PeerTrust()
 ) {
     override fun toString() = "State(redacted)"
 
@@ -38,7 +42,7 @@ data class State(
     /** No disk writes occur during parsing or preview. The caller commits after confirmation. */
     fun restored(snapshot: Snapshot): State {
         val incoming = Backup.validate(snapshot.copy(people = snapshot.people.toList()))
-        return copy(id = incoming.id, contacts = incoming.people)
+        return copy(id = incoming.id, contacts = incoming.people, peers = PeerTrust(blocked = peers.blocked))
     }
 
     fun check(pin: CharArray): Boolean {
@@ -93,6 +97,28 @@ class Vault internal constructor(context: Context, slot: Int) {
         } finally { pin.fill(0.toChar()) }
     }
 
+    internal fun changePin(expected: String?, current: CharArray, replacement: CharArray,
+                           active: () -> Boolean): Access = synchronized(lock) {
+        try {
+            check(expected != null && active())
+            val handle = key()
+            val old = readWith(handle)
+            check(old.revision == expected)
+            decide(old, System.currentTimeMillis(), { old.check(current) }) { next ->
+                if (next.gate.failures > 0) persist(next,handle)
+                else {
+                    val rotated = next.copy(salt = UUID.randomUUID().toString())
+                    val hash = rotated.hash(replacement)
+                    check(active())
+                    persist(rotated.copy(verifier = hash),handle)
+                }
+            }
+        } finally {
+            current.fill(0.toChar())
+            replacement.fill(0.toChar())
+        }
+    }
+
     fun create(pin: CharArray): State = try {
         synchronized(lock) { createLocked(pin) }
     } finally { pin.fill(0.toChar()) }
@@ -118,6 +144,8 @@ class Vault internal constructor(context: Context, slot: Int) {
             events = retained(state.events,System.currentTimeMillis(),state.days))
         validate(clean)
         val json = JSONObject().put("days",clean.days).put("id",clean.id).put("salt",clean.salt).put("hash",clean.verifier)
+            .put("trusted",JSONArray(clean.peers.trusted.toList())).put("blocked",JSONArray(clean.peers.blocked.toList()))
+            .put("idleMinutes",clean.idleMinutes).put("exportTime",clean.exportTime).put("exportBytes",clean.exportBytes)
             .put("people",JSONArray().apply {
                 clean.contacts.forEach { put(JSONArray().put(it.name).put(it.id).put(it.created).put(it.verified)) }
             }).put("failures",clean.gate.failures)
@@ -153,6 +181,8 @@ class Vault internal constructor(context: Context, slot: Int) {
         Backup.validate(Snapshot(state.id,state.contacts))
         require(state.days in setOf(7,30,90,365))
         require(state.salt.isNotEmpty())
+        require(state.idleMinutes in setOf(1,2,5))
+        require(state.exportTime >= 0 && state.exportBytes in 0..1048576)
         val checkBytes = Base64.getDecoder().decode(state.verifier)
         try { require(checkBytes.size == 32) } finally { checkBytes.fill(0) }
         require(state.gate.failures in 0..10 && state.gate.until >= 0)
@@ -178,8 +208,16 @@ class Vault internal constructor(context: Context, slot: Int) {
             Record(pair.getLong(0),Event.valueOf(pair.getString(1)))
         } }
         val days = if (json.has("days")) json.getInt("days") else 7
+        fun pins(name: String): Set<String> {
+            if (!json.has(name)) return emptySet()
+            val values = json.getJSONArray(name)
+            require(values.length() <= 32)
+            return List(values.length()) { values.getString(it) }.toSet()
+        }
         return State(json.getString("id"),contacts,retained(records,System.currentTimeMillis(),days),
             json.getString("salt"),json.getString("hash"),
-            Gate(json.getInt("failures"),json.getLong("until")),days,revision)
+            Gate(json.getInt("failures"),json.getLong("until")),days,revision,
+            json.optInt("idleMinutes",5),json.optLong("exportTime",0L),json.optInt("exportBytes",0),
+            PeerTrust(pins("trusted"),pins("blocked")))
     }
 }

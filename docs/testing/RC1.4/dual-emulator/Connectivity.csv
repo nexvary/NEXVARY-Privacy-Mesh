@@ -1,0 +1,37 @@
+Direction,Case,Target,Attempts,Successes,Failures,Unconfirmed attempts,Status,Evidence
+A to B,NSD,1,0,0,0,0,BLOCKED,Environment.md
+A to B,Wi-Fi Direct,1,0,0,0,0,BLOCKED,Environment.md
+A to B,Wi-Fi socket,1,0,0,0,0,BLOCKED,Environment.md
+A to B,pair,1,0,0,0,0,BLOCKED,Environment.md
+A to B,verify identity,1,0,0,0,0,BLOCKED,Environment.md
+A to B,accept,1,0,0,0,0,BLOCKED,Environment.md
+A to B,reject,1,0,0,0,0,BLOCKED,Environment.md
+A to B,disconnect,1,0,0,0,0,BLOCKED,Environment.md
+A to B,reconnect,1,0,0,0,0,BLOCKED,Environment.md
+A to B,revoke,1,0,0,0,0,BLOCKED,Environment.md
+A to B,re-pair,1,0,0,0,0,BLOCKED,Environment.md
+A to B,change identity,1,0,0,0,0,BLOCKED,Environment.md
+A to B,block,1,0,0,0,0,BLOCKED,Environment.md
+A to B,unblock,1,0,0,0,0,BLOCKED,Environment.md
+A to B,Tor,1,0,0,0,0,BLOCKED,Environment.md
+A to B,I2P,1,0,0,0,0,BLOCKED,Environment.md
+A to B,Hyphanet,1,0,0,0,0,BLOCKED,Environment.md
+A to B,ZeroNet,1,0,0,0,0,BLOCKED,Environment.md
+B to A,NSD,1,0,0,0,0,BLOCKED,Environment.md
+B to A,Wi-Fi Direct,1,0,0,0,0,BLOCKED,Environment.md
+B to A,Wi-Fi socket,1,0,0,0,0,BLOCKED,Environment.md
+B to A,pair,1,0,0,0,0,BLOCKED,Environment.md
+B to A,verify identity,1,0,0,0,0,BLOCKED,Environment.md
+B to A,accept,1,0,0,0,0,BLOCKED,Environment.md
+B to A,reject,1,0,0,0,0,BLOCKED,Environment.md
+B to A,disconnect,1,0,0,0,0,BLOCKED,Environment.md
+B to A,reconnect,1,0,0,0,0,BLOCKED,Environment.md
+B to A,revoke,1,0,0,0,0,BLOCKED,Environment.md
+B to A,re-pair,1,0,0,0,0,BLOCKED,Environment.md
+B to A,change identity,1,0,0,0,0,BLOCKED,Environment.md
+B to A,block,1,0,0,0,0,BLOCKED,Environment.md
+B to A,unblock,1,0,0,0,0,BLOCKED,Environment.md
+B to A,Tor,1,0,0,0,0,BLOCKED,Environment.md
+B to A,I2P,1,0,0,0,0,BLOCKED,Environment.md
+B to A,Hyphanet,1,0,0,0,0,BLOCKED,Environment.md
+B to A,ZeroNet,1,0,0,0,0,BLOCKED,Environment.md

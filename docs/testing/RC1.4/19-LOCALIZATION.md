@@ -1,0 +1,2 @@
+# Localization
+tools/ci.py compares non-empty English and Arabic resource keys and format placeholders. IDs and certificate inputs are LTR. Alias search removes combining marks and tatweel while preserving case-sensitive IDs. Seven directory tests passed including Arabic and English. Date formatting and text isolation in Android dialogs require native review. Browser Arabic RTL and English LTR checks are in 20.

@@ -1,0 +1,445 @@
+Test ID,Category,Feature,Environment,Device,Android API,Build,Expected Result,Actual Result,Status,Evidence,Notes,Retest Result
+T001,JVM,ambiguousData,JDK 17,None,N/A,39,Assertions hold,0.019 s,PASS,BackupTest.kt,,NOT RUN
+T002,JVM,wrongPassword,JDK 17,None,N/A,39,Assertions hold,0.21 s,PASS,BackupTest.kt,,NOT RUN
+T003,JVM,identity,JDK 17,None,N/A,39,Assertions hold,0.002 s,PASS,BackupTest.kt,,NOT RUN
+T004,JVM,roundTrip,JDK 17,None,N/A,39,Assertions hold,0.104 s,PASS,BackupTest.kt,,NOT RUN
+T005,JVM,actual102Export,JDK 17,None,N/A,39,Assertions hold,0.04 s,PASS,BackupTest.kt,,NOT RUN
+T006,JVM,damaged,JDK 17,None,N/A,39,Assertions hold,0.007 s,PASS,BackupTest.kt,,NOT RUN
+T007,JVM,timeoutsAndStaleSamplesFailClosed,JDK 17,None,N/A,39,Assertions hold,0.002 s,PASS,CircuitTest.kt,,NOT RUN
+T008,JVM,onlyBoundLoopbackAndEstablishedCircuitAreAccepted,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,CircuitTest.kt,,NOT RUN
+T009,JVM,stopAndServiceLossInvalidateOldSample,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,CircuitTest.kt,,NOT RUN
+T010,JVM,completePrintMatchesLegacyPrefix,JDK 17,None,N/A,39,Assertions hold,0.003 s,PASS,ContactDirectoryTest.kt,,NOT RUN
+T011,JVM,indexStressDoesNotRaiseStorageLimit,JDK 17,None,N/A,39,Assertions hold,0.269 s,PASS,ContactDirectoryTest.kt,,NOT RUN
+T012,JVM,searchNeverFoldsIdentifiers,JDK 17,None,N/A,39,Assertions hold,0.006 s,PASS,ContactDirectoryTest.kt,,NOT RUN
+T013,JVM,changingIdInvalidatesTrust,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,ContactDirectoryTest.kt,,NOT RUN
+T014,JVM,nameOrderAndNewestDiffer,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,ContactDirectoryTest.kt,,NOT RUN
+T015,JVM,rejectDuplicateSelfAndInvalidValues,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,ContactDirectoryTest.kt,,NOT RUN
+T016,JVM,refuseStaleSelectionsAndRemoveById,JDK 17,None,N/A,39,Assertions hold,0.012 s,PASS,ContactDirectoryTest.kt,,NOT RUN
+T017,JVM,doesNotRetainCookiesOrCacheContent,JDK 17,None,N/A,39,Assertions hold,0.816 s,PASS,ControlledTransportTest.kt,,NOT RUN
+T018,JVM,redirectAndRetryResponsesNeverTriggerSecondPost,JDK 17,None,N/A,39,Assertions hold,0.22 s,PASS,ControlledTransportTest.kt,,NOT RUN
+T019,JVM,localI2pUsesFixedProxyAndNoDirectRetry,JDK 17,None,N/A,39,Assertions hold,0.098 s,PASS,ControlledTransportTest.kt,,NOT RUN
+T020,JVM,rejectsOversizeReaderContentAndInvalidPayload,JDK 17,None,N/A,39,Assertions hold,0.099 s,PASS,ControlledTransportTest.kt,,NOT RUN
+T021,JVM,refusesWrongHostEvenWithLabTrust,JDK 17,None,N/A,39,Assertions hold,0.064 s,PASS,ControlledTransportTest.kt,,NOT RUN
+T022,JVM,routedTextAndBinaryPostAreDeliveredOnce,JDK 17,None,N/A,39,Assertions hold,0.234 s,PASS,ControlledTransportTest.kt,,NOT RUN
+T023,JVM,interruptionAndConcurrentRequestFailClosed,JDK 17,None,N/A,39,Assertions hold,0.058 s,PASS,ControlledTransportTest.kt,,NOT RUN
+T024,JVM,lossBeforeUploadDoesNotDeliverPayload,JDK 17,None,N/A,39,Assertions hold,0.055 s,PASS,ControlledTransportTest.kt,,NOT RUN
+T025,JVM,rejectsSelfSignedOriginWithDefaultTrust,JDK 17,None,N/A,39,Assertions hold,0.029 s,PASS,ControlledTransportTest.kt,,NOT RUN
+T026,JVM,authenticatedCorruptionAndOversizeInputAreRejected,JDK 17,None,N/A,39,Assertions hold,0.056 s,PASS,MigrationTest.kt,,NOT RUN
+T027,JVM,stateAndContactDebugStringsAreRedacted,JDK 17,None,N/A,39,Assertions hold,0.004 s,PASS,MigrationTest.kt,,NOT RUN
+T028,JVM,partialOrDuplicateContactListsAreRejectedAsAWhole,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,MigrationTest.kt,,NOT RUN
+T029,JVM,cancelPreviewAndFailedDecodeDoNotWrite,JDK 17,None,N/A,39,Assertions hold,0.154 s,PASS,MigrationTest.kt,,NOT RUN
+T030,JVM,qrPayloadAndAliasValidation,JDK 17,None,N/A,39,Assertions hold,0.004 s,PASS,MigrationTest.kt,,NOT RUN
+T031,JVM,referenceExportThenRestoreAndReexport,JDK 17,None,N/A,39,Assertions hold,0.07 s,PASS,MigrationTest.kt,,NOT RUN
+T032,JVM,singleOwnerAndWipeOnException,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,OpeningTest.kt,,NOT RUN
+T033,JVM,writeFailureNeverGrantsAccess,JDK 17,None,N/A,39,Assertions hold,0.002 s,PASS,OpeningTest.kt,,NOT RUN
+T034,JVM,twentyRoundTripsAndUnsupportedSizes,JDK 17,None,N/A,39,Assertions hold,0.992 s,PASS,OpeningTest.kt,,NOT RUN
+T035,JVM,pauseBeforeSchedulingDiscardsRequest,JDK 17,None,N/A,39,Assertions hold,0.002 s,PASS,OpeningTest.kt,,NOT RUN
+T036,JVM,asciiOnlyAndBounds,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,OpeningTest.kt,,NOT RUN
+T037,JVM,rejectAndSuccessPersistExactlyOnce,JDK 17,None,N/A,39,Assertions hold,0.003 s,PASS,OpeningTest.kt,,NOT RUN
+T038,JVM,existingVerifierAndMutableCredentials,JDK 17,None,N/A,39,Assertions hold,0.242 s,PASS,OpeningTest.kt,,NOT RUN
+T039,JVM,lockedCannotInvokeVerifierOrWriter,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,OpeningTest.kt,,NOT RUN
+T040,JVM,pathsAreNotBasenames,JDK 17,None,N/A,39,Assertions hold,0.786 s,PASS,PeerChannelTest.kt,,NOT RUN
+T041,JVM,binaryTransfersBothWaysThroughOneMiB,JDK 17,None,N/A,39,Assertions hold,0.308 s,PASS,PeerChannelTest.kt,,NOT RUN
+T042,JVM,oversizedPayloadRejectedBeforeConsent,JDK 17,None,N/A,39,Assertions hold,0.007 s,PASS,PeerChannelTest.kt,,NOT RUN
+T043,JVM,wrongPinAtEitherEndpointFailsBeforeConsent,JDK 17,None,N/A,39,Assertions hold,0.012 s,PASS,PeerChannelTest.kt,,NOT RUN
+T044,JVM,hundredMessagesPerCategoryEachWay,JDK 17,None,N/A,39,Assertions hold,4.265 s,PASS,PeerChannelTest.kt,,NOT RUN
+T045,JVM,refusedOffersNeverStored,JDK 17,None,N/A,39,Assertions hold,0.01 s,PASS,PeerChannelTest.kt,,NOT RUN
+T046,JVM,simultaneousLongMessages,JDK 17,None,N/A,39,Assertions hold,0.009 s,PASS,PeerChannelTest.kt,,NOT RUN
+T047,JVM,revocationAndBlocking,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,PeerTrustTest.kt,,NOT RUN
+T048,JVM,restoreDropsTrustButPreservesBlocks,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,PeerTrustTest.kt,,NOT RUN
+T049,JVM,rejectAmbiguousOrOversizeLists,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,PeerTrustTest.kt,,NOT RUN
+T050,JVM,invalidVersionsAndRewrites,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,PolicyTest.kt,,NOT RUN
+T051,JVM,invalidOrigins,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,PolicyTest.kt,,NOT RUN
+T052,JVM,unsafePaths,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,PolicyTest.kt,,NOT RUN
+T053,JVM,boundedHosts,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,PolicyTest.kt,,NOT RUN
+T054,JVM,purge,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,PolicyTest.kt,,NOT RUN
+T055,JVM,throttle,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,PolicyTest.kt,,NOT RUN
+T056,JVM,staleResultsCannotSurviveRouteChangeOrExpiry,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,PrivacyDiagnosticsTest.kt,,NOT RUN
+T057,JVM,httpIsNeverAcceptedAsProtocolEvidence,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,PrivacyDiagnosticsTest.kt,,NOT RUN
+T058,JVM,claimsRequireNetworkAndCircuit,JDK 17,None,N/A,39,Assertions hold,0.0 s,PASS,PrivacyDiagnosticsTest.kt,,NOT RUN
+T059,JVM,reportsContainOnlyAggregateAuditData,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,PrivacyDiagnosticsTest.kt,,NOT RUN
+T060,JVM,closedPort,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,ProbeTest.kt,,NOT RUN
+T061,JVM,httpOnly,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,ProbeTest.kt,,NOT RUN
+T062,JVM,wrongService,JDK 17,None,N/A,39,Assertions hold,0.002 s,PASS,ProbeTest.kt,,NOT RUN
+T063,JVM,slowService,JDK 17,None,N/A,39,Assertions hold,1.802 s,PASS,ProbeTest.kt,,NOT RUN
+T064,JVM,thirtyIndependentNxb1RestoresPerSupportedSize,JDK 17,None,N/A,39,Assertions hold,5.48 s,PASS,QualificationTest.kt,,NOT RUN
+T065,JVM,rejectedExtraRecordLeavesOriginalUnchanged,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,QualificationTest.kt,,NOT RUN
+T066,JVM,concurrentCancellationNeverMutatesOwnedInput,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,QualificationTest.kt,,NOT RUN
+T067,JVM,wrongProxy,JDK 17,None,N/A,39,Assertions hold,0.006 s,PASS,TransportTest.kt,,NOT RUN
+T068,JVM,lostRoute,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,TransportTest.kt,,NOT RUN
+T069,JVM,fixedProxy,JDK 17,None,N/A,39,Assertions hold,0.001 s,PASS,TransportTest.kt,,NOT RUN
+T070,JVM,interruptedStagingLeavesCommittedDataReadable,JDK 17,None,N/A,39,Assertions hold,0.005 s,PASS,VaultFileTest.kt,,NOT RUN
+T071,JVM,rejectCorruptionBeforeRename,JDK 17,None,N/A,39,Assertions hold,0.002 s,PASS,VaultFileTest.kt,,NOT RUN
+T072,JVM,interruptedFirstWriteOrLegacyBackupRequiresAuthentication,JDK 17,None,N/A,39,Assertions hold,0.003 s,PASS,VaultFileTest.kt,,NOT RUN
+T073,JVM,externalChangeDuringStagingCannotBeReplaced,JDK 17,None,N/A,39,Assertions hold,0.004 s,PASS,VaultFileTest.kt,,NOT RUN
+T074,JVM,existingCorruptFileIsNeverTreatedAsFresh,JDK 17,None,N/A,39,Assertions hold,0.005 s,PASS,VaultFileTest.kt,,NOT RUN
+T075,JVM,ambiguousLegacyFilesBlockReplacement,JDK 17,None,N/A,39,Assertions hold,0.002 s,PASS,VaultFileTest.kt,,NOT RUN
+T076,JVM,refusalBeforeWriteWhenSpaceIsInsufficient,JDK 17,None,N/A,39,Assertions hold,0.003 s,PASS,VaultFileTest.kt,,NOT RUN
+T077,JVM,reopenAfterCommitAndRejectStaleState,JDK 17,None,N/A,39,Assertions hold,0.002 s,PASS,VaultFileTest.kt,,NOT RUN
+T078,Python,tools/lab35_test.py,Linux,None,N/A,39,All tests pass,18/18,PASS,tools/lab35_test.py,,NOT RUN
+T079,Python,field-kit/test_qualification.py,Linux,None,N/A,39,All tests pass,24/24,PASS,field-kit/test_qualification.py,,NOT RUN
+T080,Python,tools/rc14/test_pair.py,Linux,None,N/A,39,All tests pass,5/5,PASS,tools/rc14/test_pair.py,,NOT RUN
+T081,Host,All build variants,Linux,None,N/A,39,All checks succeed,Verified,PASS,21-SIGNING-VERIFICATION.txt,,NOT RUN
+T082,Host,Lint,Linux,None,N/A,39,All checks succeed,Verified,PASS,22-DEPENDENCY-AUDIT.md,,PASS
+T083,Host,Runtime digests,Linux,None,N/A,39,All checks succeed,Verified,PASS,22-DEPENDENCY-AUDIT.md,,NOT RUN
+T084,Host,Repository checks,Linux,None,N/A,39,All checks succeed,Verified,PASS,16-SECURITY-REVIEW.md,,NOT RUN
+T085,Host,APK static checks,Linux,None,N/A,39,All checks succeed,Verified,PASS,21-SIGNING-VERIFICATION.txt,,NOT RUN
+T086,Host,Website static,Linux,None,N/A,39,All checks succeed,Verified,PASS,20-WEBSITE-QA.md,,NOT RUN
+T087,Host,Browser layouts,Linux,None,N/A,39,All checks succeed,Verified,PASS,20-WEBSITE-QA.md,,NOT RUN
+T088,Web,Arabic performance,Lighthouse mobile,None,N/A,39,>=95,75,FAIL,20-WEBSITE-QA.md,Later same CSS scored 100,PASS
+T089,Web,English performance,Lighthouse mobile,None,N/A,39,>=95,97,PASS,20-WEBSITE-QA.md,Later same CSS scored 100,PASS
+T090,Android,Instrumentation and UI,Android,None,26,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T091,Android,Instrumentation and UI,Android,None,28,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T092,Android,Instrumentation and UI,Android,None,29,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T093,Android,Instrumentation and UI,Android,None,30,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T094,Android,Instrumentation and UI,Android,None,31,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T095,Android,Instrumentation and UI,Android,None,33,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T096,Android,Instrumentation and UI,Android,None,34,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T097,Android,Instrumentation and UI,Android,None,35,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T098,Android,Instrumentation and UI,Android,None,36,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T099,Android,Instrumentation and UI,Android,None,37,39,Pass on supported ABIs,No target,BLOCKED,08-ANDROID-MATRIX.csv,,NOT RUN
+T100,Upgrade,35 → 39,Isolated guest,None,N/A,39,"Preserve identity, data and settings",No authorized signed target,BLOCKED,12-UPGRADE-VERIFICATION.md,,NOT RUN
+T101,Upgrade,36 → 39,Isolated guest,None,N/A,39,"Preserve identity, data and settings",No authorized signed target,BLOCKED,12-UPGRADE-VERIFICATION.md,,NOT RUN
+T102,Upgrade,37 → 39,Isolated guest,None,N/A,39,"Preserve identity, data and settings",No authorized signed target,BLOCKED,12-UPGRADE-VERIFICATION.md,,NOT RUN
+T103,Upgrade,38 → 39,Isolated guest,None,N/A,39,"Preserve identity, data and settings",No authorized signed target,BLOCKED,12-UPGRADE-VERIFICATION.md,,NOT RUN
+T104,Upgrade,35 → 36 → 37 → 38 → 39,Isolated guest,None,N/A,39,"Preserve identity, data and settings",No authorized signed target,BLOCKED,12-UPGRADE-VERIFICATION.md,,NOT RUN
+T105,Upgrade,1.0.2 migration,Isolated guest,None,N/A,39,"Preserve identity, data and settings",No authorized signed target,BLOCKED,12-UPGRADE-VERIFICATION.md,,NOT RUN
+T106,Qualification,100 cold starts,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T107,Qualification,100 warm starts,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T108,Qualification,100 background changes,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T109,Qualification,100 lock cycles,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T110,Qualification,100 recreations,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T111,Qualification,100 rotations,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T112,Qualification,50 language changes,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T113,Qualification,50 theme changes,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T114,Qualification,50 network changes,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T115,Qualification,30 device restores,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T116,Qualification,2h continuous,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T117,Qualification,low memory,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T118,Qualification,low storage,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T119,Qualification,airplane mode,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T120,Qualification,Wi-Fi loss,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T121,Qualification,mobile switch,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T122,Qualification,screen off,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T123,Qualification,device lock,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T124,Qualification,process death,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T125,Qualification,interrupted transfer,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T126,Qualification,permission revocation,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T127,Qualification,restart,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T128,Qualification,TalkBack,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T129,Qualification,font 100/130/150/200%,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T130,Qualification,orientation and gestures,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T131,Qualification,DNS IPv4 IPv6 WebRTC,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T132,Qualification,Tor,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T133,Qualification,I2P,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T134,Qualification,Hyphanet,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T135,Qualification,ZeroNet,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T136,Qualification,original signer,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T137,Qualification,physical A to B,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T138,Qualification,physical B to A,Android,None,N/A,39,Complete without integrity or safety failure,Unavailable,BLOCKED,23-KNOWN-ISSUES.md,,NOT RUN
+T139,Dual lab,NSD,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T140,Dual lab,Wi-Fi Direct,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T141,Dual lab,Wi-Fi socket,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T142,Dual lab,pair,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T143,Dual lab,verify identity,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T144,Dual lab,accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T145,Dual lab,reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T146,Dual lab,disconnect,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T147,Dual lab,reconnect,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T148,Dual lab,revoke,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T149,Dual lab,re-pair,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T150,Dual lab,change identity,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T151,Dual lab,block,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T152,Dual lab,unblock,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T153,Dual lab,Tor,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T154,Dual lab,I2P,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T155,Dual lab,Hyphanet,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T156,Dual lab,ZeroNet,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T157,Dual lab,NSD,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T158,Dual lab,Wi-Fi Direct,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T159,Dual lab,Wi-Fi socket,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T160,Dual lab,pair,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T161,Dual lab,verify identity,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T162,Dual lab,accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T163,Dual lab,reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T164,Dual lab,disconnect,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T165,Dual lab,reconnect,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T166,Dual lab,revoke,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T167,Dual lab,re-pair,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T168,Dual lab,change identity,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T169,Dual lab,block,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T170,Dual lab,unblock,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T171,Dual lab,Tor,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T172,Dual lab,I2P,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T173,Dual lab,Hyphanet,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T174,Dual lab,ZeroNet,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Connectivity.csv,,NOT RUN
+T175,Dual lab,TXT 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T176,Dual lab,PDF 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T177,Dual lab,PNG 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T178,Dual lab,JPG 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T179,Dual lab,ZIP 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T180,Dual lab,binary 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T181,Dual lab,TXT 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T182,Dual lab,PDF 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T183,Dual lab,PNG 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T184,Dual lab,JPG 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T185,Dual lab,ZIP 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T186,Dual lab,binary 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T187,Dual lab,TXT 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T188,Dual lab,PDF 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T189,Dual lab,PNG 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T190,Dual lab,JPG 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T191,Dual lab,ZIP 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T192,Dual lab,binary 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T193,Dual lab,TXT 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T194,Dual lab,PDF 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T195,Dual lab,PNG 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T196,Dual lab,JPG 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T197,Dual lab,ZIP 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T198,Dual lab,binary 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T199,Dual lab,TXT 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T200,Dual lab,PDF 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T201,Dual lab,PNG 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T202,Dual lab,JPG 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T203,Dual lab,ZIP 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T204,Dual lab,binary 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T205,Dual lab,TXT 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T206,Dual lab,PDF 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T207,Dual lab,PNG 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T208,Dual lab,JPG 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T209,Dual lab,ZIP 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T210,Dual lab,binary 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T211,Dual lab,TXT 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T212,Dual lab,PDF 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T213,Dual lab,PNG 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T214,Dual lab,JPG 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T215,Dual lab,ZIP 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T216,Dual lab,binary 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T217,Dual lab,TXT 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T218,Dual lab,PDF 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T219,Dual lab,PNG 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T220,Dual lab,JPG 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T221,Dual lab,ZIP 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T222,Dual lab,binary 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T223,Dual lab,TXT 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T224,Dual lab,PDF 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T225,Dual lab,PNG 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T226,Dual lab,JPG 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T227,Dual lab,ZIP 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T228,Dual lab,binary 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T229,Dual lab,TXT 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T230,Dual lab,PDF 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T231,Dual lab,PNG 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T232,Dual lab,JPG 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T233,Dual lab,ZIP 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T234,Dual lab,binary 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T235,Dual lab,TXT 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T236,Dual lab,PDF 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T237,Dual lab,PNG 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T238,Dual lab,JPG 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T239,Dual lab,ZIP 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T240,Dual lab,binary 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T241,Dual lab,TXT 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T242,Dual lab,PDF 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T243,Dual lab,PNG 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T244,Dual lab,JPG 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T245,Dual lab,ZIP 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T246,Dual lab,binary 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T247,Dual lab,TXT 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T248,Dual lab,PDF 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T249,Dual lab,PNG 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T250,Dual lab,JPG 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T251,Dual lab,ZIP 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T252,Dual lab,binary 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T253,Dual lab,TXT 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T254,Dual lab,PDF 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T255,Dual lab,PNG 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T256,Dual lab,JPG 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T257,Dual lab,ZIP 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T258,Dual lab,binary 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T259,Dual lab,TXT 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T260,Dual lab,PDF 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T261,Dual lab,PNG 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T262,Dual lab,JPG 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T263,Dual lab,ZIP 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T264,Dual lab,binary 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T265,Dual lab,TXT 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T266,Dual lab,PDF 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T267,Dual lab,PNG 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T268,Dual lab,JPG 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T269,Dual lab,ZIP 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T270,Dual lab,binary 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T271,Dual lab,TXT 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T272,Dual lab,PDF 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T273,Dual lab,PNG 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T274,Dual lab,JPG 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T275,Dual lab,ZIP 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T276,Dual lab,binary 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T277,Dual lab,TXT 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T278,Dual lab,PDF 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T279,Dual lab,PNG 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T280,Dual lab,JPG 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T281,Dual lab,ZIP 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T282,Dual lab,binary 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T283,Dual lab,reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T284,Dual lab,cancel,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T285,Dual lab,network loss,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T286,Dual lab,lock,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T287,Dual lab,close app,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T288,Dual lab,low space,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T289,Dual lab,duplicate filename,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T290,Dual lab,reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T291,Dual lab,cancel,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T292,Dual lab,network loss,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T293,Dual lab,lock,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T294,Dual lab,close app,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T295,Dual lab,low space,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T296,Dual lab,duplicate filename,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/File-Transfers.csv,,NOT RUN
+T297,Dual lab,SHA-256 or verify no output · TXT 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T298,Dual lab,SHA-256 or verify no output · PDF 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T299,Dual lab,SHA-256 or verify no output · PNG 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T300,Dual lab,SHA-256 or verify no output · JPG 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T301,Dual lab,SHA-256 or verify no output · ZIP 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T302,Dual lab,SHA-256 or verify no output · binary 1 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T303,Dual lab,SHA-256 or verify no output · TXT 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T304,Dual lab,SHA-256 or verify no output · PDF 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T305,Dual lab,SHA-256 or verify no output · PNG 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T306,Dual lab,SHA-256 or verify no output · JPG 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T307,Dual lab,SHA-256 or verify no output · ZIP 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T308,Dual lab,SHA-256 or verify no output · binary 10 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T309,Dual lab,SHA-256 or verify no output · TXT 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T310,Dual lab,SHA-256 or verify no output · PDF 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T311,Dual lab,SHA-256 or verify no output · PNG 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T312,Dual lab,SHA-256 or verify no output · JPG 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T313,Dual lab,SHA-256 or verify no output · ZIP 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T314,Dual lab,SHA-256 or verify no output · binary 100 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T315,Dual lab,SHA-256 or verify no output · TXT 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T316,Dual lab,SHA-256 or verify no output · PDF 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T317,Dual lab,SHA-256 or verify no output · PNG 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T318,Dual lab,SHA-256 or verify no output · JPG 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T319,Dual lab,SHA-256 or verify no output · ZIP 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T320,Dual lab,SHA-256 or verify no output · binary 500 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T321,Dual lab,SHA-256 or verify no output · TXT 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T322,Dual lab,SHA-256 or verify no output · PDF 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T323,Dual lab,SHA-256 or verify no output · PNG 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T324,Dual lab,SHA-256 or verify no output · JPG 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T325,Dual lab,SHA-256 or verify no output · ZIP 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T326,Dual lab,SHA-256 or verify no output · binary 1024 KiB accept,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T327,Dual lab,SHA-256 or verify no output · TXT 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T328,Dual lab,SHA-256 or verify no output · PDF 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T329,Dual lab,SHA-256 or verify no output · PNG 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T330,Dual lab,SHA-256 or verify no output · JPG 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T331,Dual lab,SHA-256 or verify no output · ZIP 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T332,Dual lab,SHA-256 or verify no output · binary 5120 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T333,Dual lab,SHA-256 or verify no output · TXT 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T334,Dual lab,SHA-256 or verify no output · PDF 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T335,Dual lab,SHA-256 or verify no output · PNG 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T336,Dual lab,SHA-256 or verify no output · JPG 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T337,Dual lab,SHA-256 or verify no output · ZIP 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T338,Dual lab,SHA-256 or verify no output · binary 10240 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T339,Dual lab,SHA-256 or verify no output · TXT 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T340,Dual lab,SHA-256 or verify no output · PDF 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T341,Dual lab,SHA-256 or verify no output · PNG 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T342,Dual lab,SHA-256 or verify no output · JPG 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T343,Dual lab,SHA-256 or verify no output · ZIP 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T344,Dual lab,SHA-256 or verify no output · binary 51200 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T345,Dual lab,SHA-256 or verify no output · TXT 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T346,Dual lab,SHA-256 or verify no output · PDF 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T347,Dual lab,SHA-256 or verify no output · PNG 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T348,Dual lab,SHA-256 or verify no output · JPG 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T349,Dual lab,SHA-256 or verify no output · ZIP 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T350,Dual lab,SHA-256 or verify no output · binary 102400 KiB reject,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T351,Dual lab,SHA-256 or verify no output · TXT 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T352,Dual lab,SHA-256 or verify no output · PDF 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T353,Dual lab,SHA-256 or verify no output · PNG 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T354,Dual lab,SHA-256 or verify no output · JPG 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T355,Dual lab,SHA-256 or verify no output · ZIP 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T356,Dual lab,SHA-256 or verify no output · binary 1 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T357,Dual lab,SHA-256 or verify no output · TXT 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T358,Dual lab,SHA-256 or verify no output · PDF 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T359,Dual lab,SHA-256 or verify no output · PNG 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T360,Dual lab,SHA-256 or verify no output · JPG 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T361,Dual lab,SHA-256 or verify no output · ZIP 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T362,Dual lab,SHA-256 or verify no output · binary 10 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T363,Dual lab,SHA-256 or verify no output · TXT 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T364,Dual lab,SHA-256 or verify no output · PDF 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T365,Dual lab,SHA-256 or verify no output · PNG 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T366,Dual lab,SHA-256 or verify no output · JPG 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T367,Dual lab,SHA-256 or verify no output · ZIP 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T368,Dual lab,SHA-256 or verify no output · binary 100 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T369,Dual lab,SHA-256 or verify no output · TXT 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T370,Dual lab,SHA-256 or verify no output · PDF 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T371,Dual lab,SHA-256 or verify no output · PNG 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T372,Dual lab,SHA-256 or verify no output · JPG 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T373,Dual lab,SHA-256 or verify no output · ZIP 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T374,Dual lab,SHA-256 or verify no output · binary 500 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T375,Dual lab,SHA-256 or verify no output · TXT 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T376,Dual lab,SHA-256 or verify no output · PDF 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T377,Dual lab,SHA-256 or verify no output · PNG 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T378,Dual lab,SHA-256 or verify no output · JPG 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T379,Dual lab,SHA-256 or verify no output · ZIP 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T380,Dual lab,SHA-256 or verify no output · binary 1024 KiB accept,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T381,Dual lab,SHA-256 or verify no output · TXT 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T382,Dual lab,SHA-256 or verify no output · PDF 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T383,Dual lab,SHA-256 or verify no output · PNG 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T384,Dual lab,SHA-256 or verify no output · JPG 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T385,Dual lab,SHA-256 or verify no output · ZIP 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T386,Dual lab,SHA-256 or verify no output · binary 5120 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T387,Dual lab,SHA-256 or verify no output · TXT 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T388,Dual lab,SHA-256 or verify no output · PDF 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T389,Dual lab,SHA-256 or verify no output · PNG 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T390,Dual lab,SHA-256 or verify no output · JPG 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T391,Dual lab,SHA-256 or verify no output · ZIP 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T392,Dual lab,SHA-256 or verify no output · binary 10240 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T393,Dual lab,SHA-256 or verify no output · TXT 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T394,Dual lab,SHA-256 or verify no output · PDF 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T395,Dual lab,SHA-256 or verify no output · PNG 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T396,Dual lab,SHA-256 or verify no output · JPG 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T397,Dual lab,SHA-256 or verify no output · ZIP 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T398,Dual lab,SHA-256 or verify no output · binary 51200 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T399,Dual lab,SHA-256 or verify no output · TXT 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T400,Dual lab,SHA-256 or verify no output · PDF 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T401,Dual lab,SHA-256 or verify no output · PNG 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T402,Dual lab,SHA-256 or verify no output · JPG 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T403,Dual lab,SHA-256 or verify no output · ZIP 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T404,Dual lab,SHA-256 or verify no output · binary 102400 KiB reject,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Integrity-Verification.csv,,NOT RUN
+T405,Dual lab,Arabic,Emulator pair,A to B,35/36,39,100,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T406,Dual lab,English,Emulator pair,A to B,35/36,39,100,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T407,Dual lab,mixed,Emulator pair,A to B,35/36,39,100,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T408,Dual lab,Unicode emoji,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T409,Dual lab,long,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T410,Dual lab,burst,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T411,Dual lab,simultaneous,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T412,Dual lab,unauthorized,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T413,Dual lab,loss and duplicates,Emulator pair,A to B,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T414,Dual lab,Arabic,Emulator pair,B to A,35/36,39,100,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T415,Dual lab,English,Emulator pair,B to A,35/36,39,100,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T416,Dual lab,mixed,Emulator pair,B to A,35/36,39,100,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T417,Dual lab,Unicode emoji,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T418,Dual lab,long,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T419,Dual lab,burst,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T420,Dual lab,simultaneous,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T421,Dual lab,unauthorized,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T422,Dual lab,loss and duplicates,Emulator pair,B to A,35/36,39,1,0 attempts,BLOCKED,dual-emulator/Messaging.csv,,NOT RUN
+T423,Dual lab,CPU,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Performance.csv,,NOT RUN
+T424,Dual lab,RAM,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Performance.csv,,NOT RUN
+T425,Dual lab,PSS,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Performance.csv,,NOT RUN
+T426,Dual lab,threads,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Performance.csv,,NOT RUN
+T427,Dual lab,network,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Performance.csv,,NOT RUN
+T428,Dual lab,message,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T429,Dual lab,file,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T430,Dual lab,locale,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T431,Dual lab,theme,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T432,Dual lab,lock,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T433,Dual lab,network,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T434,Dual lab,background,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T435,Dual lab,recreate,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T436,Dual lab,ANR,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T437,Dual lab,crash,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T438,Dual lab,failed transfers,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T439,Dual lab,duplicates,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T440,Dual lab,data integrity,Emulator pair,Both,35/36,39,120 continuous minutes,0 attempts,BLOCKED,dual-emulator/Stability.csv,,NOT RUN
+T441,External,GitHub Actions,Separate environment,None,N/A,39,Verified execution,No evidence,NOT RUN,23-KNOWN-ISSUES.md,,NOT RUN
+T442,External,PowerShell execution,Separate environment,None,N/A,39,Verified execution,No evidence,NOT RUN,23-KNOWN-ISSUES.md,,NOT RUN
+T443,External,Independent security review,Separate environment,None,N/A,39,Verified execution,No evidence,NOT RUN,23-KNOWN-ISSUES.md,,NOT RUN
+T444,External,Branded Chrome,Separate environment,None,N/A,39,Verified execution,No evidence,NOT RUN,23-KNOWN-ISSUES.md,,NOT RUN

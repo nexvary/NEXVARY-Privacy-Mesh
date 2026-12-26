@@ -1,9 +1,9 @@
 ﻿ID,Check,Status,Attempts,Confirmed,Value,Unit,Redacted evidence
 PhoneOne-1,"Verify package, certificate and protected backup before upgrade",NOT RUN,,,,,
-PhoneOne-2,Upgrade RC1.2 with owner consent,NOT RUN,,,,,
+PhoneOne-2,Upgrade previous signed Internal build with owner consent,NOT RUN,,,,,
 PhoneOne-3,Compare UID and first install time locally,NOT RUN,,,,,
 PhoneOne-4,Confirm old data and preferences,NOT RUN,,,,,
-PhoneOne-5,Cold / warm / hot x50,NOT RUN,,,,,
+PhoneOne-5,Cold / warm / hot x100,NOT RUN,,,,,
 PhoneOne-6,Create only on a fresh isolated profile,NOT RUN,,,,,
 PhoneOne-7,Unlock and lock x200,NOT RUN,,,,,
 PhoneOne-8,Reject wrong input x50,NOT RUN,,,,,
