@@ -58,7 +58,7 @@ def preflight(root, candidate, pin):
     sdk = tools(root)
     verify_candidate(sdk.inspect(candidate))
     badging = run(sdk.aapt, "dump", "badging", candidate)
-    require("targetSdkVersion:'35'" in badging.splitlines(), "unexpected_target_sdk")
+    require("targetSdkVersion:'37'" in badging.splitlines(), "unexpected_target_sdk")
     run(sdk.aapt.parent / "zipalign", "-c", "-P", "16", "4", candidate)
     emulator = root / "emulator/emulator"
     version((emulator.parent / "source.properties").read_text())

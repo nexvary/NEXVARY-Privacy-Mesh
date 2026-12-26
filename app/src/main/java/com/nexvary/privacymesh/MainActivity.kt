@@ -608,7 +608,7 @@ class MainActivity : Activity() {
             1 -> networks()
             2 -> {
                 status = say(S.status)
-                if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen() } }
+                if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen(requestAccess = true) } }
                 request(true)
                 identity(record)
                 refresh()
@@ -864,8 +864,20 @@ class MainActivity : Activity() {
         monitor.execute { active.close() }
     }
 
-    private fun peerScreen(destination: Uri? = null, outgoing: ByteArray? = null) {
-        if (BuildConfig.BUILD_TYPE == "release" || state == null) return
+    private fun peerScreen(destination: Uri? = null, outgoing: ByteArray? = null, requestAccess: Boolean = false) {
+        if (BuildConfig.BUILD_TYPE == "release" || state == null || !foreground) {
+            outgoing?.fill(0)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            outgoing?.fill(0)
+            show(2)
+            toast(S.peer_permission)
+            // Permission UI may lock the vault. Never resume a previous transfer on grant.
+            if (requestAccess) requestPermissions(arrayOf(android.Manifest.permission.ACCESS_LOCAL_NETWORK), 37)
+            return
+        }
         canvas()
         peerPayload = outgoing
         progress(S.wait_label)

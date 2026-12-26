@@ -20,4 +20,5 @@
     <string name="peer_block">حظر الشهادة المدخلة</string>
     <string name="peer_remove">نسيان الشهادة المدخلة</string>
     <string name="peer_remember">حفظ الشهادة المتحققة للاختيار لاحقًا</string>
+    <string name="peer_permission">يلزم إذن الشبكة المحلية للتبادل عبر Wi-Fi. بعد السماح، افتح الخزنة واختر التبادل مجددًا.</string>
 </resources>

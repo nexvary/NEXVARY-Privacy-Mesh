@@ -134,12 +134,12 @@
       "type": "library",
       "group": "com.google.zxing",
       "name": "core",
-      "version": "3.5.3",
-      "purl": "pkg:maven/com.google.zxing/core@3.5.3",
+      "version": "3.6.0",
+      "purl": "pkg:maven/com.google.zxing/core@3.6.0",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82"
+          "content": "79f35eddfe9d72b3a0c84324a712d6fd4c14263e34cff15cb2ab1f3fad6e5392"
         }
       ],
       "licenses": [

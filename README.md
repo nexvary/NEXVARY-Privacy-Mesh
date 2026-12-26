@@ -11,7 +11,7 @@
 > **Internal Release Candidate · 1.1.0-RC1.4**
 > Public Download Coming Soon
 >
-> Android 8+ · API 26 minimum · Target 35. Build 39 is pending qualification. No public APK, date, size or checksum has been approved.
+> Android 8+ · API 26 minimum · Target 37. Build 39 is pending qualification. No public APK, date, size or checksum has been approved.
 >
 > [Verification](SIGNING.md) · [Release notes](docs/release/1.1.0-RC1.4-EN.md)
 

@@ -4,13 +4,14 @@ plugins {
 android {
     buildFeatures { resValues = true; buildConfig = true }
     namespace 'com.nexvary.privacymesh'
+    bundle { language { enableSplit = false } }
     sourceSets { androidTest { assets.srcDir 'src/test/resources' } }
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion '37.0.0'
     defaultConfig {
         applicationId 'com.nexvary.privacymesh'
         minSdk 26
-        targetSdk 35
+        targetSdk 37
         versionCode 39
         versionName "1.1.0-RC1.4"
         testInstrumentationRunner "com.nexvary.privacymesh.LabRunner"

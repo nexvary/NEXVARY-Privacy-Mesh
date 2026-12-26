@@ -3,6 +3,7 @@ package com.nexvary.privacymesh
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.net.Socket
+import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.Principal
 import java.security.PrivateKey
@@ -30,17 +31,34 @@ internal object PeerChannel {
             override fun getPrivateKey(alias: String) = key.takeIf { alias == "peer" }
             override fun getCertificateChain(alias: String) = arrayOf(certificate).takeIf { alias == "peer" }
         }
-        val trust = object : X509TrustManager {
-            override fun getAcceptedIssuers() = emptyArray<X509Certificate>()
-            private fun verify(chain: Array<out X509Certificate>) {
-                val leaf = chain.firstOrNull() ?: throw CertificateException()
-                leaf.checkValidity()
-                if (!expected.equals(fingerprint(leaf),true)) throw CertificateException()
-            }
-            override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String) = verify(chain)
-            override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String) = verify(chain)
-        }
+        val trust = PinnedPeerTrust(expected)
         return SSLContext.getInstance("TLS").apply { init(arrayOf(keys),arrayOf(trust),null) }
+    }
+
+    // Peers exchange fingerprints, not CA certificates. Never fall back to public roots.
+    // Only an exact, current installation leaf can enter the platform trust store.
+    private class PinnedPeerTrust(private val expected: String) : X509TrustManager {
+        override fun getAcceptedIssuers() = emptyArray<X509Certificate>()
+
+        private fun platform(chain: Array<out X509Certificate>, authType: String): X509TrustManager {
+            if (authType.isBlank()) throw CertificateException("Missing peer authentication type")
+            val leaf = chain.singleOrNull() ?: throw CertificateException("Expected one installation certificate")
+            leaf.checkValidity()
+            if (!expected.equals(fingerprint(leaf),true)) throw CertificateException("Peer certificate mismatch")
+            val anchors = KeyStore.getInstance(KeyStore.getDefaultType()).apply {
+                load(null, null)
+                setCertificateEntry("peer", leaf)
+            }
+            val factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+            factory.init(anchors)
+            return factory.trustManagers.filterIsInstance<X509TrustManager>().single()
+        }
+
+        override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String) =
+            platform(chain,authType).checkClientTrusted(chain,authType)
+
+        override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String) =
+            platform(chain,authType).checkServerTrusted(chain,authType)
     }
 
     private fun validate(name: String, size: Int) {

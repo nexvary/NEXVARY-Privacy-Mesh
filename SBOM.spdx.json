@@ -163,23 +163,23 @@
     {
       "SPDXID": "SPDXRef-core",
       "name": "com.google.zxing:core",
-      "downloadLocation": "https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar",
+      "downloadLocation": "https://repo.maven.apache.org/maven2/com/google/zxing/core/3.6.0/core-3.6.0.jar",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "3.5.3",
+      "versionInfo": "3.6.0",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82"
+          "checksumValue": "79f35eddfe9d72b3a0c84324a712d6fd4c14263e34cff15cb2ab1f3fad6e5392"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:maven/com.google.zxing/core@3.5.3"
+          "referenceLocator": "pkg:maven/com.google.zxing/core@3.6.0"
         }
       ]
     },
@@ -301,23 +301,23 @@
     {
       "SPDXID": "SPDXRef-gradle",
       "name": "com.android.tools.build:gradle",
-      "downloadLocation": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.2.1/gradle-9.2.1.jar",
+      "downloadLocation": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.5.3/gradle-9.5.3.jar",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "9.2.1",
+      "versionInfo": "9.5.3",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "582e85078b60eb80669223b34b58200ba034654b2edb1cf9621e62fde7dfc0a3"
+          "checksumValue": "1fe359f8e9cd9dcd8d54c4f6547e43a24cf3a968064e34755a472c4eb410adcd"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:maven/com.android.tools.build/gradle@9.2.1"
+          "referenceLocator": "pkg:maven/com.android.tools.build/gradle@9.5.3"
         }
       ]
     },
@@ -347,32 +347,32 @@
     {
       "SPDXID": "SPDXRef-wrapper",
       "name": "Gradle Wrapper",
-      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.4.1-wrapper.jar",
+      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.6.0-wrapper.jar",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "9.4.1",
+      "versionInfo": "9.6.0",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c"
+          "checksumValue": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7"
         }
       ]
     },
     {
       "SPDXID": "SPDXRef-gradle-bin",
       "name": "Gradle distribution",
-      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+      "downloadLocation": "https://services.gradle.org/distributions/gradle-9.6.0-bin.zip",
       "licenseDeclared": "Apache-2.0",
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "9.4.1",
+      "versionInfo": "9.6.0",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb"
+          "checksumValue": "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01"
         }
       ]
     },

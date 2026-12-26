@@ -12,6 +12,13 @@ from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 WRAPPER = {
+    "gradlew": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+    "gradlew.bat": "59328c7a17f673b1a63040bfb380a0c749e5d6df3406f7f18641060314cd9aa1",
+    "gradle/wrapper/gradle-wrapper.jar": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7",
+    "gradle/wrapper/gradle-wrapper.properties": "c629b14195c2b627ef184fba4416f5dfce6f69c8b088230965bf3f77b8a1a7b4"
+}
+# Only for scanning prior commits. Working copies must match the current wrapper.
+HISTORICAL_WRAPPER = {
     "gradlew": "aed171fb114f82e6eaea4970a245a200e0582a7dcc8ec0891ca41b6e4a62b754",
     "gradlew.bat": "fedad02c18e266ec094995a5751b7fe1eb6e74f66bf75db64fae2e50eb22c234",
     "gradle/wrapper/gradle-wrapper.jar": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c",
@@ -42,9 +49,9 @@ def command(*argv):
     return subprocess.check_output(argv, cwd=ROOT)
 
 
-def inspect(path, blob):
+def inspect(path, blob, *, historical=False):
     if path in WRAPPER:
-        check(digest(blob) == WRAPPER[path], "Wrapper mismatch: " + path)
+        check(digest(blob) == WRAPPER[path] or (historical and digest(blob) == HISTORICAL_WRAPPER.get(path)), "Wrapper mismatch: " + path)
         return
     if path == FIXTURE:
         check(digest(blob) == "8422029c09d4746d945d99c7410b5622fb1f2f9f323256e73604ca2ac27c3973",
@@ -69,7 +76,7 @@ def history():
             mode, obj, oid = info.split()
             check(obj == b"blob" and mode in {b"100644", b"100755"}, "Unexpected Git object")
             if (oid, name) not in seen:
-                inspect(name.decode(), command("git", "cat-file", "blob", oid))
+                inspect(name.decode(), command("git", "cat-file", "blob", oid), historical=True)
                 seen.add((oid, name))
     print(f"Inspected {len(commits)} commits and {len(seen)} path/blob pairs")
 
@@ -168,6 +175,18 @@ def source():
 
 
 def apk(path):
+    badging = command("aapt2", "dump", "badging", path).decode()
+    package = re.search(r"^package: name='([^']+)'", badging, re.M)
+    base = "com.nexvary.privacymesh"
+    check(package and package[1] in {base, base + ".debug", base + ".internal", base + ".capture"},
+          "Unexpected Mesh package")
+    check("targetSdkVersion:'37'" in badging.splitlines(), "Unexpected target SDK")
+    expected = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}
+    if package[1] != base:
+        expected.add("android.permission.ACCESS_LOCAL_NETWORK")
+    declared = set(re.findall(r"^uses-permission(?:-sdk-\d+)?: name='([^']+)'", badging, re.M))
+    check(declared == expected, "Unexpected permission inventory for " + package[1])
+    print("Verified target and permissions for " + package[1])
     packages = manifests()
     command("zipalign", "-c", "-P", "16", "4", path)
     with zipfile.ZipFile(path) as z:

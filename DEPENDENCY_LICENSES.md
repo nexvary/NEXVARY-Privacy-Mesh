@@ -11,7 +11,7 @@ Each row carries **PERMISSIVE LICENSE** and **ATTRIBUTION REQUIRED** for the ind
 | info.guardianproject:tor-android | 0.4.9.18.1 | BSD-3-Clause | Service, native code and tables. LEGAL REVIEW REQUIRED |
 | com.squareup.okhttp3:okhttp | 4.12.0 | Apache-2.0 | HTTP client |
 | com.squareup.okio:okio-jvm | 3.6.0 | Apache-2.0 | Buffered I/O |
-| com.google.zxing:core | 3.5.3 | Apache-2.0 | QR processing |
+| com.google.zxing:core | 3.6.0 | Apache-2.0 | QR processing |
 | org.jetbrains.kotlin:kotlin-stdlib | 2.2.10 | Apache-2.0 | Kotlin runtime |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk7 | 1.9.10 | Apache-2.0 | Compatibility |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk8 | 1.9.10 | Apache-2.0 | Compatibility |
@@ -36,6 +36,6 @@ The Android platform supplies fonts, system controls and platform network servic
 
 ## Tests and selected tools
 
-JUnit 4.13.2 is EPL-1.0, **SOURCE OBLIGATIONS** if distributed. Preserve its license and provide access to corresponding source for any covered redistribution. Hamcrest Core 1.3 uses BSD-3-Clause. Neither belongs in the app. Gradle 9.4.1 including the wrapper, Android Gradle Plugin 9.2.1 and Kotlin compiler 2.2.10 are Apache-2.0, **PERMISSIVE LICENSE** with **ATTRIBUTION REQUIRED**. The wrapper is included in source. The distribution, compiler, JDK, Android SDK, runner images, emulator, build-tool transitives and development host are not shipped with the app. The SBOM inventories selected tools only. Review their separate terms before bundling any toolchain.
+JUnit 4.13.2 is EPL-1.0, **SOURCE OBLIGATIONS** if distributed. Preserve its license and provide access to corresponding source for any covered redistribution. Hamcrest Core 1.3 uses BSD-3-Clause. Neither belongs in the app. Gradle 9.6.0 including the wrapper, Android Gradle Plugin 9.5.3 and Kotlin compiler 2.2.10 are Apache-2.0, **PERMISSIVE LICENSE** with **ATTRIBUTION REQUIRED**. The wrapper is included in source. The distribution, compiler, JDK, Android SDK, runner images, emulator, build-tool transitives and development host are not shipped with the app. The SBOM inventories selected tools only. Review their separate terms before bundling any toolchain.
 
 See [source provenance](SOURCE_PROVENANCE.md) for the scope of **OWNED BY NEXVARY**. Unverified third-party material cannot be cleared by the availability of an older APK.

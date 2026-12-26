@@ -33,7 +33,7 @@ if [[ "$mode" != reference ]]; then
   if grep -q 'application-debuggable' <<< "$badging"; then exit 1; fi
   zipalign -c -P 16 -v 4 "$apk" | tail -1
   grep -Ex "(minSdkVersion|sdkVersion):'26'" <<< "$badging"
-  grep -Fx "targetSdkVersion:'35'" <<< "$badging"
+  grep -Fx "targetSdkVersion:'37'" <<< "$badging"
 fi
 if [[ "$mode" == unsigned ]]; then
   apksigner version >/dev/null

@@ -18,9 +18,19 @@ allprojects {
                         def allowed = cfg.contains('UnitTest') ? expected + testOnly : expected
                         def found = [] as Set
                         def conf = p.configurations.getByName(cfg)
-                        conf.resolvedConfiguration.resolvedArtifacts.each { a ->
-                            if (a.id.componentIdentifier instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier) return
-                            def id = a.moduleVersion.id.toString()
+                        // Filter the app itself before resolving artifacts. Unit tests expose
+                        // multiple Android outputs for the same project component.
+                        def external = conf.incoming.artifactView {
+                            componentFilter { component ->
+                                !(component instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier)
+                            }
+                        }
+                        external.artifacts.artifacts.each { a ->
+                            def component = a.id.componentIdentifier
+                            if (!(component instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier)) {
+                                throw new GradleException("Unexpected non-Maven dependency in ${cfg}")
+                            }
+                            def id = "${component.group}:${component.module}:${component.version}".toString()
                             def hash = java.security.MessageDigest.getInstance('SHA-256').digest(a.file.bytes).encodeHex().toString()
                             if (allowed[id] != hash) {
                                 throw new GradleException("Unreviewed artifact or hash mismatch: ${id} in ${cfg}")

@@ -14,7 +14,8 @@ import java.util.Base64
  */
 internal class VaultFile(
     private val base: File,
-    private val available: () -> Long = { requireNotNull(base.parentFile).usableSpace },
+    private val available: () -> Long = { Files.getFileStore(requireNotNull(base.parentFile).toPath()).usableSpace },
+    private val reserve: (Long) -> Unit = {},
     private val stage: (File, ByteArray) -> Unit = { file, bytes ->
         FileOutputStream(file).use { out ->
             out.write(bytes)
@@ -30,7 +31,11 @@ internal class VaultFile(
 
     fun checkSpace(size: Int) {
         require(size in 29..1048576)
-        if (available() < size + 65536L) throw IOException("Insufficient vault space")
+        val required = size + 65536L
+        if (available() < required) {
+            reserve(required)
+            if (available() < required) throw IOException("Insufficient vault space")
+        }
     }
 
     private fun boundedRead(file: File): ByteArray {
