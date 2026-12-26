@@ -1,5 +1,9 @@
 SIGNING BLOCKED · no original key available. APK is unsigned and cannot be installed. No replacement signer.
 Expected certificate only (not measured): ca76514fe15e22648dd38c2c76861744c45be6b1cda812c1f9c16108cc28daff
+Owner package · tested source d16af979e4767869fdd542c2be7ecbeda9e97cb0
+6feccdc7450a2bd058497c194114e8a21a93f7fa32194f991cb5e8b71c7d1eae  NEXVARY-Privacy-Mesh-1.1.0-RC1.4-vc39-Internal-UNSIGNED.apk
+
+Earlier local clean build · excluded from delivery. Only META-INF/version-control-info.textproto differs by uncompressed entry comparison.
 21189313e98448e2b24098130aa29a4787b7d110ed1965013c5c54e9eb85b569  app/build/outputs/apk/internalRc/app-internalRc-unsigned.apk
 package: name='com.nexvary.privacymesh.internal' versionCode='39' versionName='1.1.0-RC1.4' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 minSdkVersion:'26'
