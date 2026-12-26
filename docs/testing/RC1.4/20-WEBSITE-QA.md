@@ -37,3 +37,9 @@ Mobile simulation against loopback on the shared Linux host. Run Lighthouse on e
 | EN · Wi-Fi copy | 85 | 100 | 100 | 100 | 1058 | 613 |
 | AR · final footer | 90 | 100 | 100 | 100 | 991 | 413 |
 | EN · final footer | 100 | 100 | 100 | 100 | 980 | 0 |
+| AR · local font trial | 91 | 100 | 100 | 100 | 987 | 366 |
+| AR · font trial repeat | 100 | 100 | 100 | 100 | 984 | 61 |
+| AR · final CSS | 75 | 100 | 100 | 100 | 1753 | 1138 |
+| EN · final CSS | 97 | 100 | 100 | 100 | 986 | 210 |
+
+The Arabic page now prefers an installed Arabic font without downloading one. A mobile screenshot exposed low contrast during the initial theme change. Removing foreground transitions restored immediate contrast in both languages. The full browser matrix passed again after these changes.

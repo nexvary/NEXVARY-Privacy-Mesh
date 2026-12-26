@@ -67,4 +67,5 @@ summary{cursor:pointer;font-weight:650;font-size:1.12rem;padding:.3rem}
  section.wrap,footer{padding-block:2.2rem}
 }
 @media(max-width:355px){.brand span{display:none}}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}a,button,summary{transition:color .2s,border-color .2s,box-shadow .2s}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}a,button,summary{transition:box-shadow .2s}}
+[dir=rtl] body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}[dir=rtl] h1,[dir=rtl] .brand{font-family:system-ui,sans-serif}
