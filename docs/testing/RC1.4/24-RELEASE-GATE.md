@@ -1,5 +1,5 @@
 # RELEASE BLOCKED
-Internal admission requires all builds and checks, no data loss, validated controls, screen and language tests, no reproducible crash or ANR, device verification and documented limitations. Only host-level evidence is available.
+Internal admission requires all builds and checks, no data loss, validated controls, screen and language tests, no reproducible crash or ANR, device verification and documented limitations. See [PR 3 verification](28-FINAL-CHECKS.md) for passing host checks and the emulator blockers. No Android application runtime evidence was obtained.
 Public gates, one vote each, 0/9 closed. Partial evidence earns no approval.
 
 | Gate | Status | Missing evidence |

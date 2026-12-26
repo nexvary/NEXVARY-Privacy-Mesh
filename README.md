@@ -17,7 +17,7 @@
 
 An Android lab for managing local identities, checking privacy settings and testing routed HTTPS requests with synthetic data. Mesh is independent of these networks and provides no device VPN or anonymity guarantee.
 
-[Engineering checks](docs/testing/RC1.4/) · [Historical Android 15 and 16 performance](docs/release/1.1.0-RC1.2-EN.md)
+[Latest verification](docs/testing/RC1.4/28-FINAL-CHECKS.md) · [Engineering checks](docs/testing/RC1.4/) · [Historical Android 15 and 16 performance](docs/release/1.1.0-RC1.2-EN.md)
 
 ## Key features
 
