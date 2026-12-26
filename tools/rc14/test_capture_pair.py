@@ -21,6 +21,19 @@ class CapturePairTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lab.completed(value)
 
+    def test_conflicting_android_code_and_empty_duplicate(self):
+        ok = "INSTRUMENTATION_RESULT: mesh=PAIR_DECLINED\nINSTRUMENTATION_CODE: -1"
+        for extra in ("INSTRUMENTATION_CODE: 0", "INSTRUMENTATION_RESULT: mesh="):
+            for output in (extra + "\n" + ok, ok + "\n" + extra):
+                with self.assertRaises(ValueError):
+                    lab.completed(output)
+
+    def test_only_report_failure_class_and_role(self):
+        output = "INSTRUMENTATION_RESULT: stream=MESH_LAB_FAIL pair-send  SocketTimeoutException\n"
+        with self.assertRaises(ValueError) as failure:
+            lab.completed(output + "INSTRUMENTATION_CODE: 0")
+        self.assertEqual(str(failure.exception), "instrumentation_failed_send_SocketTimeoutException")
+
     def test_both_endpoints_must_agree(self):
         ok = "PAIR_OK 65536 " + "a" * 64
         lab.compare("file", ok, ok)

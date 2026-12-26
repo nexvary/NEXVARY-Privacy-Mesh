@@ -20,11 +20,17 @@ def require(ok, label):
 
 
 def completed(output):
-    require(output.splitlines().count("INSTRUMENTATION_CODE: -1") == 1 and
+    lines = output.splitlines()
+    codes = [line for line in lines if line.startswith("INSTRUMENTATION_CODE:")]
+    failure = re.search(r"MESH_LAB_FAIL pair-(info|send|receive) +([A-Za-z]+(?:Exception|Error))$", output, re.M)
+    if failure:
+        raise ValueError("instrumentation_failed_" + "_".join(failure.groups()))
+    require(codes == ["INSTRUMENTATION_CODE: -1"] and
             all(word not in output for word in ("MESH_LAB_FAIL", "INSTRUMENTATION_FAILED",
                                                  "INSTRUMENTATION_ABORTED")), "instrumentation_failed")
-    rows = re.findall(r"^INSTRUMENTATION_RESULT: mesh=(.+)$", output, re.M)
-    require(len(rows) == 1, "unexpected_result")
+    rows = [line.removeprefix("INSTRUMENTATION_RESULT: mesh=")
+            for line in lines if line.startswith("INSTRUMENTATION_RESULT: mesh=")]
+    require(len(rows) == 1 and rows[0], "unexpected_result")
     return rows[0]
 
 

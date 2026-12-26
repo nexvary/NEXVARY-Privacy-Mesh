@@ -13,7 +13,7 @@ python3 tools/rc14/test_pair.py
 python3 tools/rc14/test_capture_pair.py
 : "${ANDROID_HOME:?Set ANDROID_HOME to the Android SDK}"
 export PATH="$ANDROID_HOME/build-tools/37.0.0:$ANDROID_HOME/platform-tools:$PATH"
-opts=(--no-daemon)
+opts=(--no-daemon --warning-mode=fail)
 if [[ ${MESH_OFFLINE:-} == 1 ]]; then opts+=(--offline); fi
 ./gradlew "${opts[@]}" -I tools/ci.gradle :app:ciVerifyRuntime
 ./gradlew "${opts[@]}" :app:testDebugUnitTest :app:lintDebug :app:lintInternalRc :app:lintRelease :app:assembleInternalRc :app:assembleDebug :app:assembleRelease
