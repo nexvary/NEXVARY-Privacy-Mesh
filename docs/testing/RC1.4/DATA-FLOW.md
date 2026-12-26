@@ -1,0 +1,2 @@
+# Data paths
+PIN → worker → salted verifier comparison → encrypted vault under Android Keystore. NXB1 → user-selected document → independent passphrase → preview → confirmed replacement. HTTPS target → allowlist → loopback proxy → remote TLS. Opt-in local peer → Wi-Fi NSD or manual address → pinned mutual TLS → offer → receiver consent → memory or new SAF destination → SHA-256 receipt. Diagnostics → aggregate counts → explicit document export. No payload telemetry.

@@ -43,3 +43,7 @@ Mobile simulation against loopback on the shared Linux host. Run Lighthouse on e
 | EN · final CSS | 97 | 100 | 100 | 100 | 986 | 210 |
 
 The Arabic page now prefers an installed Arabic font without downloading one. A mobile screenshot exposed low contrast during the initial theme change. Removing foreground transitions restored immediate contrast in both languages. The full browser matrix passed again after these changes.
+
+## Same CSS after compilation
+
+A further local mobile pass with Chromium and Lighthouse, using the same project prefix, scored 100 in all four requested categories in each language. Arabic LCP was 979 ms and English 1026 ms, with zero measured blocking time. The earlier 75 and 97 performance observations remain material. These shared-host runs cannot demonstrate a stable minimum or predict public hosting performance.
