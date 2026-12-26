@@ -14,4 +14,10 @@
     <string name="peer_send">مراجعة النقل المحلي</string>
     <string name="peer_offer">هل تقبل %1$s بحجم %2$d بايت؟</string>
     <string name="peer_done">اكتمل النقل · تطابقت بصمة SHA-256</string>
+    <string name="peer_known">الأجهزة المحفوظة</string>
+    <string name="peer_blocked">الشهادات المحظورة</string>
+    <string name="peer_unblock">إلغاء حظر الشهادة</string>
+    <string name="peer_block">حظر الشهادة المدخلة</string>
+    <string name="peer_remove">نسيان الشهادة المدخلة</string>
+    <string name="peer_remember">حفظ الشهادة المتحققة للاختيار لاحقًا</string>
 </resources>

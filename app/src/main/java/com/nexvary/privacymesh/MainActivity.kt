@@ -645,7 +645,7 @@ class MainActivity : Activity() {
     }
     private fun links() = listOf("https://github.com/nexvary/NEXVARY-Privacy-Mesh","https://nexvary.com/",
         "https://nexvary.net/","https://github.com/nexvary","https://x.com/Nexvary",
-        "https://www.youtube.com/@NexvaryInc","https://www.facebook.com/Nexvary/","mailto:info@nexvary.com")
+        "https://www.youtube.com/@NexvaryInc","https://www.facebook.com/nexvary/","mailto:info@nexvary.com")
     private fun findLabel(value: Finding): String = tr(when(value) {
         Finding.VERIFIED -> S.diag_verified
         Finding.WARNING -> S.diag_warning
@@ -859,6 +859,37 @@ class MainActivity : Activity() {
             label(local.address.hostAddress.orEmpty() + "\n" + local.print.chunked(8).joinToString(" "))
                 .textDirection = View.TEXT_DIRECTION_LTR
             val pin = field(S.peer_pin,96).apply { textDirection = View.TEXT_DIRECTION_LTR }
+            val record = requireNotNull(state)
+            val trust = record.peers
+            if (trust.trusted.isNotEmpty()) act(S.peer_known) {
+                val choices = trust.trusted.toList()
+                dialog = AlertDialog.Builder(ui).setItems(choices.toTypedArray()) { _,i ->
+                    pin.setText(choices[i])
+                }.create()
+                dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                dialog?.show()
+            }
+            if (trust.blocked.isNotEmpty()) act(S.peer_blocked) {
+                val choices = trust.blocked.toList()
+                dialog = AlertDialog.Builder(ui).setItems(choices.toTypedArray()) { _,i ->
+                    confirm(tr(S.peer_unblock) + "\n" + choices[i]) {
+                        update(record.copy(peers = trust.forget(choices[i])))
+                    }
+                }.create()
+                dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                dialog?.show()
+            }
+            fun entered() = pin.text.toString().replace(" ","").uppercase(Locale.ROOT)
+            act(S.peer_block) {
+                val value = entered()
+                if (!trust.accepts(value) || trust.blocked.size >= 32) toast(S.peer_error)
+                else confirm(tr(S.peer_block) + "\n" + value) { update(record.copy(peers = trust.block(value))) }
+            }
+            act(S.peer_remove) {
+                val value = entered()
+                if (value !in trust.trusted) toast(S.peer_error)
+                else confirm(tr(S.peer_remove) + "\n" + value) { update(record.copy(peers = trust.forget(value))) }
+            }
             val ip = field(S.peer_ip,15).apply { textDirection = View.TEXT_DIRECTION_LTR }
             val port = field(S.peer_port,5).apply { inputType = InputType.TYPE_CLASS_NUMBER }
             val info = say(S.peer_notice)
@@ -881,22 +912,22 @@ class MainActivity : Activity() {
             val text = if (outgoing == null) field(S.message,8192) else null
             val name = if (outgoing != null) field(S.peer_name,120) else null
             if (outgoing == null) act(S.pick) { picker(6) }
-            else label(tr(S.chosen) + " " + outgoing?.size)
+            else label(tr(S.chosen) + " " + outgoing.size)
             if (destination == null) act(S.peer_destination) { picker(7) }
             else say(S.peer_ready)
             fun begin(sending: Boolean) {
                 if (ticket != epoch || peer !== local) return
-                val expected = pin.text.toString().replace(" ","")
+                val expected = entered()
                 val host = ip.text.toString()
                 val number = port.text.toString().toIntOrNull() ?: 0
                 val title = name?.text?.toString()?.trim().orEmpty()
-                if (!expected.matches(Regex("[0-9a-fA-F]{64}")) ||
+                if (!trust.accepts(expected) || expected == local.print ||
                     (sending && (host.isEmpty() || number !in 1024..65535 ||
                         (name != null && title.isEmpty()) || text?.text?.isEmpty() == true))) {
                     toast(S.peer_error)
                     return
                 }
-                val summary = if (sending) "$host · $number\n" + (text?.text?.toString() ?: "$title · ${outgoing?.size} B")
+                val summary = if (sending) "$host · $number\n" + (text?.text?.toString() ?: "$title · ${requireNotNull(outgoing).size} B")
                     else tr(S.peer_receive)
                 confirm(summary + "\n" + expected) {
                     if (ticket != epoch || peer !== local) return@confirm
@@ -967,6 +998,11 @@ class MainActivity : Activity() {
                         canvas()
                         say(S.peer_done)
                         if (received != null) label(received)
+                        if (expected !in trust.trusted && trust.trusted.size < 32) act(S.peer_remember) {
+                            confirm(tr(S.peer_remember) + "\n" + expected) {
+                                update(record.copy(peers = trust.remember(expected)))
+                            }
+                        }
                         act(S.share) { show(2) }
                         act(S.lock) { shield(); login() }
                     }
@@ -1064,7 +1100,7 @@ class MainActivity : Activity() {
             confirm(tr(S.rotate)) {
                 canvas()
                 progress(S.wait_label)
-                async(false,{ Backup.identity() }) { update(record.copy(id = it).event(Event.ROTATED)) }
+                async(false,{ Backup.identity() }) { update(record.copy(id = it,peers = PeerTrust(blocked = record.peers.blocked)).event(Event.ROTATED)) }
             }
         }
         val name = field(S.name,41)

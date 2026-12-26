@@ -7,7 +7,7 @@
     <string name="pin_changed">تم تغيير الرمز. سجّل الدخول مجددًا.</string>
     <string name="idle_minutes">القفل بعد %1$d دقيقة من الخمول</string>
     <string name="last_export">آخر تصدير تم فحصه · %1$s · %2$d بايت</string>
-    <string name="privacy_state">الخزنة مفتوحة · جهات الاتصال المؤكدة %1$d من %2$d. البصمة واقتران الأجهزة غير متاحين.</string>
+    <string name="privacy_state">الخزنة مفتوحة · جهات الاتصال المؤكدة %1$d من %2$d. المصادقة البيومترية غير متاحة. يتطلب الاتصال المحلي موافقة صريحة.</string>
     <string name="privacy_access">إذن الإنترنت لطلبات الوكيل وTor. نستخدم حالة الشبكة لإلغاء الطلبات عند تغير المسار. يطلب التطبيق حماية الشاشة من الالتقاط. اقفل الخزنة قبل تسليم الجهاز.</string>
     <string name="pass_repeat">تأكيد كلمة مرور النسخة المستقلة</string>
     <string name="pass_short">قصيرة · استخدم 8 محارف على الأقل</string>
