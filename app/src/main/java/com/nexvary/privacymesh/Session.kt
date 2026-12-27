@@ -7,7 +7,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
-import org.torproject.jni.TorService
+import android.os.Parcel
 import java.util.concurrent.*
 
 /** One short-lived, confirmed route. No successful connection is inferred from a port alone. */
@@ -77,28 +77,13 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         progress = null
         val next = Binding()
         binding = next
-        // TorService's static initializer loads libtor. Resolve it on our dedicated worker,
-        // only on explicit user action, before Android instantiates the service on the UI thread.
-        next.poll = try {
-            loader.submit {
-                val loaded = try {
-                    Class.forName(TorService::class.java.name)
-                    true
-                } catch (_: LinkageError) { false }
-                  catch (_: ClassNotFoundException) { false }
-                  catch (_: SecurityException) { false }
-                next.schedule(0) {
-                    if (!loaded) { next.fail(); return@schedule }
-                    stage = Stage.BINDING
-                    next.requested = true
-                    val bound = try {
-                        context.bindService(Intent(context,TorService::class.java),next,Context.BIND_AUTO_CREATE)
-                    } catch (_: RuntimeException) { false }
-                    if (!bound) next.fail()
-                }
-            }
-        } catch (_: RejectedExecutionException) { next.fail(); return }
-        next.schedule(10000) { if (!next.requested) next.fail() }
+        stage = Stage.BINDING
+        next.requested = true
+        val bound = try {
+            context.bindService(Intent(context,MeshTorService::class.java),next,Context.BIND_AUTO_CREATE)
+        } catch (_: RuntimeException) { false }
+        if (!bound) return next.fail()
+        next.schedule(20_000) { if (stage == Stage.BINDING) next.fail() }
         next.schedule(Circuit.START_MS) {
             if (next.circuit.expired(SystemClock.elapsedRealtime())) next.fail()
         }
@@ -114,7 +99,6 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         if (old != null) {
             main.removeCallbacksAndMessages(old)
             old.poll?.cancel(true)
-            loader.purge()
             control.purge()
             if (old.requested) {
                 try { context.unbindService(old) } catch (_: IllegalArgumentException) { /* Failed bind. */ }
@@ -142,7 +126,7 @@ class Session(private val context: Context, private val changed: () -> Unit) {
 
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
             if (binding !== this) return
-            val service = (binder as? TorService.LocalBinder)?.service ?: return fail()
+            val service = binder
             stage = Stage.CONTROL
             checkCircuit(service)
         }
@@ -150,7 +134,7 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         override fun onBindingDied(name: ComponentName) = fail()
         override fun onNullBinding(name: ComponentName) = fail()
 
-        private fun checkCircuit(service: TorService) {
+        private fun checkCircuit(service: IBinder) {
             if (binding !== this) return
             val began = SystemClock.elapsedRealtime()
             if (circuit.expired(began)) return fail()
@@ -159,19 +143,12 @@ class Session(private val context: Context, private val changed: () -> Unit) {
             val budget = if (circuit.port(began) == null) 10_000L else 2_000L
             val job = try {
                 control.submit {
-                    // TorService publishes its control object before authentication.
-                    // A valid response is the signal that control is usable.
-                    val answer = if (service.torControlConnection == null) null else runCatching {
-                        service.getInfo("status/circuit-established")?.trim()
-                    }.getOrNull()
-                    val connected = answer == "0" || answer == "1"
-                    val established = answer == "1"
-                    val percent = if (!connected || established) null else runCatching {
-                        bootstrapProgress(service.getInfo("status/bootstrap-phase"))
-                    }.getOrNull()
-                    val listener = if (established) runCatching {
-                        service.getInfo("net/listeners/httptunnel")
-                    }.getOrNull() else null
+                    val snapshot = runCatching { readTorStatus(service) }.getOrNull()
+                    if (snapshot == null) {
+                        schedule(0) { fail() }
+                        return@submit
+                    }
+                    val (connected, established, percent, listener) = snapshot
                     schedule(0) {
                         val now = SystemClock.elapsedRealtime()
                         if (now - began >= budget || circuit.expired(now)) return@schedule fail()
@@ -200,7 +177,6 @@ class Session(private val context: Context, private val changed: () -> Unit) {
 
     companion object {
         // A stalled native control channel cannot consume the app's UI or vault workers.
-        private val loader = ThreadPoolExecutor(0,1,15,TimeUnit.SECONDS,ArrayBlockingQueue<Runnable>(1))
         // An interrupted read on a previous binding can remain blocked in native I/O.
         // Reserve capacity for one replacement binding without accumulating workers.
         private val control = ThreadPoolExecutor(0,2,15,TimeUnit.SECONDS,SynchronousQueue<Runnable>())
@@ -210,3 +186,21 @@ class Session(private val context: Context, private val changed: () -> Unit) {
 internal fun bootstrapProgress(phase: String?): Int? =
     Regex("""(?:^|\s)PROGRESS=([0-9]{1,3})(?:\s|$)""")
         .find(phase.orEmpty())?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 0..100 }
+
+internal const val TOR_STATUS = "com.nexvary.privacymesh.TorStatus"
+internal data class TorSnapshot(val connected: Boolean, val established: Boolean, val percent: Int?, val listener: String?)
+
+private fun readTorStatus(remote: IBinder): TorSnapshot {
+    val request = Parcel.obtain()
+    val reply = Parcel.obtain()
+    try {
+        request.writeInterfaceToken(TOR_STATUS)
+        check(remote.transact(IBinder.FIRST_CALL_TRANSACTION, request, reply, 0))
+        reply.readException()
+        return TorSnapshot(reply.readInt() == 1, reply.readInt() == 1,
+            reply.readInt().takeIf { it in 0..100 }, reply.readString())
+    } finally {
+        reply.recycle()
+        request.recycle()
+    }
+}
