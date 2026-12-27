@@ -362,7 +362,7 @@ class MainActivity : Activity() {
             setBackgroundColor(panel)
         }
         frame.addView(TextView(ui).apply {
-            text = "NEXVARY   /   MESH"
+            setText(R.string.mesh_wordmark)
             textSize = 15f
             letterSpacing = .12f
             setTextColor(ink)
