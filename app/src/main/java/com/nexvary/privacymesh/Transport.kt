@@ -45,8 +45,9 @@ class Transport internal constructor(private val base: OkHttpClient? = null) {
         val http = client(port).newBuilder()
             .apply {
                 if (target.route == Route.TOR) {
-                    readTimeout(30,TimeUnit.SECONDS)
-                    callTimeout(60,TimeUnit.SECONDS)
+                    // A fresh onion rendezvous can outlast a 30 s CONNECT read.
+                    readTimeout(90,TimeUnit.SECONDS)
+                    callTimeout(120,TimeUnit.SECONDS)
                 }
             }.addNetworkInterceptor { chain ->
             if (!valid() || !sent.compareAndSet(false,true)) throw IOException("Request denied")
