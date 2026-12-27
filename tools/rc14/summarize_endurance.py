@@ -7,8 +7,17 @@ from sys import argv
 
 with open(argv[1], encoding='utf-8-sig', newline='') as stream:
     rows = list(csv.DictReader(stream))
+count = 200
+if len(argv) == 3 and argv[2] == '--timed':
+    # The CSV proves sequence only. Also verify the endurance-2h runner's
+    # successful terminal marker and start/end timestamps independently.
+    count = sum(r['trial'] == 'unlock' for r in rows)
+    if count < 50:
+        raise SystemExit('Too few timed cycles for the rejection workload')
+elif len(argv) != 2:
+    raise SystemExit('Supply CSV and optionally --timed')
 expected = []
-for index in range(200):
+for index in range(count):
     if index < 50:
         expected.append(('denied', index))
     expected.append(('unlock', index))
