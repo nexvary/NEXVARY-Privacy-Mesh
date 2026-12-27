@@ -15,10 +15,13 @@ import java.util.Locale
 
 /** Only a fresh, disposable emulator installation with a synthetic identity. */
 class LabRunner : Instrumentation() {
+    private var timed = false
     private var scenario = "views"
     private var pairArgs = Bundle()
     override fun onCreate(arguments: Bundle?) {
         scenario = arguments?.getString("scenario") ?: "views"
+        timed = scenario == "endurance-2h"
+        if (timed) scenario = "endurance"
         if (scenario.startsWith("pair-")) pairArgs = Bundle(requireNotNull(arguments))
         super.onCreate(arguments)
         start()
@@ -366,7 +369,10 @@ class LabRunner : Instrumentation() {
                     }
                     return t
                 }
-                repeat(correct) { i ->
+                val started = SystemClock.elapsedRealtime()
+                var next = 0
+                while (if (timed) SystemClock.elapsedRealtime() - started < 7_200_000L else next < correct) {
+                    val i = next++
                     step = "lock-$i"
                     await(step) { button(localized.getString(R.string.lock))?.performClick() == true }
                     if (i < (if (full) 50 else 1)) {
