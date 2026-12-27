@@ -51,7 +51,7 @@ class LabRunner : Instrumentation() {
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
             check(Build.HARDWARE in listOf("ranchu","goldfish"))
             // Explicit live test only. No destination, credentials or payload from the caller.
-            if (scenario == "live-tor") {
+            if (scenario == "live-tor" || scenario == "live-tor-check") {
                 step = "circuit"
                 val session = Session(ctx) {}
                 try {
@@ -61,12 +61,27 @@ class LabRunner : Instrumentation() {
                         SystemClock.sleep(250)
                     val port = checkNotNull(session.port())
                     mark("circuit_ms")
-                    step = "onion-https"
-                    val target = requireNotNull(Policy.classify(
-                        "https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/robots.txt"))
-                    val text = session.transport.run(target, port, null, false) { session.port() == port }
-                    check(text.contains("user-agent:", ignoreCase = true))
-                    mark("onion_https_ms")
+                    if (scenario == "live-tor-check") {
+                        step = "tor-project-check"
+                        // Emulator-only check through the same fixed proxy. Never log the exit IP.
+                        val client = session.transport.client(port).newBuilder()
+                            .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+                            .callTimeout(90, java.util.concurrent.TimeUnit.SECONDS).build()
+                        val request = okhttp3.Request.Builder()
+                            .url("https://check.torproject.org/api/ip").build()
+                        client.newCall(request).execute().use { response ->
+                            check(response.isSuccessful && session.port() == port)
+                            check(org.json.JSONObject(response.peekBody(4096).string()).getBoolean("IsTor"))
+                        }
+                        mark("verified_exit_ms")
+                    } else {
+                        step = "onion-https"
+                        val target = requireNotNull(Policy.classify(
+                            "https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/robots.txt"))
+                        val text = session.transport.run(target, port, null, false) { session.port() == port }
+                        check(text.contains("user-agent:", ignoreCase = true))
+                        mark("onion_https_ms")
+                    }
                 } finally {
                     runOnMainSync { session.stop() }
                 }
