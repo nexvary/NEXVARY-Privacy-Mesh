@@ -52,6 +52,7 @@ class MainActivity : Activity() {
     private lateinit var dock: LinearLayout
     private val pageOffsets = IntArray(5)
     private var pending: Pair<Int,Uri>? = null
+    private var pickingDocument = false
     private var file: ByteArray? = null
     private var scanned = ""
     private val tabs = intArrayOf(S.home,S.networks,S.share,S.audit,S.settings)
@@ -193,8 +194,14 @@ class MainActivity : Activity() {
             epoch++
             field.text.clear()
             field.clearFocus()
-        } else shield()
+        } else shield(keepTunnel = pickingDocument && state != null)
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        timer.removeCallbacks(expire)
+        if (sessionHolder.isInitialized()) session.stop()
+        super.onDestroy()
     }
 
     private fun watchNetwork() {
@@ -257,7 +264,7 @@ class MainActivity : Activity() {
         } else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
-    private fun shield() {
+    private fun shield(keepTunnel: Boolean = false) {
         allowScreenshots = false
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         timer.removeCallbacks(expire)
@@ -280,7 +287,9 @@ class MainActivity : Activity() {
         scanned = ""
         probes.invalidate()
         if (::column.isInitialized) canvas()
-        if (sessionHolder.isInitialized()) session.stop()
+        if (sessionHolder.isInitialized()) {
+            if (keepTunnel) session.transport.cancel() else session.stop()
+        }
     }
 
     private fun changeAppearance(lang: String?, night: Boolean?) {
@@ -1482,11 +1491,16 @@ class MainActivity : Activity() {
         if (code == 7) { intent.type = "application/octet-stream"; intent.putExtra(Intent.EXTRA_TITLE,"mesh-received.bin") }
         if (code == 5) intent.putExtra(Intent.EXTRA_TITLE,"mesh.nxb1")
         if (code == 3) intent.putExtra(Intent.EXTRA_TITLE,"mesh-counts.txt")
-        runCatching { startActivityForResult(intent,code) }.onFailure { toast(S.failed) }
+        pickingDocument = true
+        runCatching { startActivityForResult(intent,code) }.onFailure {
+            pickingDocument = false
+            toast(S.failed)
+        }
     }
     @Deprecated("Framework activity result")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode,resultCode,data)
+        pickingDocument = false
         val uri = data?.data
         if (resultCode == RESULT_OK && uri?.scheme == "content") pending = requestCode to uri
     }
