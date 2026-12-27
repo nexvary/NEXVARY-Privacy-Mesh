@@ -49,6 +49,8 @@ class MainActivity : Activity() {
     private var dialog: AlertDialog? = null
     private lateinit var column: LinearLayout
     private lateinit var scroll: ScrollView
+    private lateinit var dock: LinearLayout
+    private val pageOffsets = IntArray(5)
     private var pending: Pair<Int,Uri>? = null
     private var file: ByteArray? = null
     private var scanned = ""
@@ -308,6 +310,7 @@ class MainActivity : Activity() {
         val reuse = keepTabs && tabsVisible && scroll.context === ui
         if (!reuse) {
             navigation.clear()
+            if (::dock.isInitialized) dock.removeAllViews()
             headerCount = 1
         }
         loginInput?.text?.clear()
@@ -326,7 +329,8 @@ class MainActivity : Activity() {
             scroll.scrollTo(0,0)
             return
         }
-        val root = ScrollView(ui).apply {
+        val frame = LinearLayout(ui).apply {
+            orientation = LinearLayout.VERTICAL
             layoutDirection = ui.resources.configuration.layoutDirection
             setBackgroundColor(paper)
             setOnApplyWindowInsetsListener { view, ins ->
@@ -343,9 +347,14 @@ class MainActivity : Activity() {
             setPadding(dp(18),dp(22),dp(18),dp(28))
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         }
-        scroll = root
-        root.addView(column)
-        setContentView(root)
+        scroll = ScrollView(ui).apply { addView(column) }
+        dock = LinearLayout(ui).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(panel)
+        }
+        frame.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        frame.addView(dock,LinearLayout.LayoutParams(-1,-2))
+        setContentView(frame)
         // PhoneWindow needs its decor installed before looking up the insets controller.
         // A warm recreation can reach this path without ever drawing the placeholder.
         if (Build.VERSION.SDK_INT >= 30) {
@@ -635,6 +644,8 @@ class MainActivity : Activity() {
     }
     private fun show(index: Int) {
         val record = state ?: return
+        if (tabsVisible) pageOffsets[page] = scroll.scrollY
+        if (index != page) restoreY = pageOffsets[index]
         page = index
         canvas(keepTabs = true)
         tabsVisible = true
@@ -646,7 +657,8 @@ class MainActivity : Activity() {
                 else -> 2
             }
             tabs.withIndex().chunked(perLine).forEach { group ->
-                val row = add(LinearLayout(ui))
+                val row = LinearLayout(ui)
+                dock.addView(row,LinearLayout.LayoutParams(-1,-2))
                 for ((i,id) in group) {
                     val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
                         symbol(id,true)
