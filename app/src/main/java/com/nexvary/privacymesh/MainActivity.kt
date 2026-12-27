@@ -538,15 +538,40 @@ class MainActivity : Activity() {
     private fun loginForm(existing: Boolean) {
         if (existing) knownLogin = languageCode to themePreference
         canvas()
-        if (existing) say(S.migration) else label(localized(
-            "Set a PIN for future locking. App Lock starts off. Anyone with access to this device can open the app until you enable it.",
-            "أنشئ رمزًا للقفل لاحقًا. القفل معطّل مبدئيًا وسيتمكن من يستخدم الجهاز من فتح التطبيق حتى تفعّله."))
+        if (!existing) {
+            label(localized("Your private space", "مساحتك الخاصة"), true).apply {
+                textSize = 29f
+                setPadding(0, dp(42), 0, dp(8))
+            }
+            label(localized("Create a local identity without a phone number or email.", "أنشئ هوية محلية دون رقم هاتف أو بريد إلكتروني."))
+            label(localized("Storage is encrypted. Anyone using your unlocked device can open Mesh until you enable App Lock in Settings.",
+                "التخزين مشفّر. يمكن لمن يستخدم جهازك المفتوح دخول التطبيق حتى تفعّل القفل من الإعدادات."))
+            val ticket = epoch
+            act(S.create) {
+                if (ticket == epoch && foreground) {
+                    canvas()
+                    progress(S.wait_label)
+                    async(true, { vault.createWithoutPin() }) { record ->
+                        knownLogin = languageCode to themePreference
+                        state = record
+                        watchNetwork()
+                        show(0)
+                    }
+                }
+            }.apply {
+                background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(accent) }
+                setTextColor(paper)
+            }
+            language()
+            return
+        }
+        say(S.migration)
         val pin = field(S.pin,12).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             transformationMethod = PasswordTransformationMethod.getInstance()
         }
         loginInput = pin
-        act(if (existing) S.unlock else S.create) {
+        act(S.unlock) {
             if (!foreground || loginInput !== pin || pendingPin != null) return@act
             val request = System.nanoTime()
             val input = measured(Phase.INPUT) {
@@ -567,7 +592,7 @@ class MainActivity : Activity() {
                 secret.consume { chars ->
                     elapsed(Phase.QUEUE,queued)
                     check(ticket == epoch)
-                    if (existing) vault.unlock(chars) else Access.Open(vault.create(chars, appLock = false))
+                    vault.unlock(chars)
                 }
             }) { result ->
                 pendingPin = null
@@ -604,6 +629,40 @@ class MainActivity : Activity() {
             notice?.let { toast(it) }
         }
     }
+    private fun enrollLock(record: State) {
+        canvas()
+        label(localized("Set up App Lock", "إعداد قفل التطبيق"), true)
+        fun secretField(id: Int) = field(id,12).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            transformationMethod = PasswordTransformationMethod.getInstance()
+        }
+        val first = secretField(S.new_pin)
+        val second = secretField(S.repeat_pin)
+        val form = epoch
+        act(S.confirm) {
+            if (epoch != form || !foreground) return@act
+            if (!validPin(first.text) || !TextUtils.equals(first.text,second.text)) {
+                second.text.clear()
+                toast(S.pin_mismatch)
+                return@act
+            }
+            val secret = PendingPin(CharArray(first.length()) { first.text[it] })
+            first.text.clear()
+            second.text.clear()
+            pendingPin = secret
+            canvas()
+            progress(S.wait_label)
+            val ticket = epoch
+            async(true, { secret.consume { chars -> check(ticket == epoch); vault.enroll(record.revision, chars) } }) {
+                pendingPin = null
+                state = it
+                armLock()
+                show(4)
+            }
+        }
+        act(S.cancel) { show(4) }
+    }
+
     private fun changePin(record: State) {
         canvas()
         fun entry(id: Int) = field(id,12).apply {
@@ -747,14 +806,14 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                act(S.change_pin) { changePin(record) }
+                if (record.verifier.isNotEmpty()) act(S.change_pin) { changePin(record) }
                 add(button(if (record.appLock) localized("Disable App Lock", "تعطيل قفل التطبيق")
                     else localized("Enable App Lock", "تفعيل قفل التطبيق")) {
                     if (record.appLock) confirm(localized(
                         "Allow anyone using this device to open this vault without the PIN? Encryption stays on.",
                         "هل تسمح لأي شخص يستخدم الجهاز بفتح الخزنة دون الرمز؟ سيبقى التشفير مفعّلًا.")) {
                         update(record.copy(appLock = false))
-                    } else update(record.copy(appLock = true))
+                    } else if (record.verifier.isEmpty()) enrollLock(record) else update(record.copy(appLock = true))
                 })
                 if (record.appLock) add(button(tr(S.idle_minutes,record.idleMinutes)) {
                     val choices = listOf(5,15,30,60)
