@@ -247,24 +247,11 @@ class LabRunner : Instrumentation() {
             fun root() = activity.findViewById<ViewGroup>(android.R.id.content)
             fun button(label: String) = root().tree().filterIsInstance<Button>().firstOrNull { it.text.toString() == label }
             val initial = if (ctx.resources.configuration.locales[0].language == "ar") "ar" else "en"
-            step = "input"
-            await(step) {
-                val field = root().tree().filterIsInstance<EditText>().singleOrNull() ?: return@await false
-                if (!field.isShown || !field.isLaidOut || !field.hasWindowFocus()) return@await false
-                field.requestFocusFromTouch() && field.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_4))
-            }
-            await("accepted") {
-                val field = root().tree().filterIsInstance<EditText>().single()
-                check(!field.isSaveEnabled && field.text.length == 1)
-                field.text.clear()
-                true
-            }
-            mark("input_confirmed_ms")
             step = "create"
             val pin = (100000 + SecureRandom().nextInt(900000)).toString()
             await(step) {
                 val b = button(ctx.getString(R.string.create)) ?: return@await false
-                root().tree().filterIsInstance<EditText>().single().setText(pin)
+                check(root().tree().none { it is EditText })
                 b.performClick()
             }
             mark("submitted_ms")
@@ -276,7 +263,8 @@ class LabRunner : Instrumentation() {
             }
             mark("home_ms")
             step = "default-unlocked"
-            check(!Vault(ctx).read().appLock)
+            val fresh = Vault(ctx).read()
+            check(!fresh.appLock && fresh.verifier.isEmpty())
             runOnMainSync {
                 callActivityOnPause(activity)
                 callActivityOnResume(activity)
@@ -289,7 +277,15 @@ class LabRunner : Instrumentation() {
             await(step) {
                 button(if (initial == "ar") "تفعيل قفل التطبيق" else "Enable App Lock")?.performClick() == true
             }
+            await(step) {
+                val fields = root().tree().filterIsInstance<EditText>()
+                if (fields.size != 2) return@await false
+                check(fields.none { it.isSaveEnabled })
+                fields.forEach { it.setText(pin) }
+                button(ctx.getString(R.string.confirm))?.performClick() == true
+            }
             await(step) { button(ctx.getString(R.string.lock)) != null }
+            check(Vault(ctx).read().id == fresh.id)
             check(Vault(ctx).read().appLock)
             await(step) { button(ctx.getString(R.string.home))?.performClick() == true }
             val tabs = listOf(R.string.home,R.string.networks,R.string.share,R.string.audit,R.string.settings)
@@ -369,7 +365,7 @@ class LabRunner : Instrumentation() {
                     data.appendText("$name,$index,$dt,$rss,$threads,$fds\n")
                 }
                 val full = scenario == "endurance"
-                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3","1.1.0-RC1.4","2.0.0-dev.1")
+                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3","1.1.0-RC1.4","2.0.0-dev.1","2.0.0-dev.2")
                 val correct = if (full) 200 else 2
                 fun submit(value: String, iCheck: Boolean = false): Long {
                     var t = 0L
