@@ -275,6 +275,23 @@ class LabRunner : Instrumentation() {
                 button(ctx.getString(R.string.home))?.isSelected == true
             }
             mark("home_ms")
+            step = "default-unlocked"
+            check(!Vault(ctx).read().appLock)
+            runOnMainSync {
+                callActivityOnPause(activity)
+                callActivityOnResume(activity)
+            }
+            await(step) {
+                check(button(ctx.getString(R.string.unlock)) == null)
+                button(ctx.getString(R.string.settings))?.performClick() == true
+            }
+            step = "opt-in-lock"
+            await(step) {
+                button(if (initial == "ar") "تفعيل قفل التطبيق" else "Enable App Lock")?.performClick() == true
+            }
+            await(step) { button(ctx.getString(R.string.lock)) != null }
+            check(Vault(ctx).read().appLock)
+            await(step) { button(ctx.getString(R.string.home))?.performClick() == true }
             val tabs = listOf(R.string.home,R.string.networks,R.string.share,R.string.audit,R.string.settings)
             if (scenario == "light") {
                 step = "switch-theme"
