@@ -135,11 +135,22 @@ class Vault internal constructor(context: Context, slot: Int) {
         synchronized(lock) { createLocked(pin, appLock) }
     } finally { pin.fill(0.toChar()) }
 
-    private fun createLocked(pin: CharArray, appLock: Boolean): State {
+    fun createWithoutPin(): State = synchronized(lock) { createLocked(null, false) }
+
+    fun enroll(expected: String?, pin: CharArray): State = try {
+        synchronized(lock) {
+            val old = readWith(key())
+            check(expected != null && old.revision == expected && !old.appLock && old.verifier.isEmpty())
+            val next = old.copy(salt = UUID.randomUUID().toString(), appLock = true)
+            persist(next.copy(verifier = next.hash(pin)), key())
+        }
+    } finally { pin.fill(0.toChar()) }
+
+    private fun createLocked(pin: CharArray?, appLock: Boolean): State {
         check(!exists())
         file.checkSpace(4096)
         val initial = State().event(Event.CREATED)
-        val state = initial.copy(verifier = initial.hash(pin), appLock = appLock)
+        val state = initial.copy(verifier = if (pin == null) "" else initial.hash(pin), appLock = appLock)
         val generator = KeyGenerator.getInstance("AES","AndroidKeyStore")
         generator.init(KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes("GCM").setEncryptionPaddings("NoPadding").setKeySize(256).build())
@@ -196,7 +207,7 @@ class Vault internal constructor(context: Context, slot: Int) {
         require(state.idleMinutes in setOf(1,2,5,15,30,60))
         require(state.exportTime >= 0 && state.exportBytes in 0..1048576)
         val checkBytes = Base64.getDecoder().decode(state.verifier)
-        try { require(checkBytes.size == 32) } finally { checkBytes.fill(0) }
+        try { require(checkBytes.size == 32 || (state.verifier.isEmpty() && !state.appLock && state.gate == Gate())) } finally { checkBytes.fill(0) }
         require(state.gate.failures in 0..10 && state.gate.until >= 0)
         require(state.events.size <= 100)
     }
