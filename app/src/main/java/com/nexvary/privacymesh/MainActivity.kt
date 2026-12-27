@@ -311,7 +311,7 @@ class MainActivity : Activity() {
     }
 
     private val navigation = ArrayList<Button>(5)
-    private var headerCount = 1
+    private var headerCount = 0
 
     private fun canvas(keepTabs: Boolean = false) {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -320,7 +320,7 @@ class MainActivity : Activity() {
         if (!reuse) {
             navigation.clear()
             if (::dock.isInitialized) dock.removeAllViews()
-            headerCount = 1
+            headerCount = 0
         }
         loginInput?.text?.clear()
         loginInput = null
@@ -353,7 +353,7 @@ class MainActivity : Activity() {
         }
         column = LinearLayout(ui).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18),dp(22),dp(18),dp(28))
+            setPadding(dp(16),dp(8),dp(16),dp(24))
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         }
         scroll = ScrollView(ui).apply { addView(column) }
@@ -361,6 +361,19 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(panel)
         }
+        frame.addView(TextView(ui).apply {
+            text = "NEXVARY   /   MESH"
+            textSize = 15f
+            letterSpacing = .12f
+            setTextColor(ink)
+            setTypeface(null,Typeface.BOLD)
+            setPadding(dp(18),dp(12),dp(18),dp(12))
+            val logo = ui.getDrawable(R.drawable.mesh)
+            logo?.setBounds(0,0,dp(28),dp(28))
+            setCompoundDrawablesRelative(logo,null,null,null)
+            compoundDrawablePadding = dp(12)
+            gravity = Gravity.CENTER_VERTICAL
+        },LinearLayout.LayoutParams(-1,-2))
         frame.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         frame.addView(dock,LinearLayout.LayoutParams(-1,-2))
         setContentView(frame)
@@ -371,13 +384,7 @@ class MainActivity : Activity() {
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
             window.insetsController?.setSystemBarsAppearance(if (dark) 0 else bars,bars)
         }
-        label("NEXVARY  /  MESH",true).apply {
-            val mark = ui.getDrawable(R.drawable.mesh)
-            mark?.setBounds(0,0,dp(32),dp(32))
-            compoundDrawablePadding = dp(10)
-            setCompoundDrawablesRelative(mark,null,null,null)
-            gravity = Gravity.CENTER_VERTICAL
-        }
+
     }
     private fun <V: View> add(view: V): V {
         column.addView(view,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(10) })
@@ -387,9 +394,9 @@ class MainActivity : Activity() {
     private fun card(color: Int) = GradientDrawable().apply {
         if (dark && color == panel) {
             orientation = GradientDrawable.Orientation.TOP_BOTTOM
-            colors = intArrayOf(0xFF242A2D.toInt(),panel,0xFF080A0C.toInt())
+            colors = intArrayOf(0xFF171F22.toInt(),panel,0xFF080A0C.toInt())
         } else setColor(color)
-        setStroke(dp(1), if (dark) 0xFFB5C2CB.toInt() else 0xFF667681.toInt())
+        setStroke(dp(1), if (dark) 0xFF47555C.toInt() else 0xFF667681.toInt())
         cornerRadius = dp(14).toFloat()
     }
 
@@ -412,13 +419,13 @@ class MainActivity : Activity() {
     }
     private fun label(value: String, title: Boolean = false) = add(TextView(ui).apply {
         text = value
-        textSize = if (title) 22f else 16f
+        textSize = if (title) 25f else 15f
         setTextColor(if (title) accent else ink)
         setPadding(dp(14),dp(12),dp(14),dp(12))
         if (title) {
             setTypeface(null,Typeface.BOLD)
             if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
-        } else background = card(panel)
+        } else setLineSpacing(dp(3).toFloat(),1f)
     })
     private fun say(id: Int) = label(tr(id))
     private fun field(id: Int, length: Int = 2048) = add(EditText(ui).apply {
@@ -720,7 +727,7 @@ class MainActivity : Activity() {
         if (navigation.isEmpty()) {
             val config = ui.resources.configuration
             val perLine = when {
-                config.screenWidthDp / config.fontScale >= 610 -> 5
+                config.screenWidthDp / config.fontScale >= 350 -> 5
                 config.screenWidthDp / config.fontScale >= 310 -> 3
                 else -> 2
             }
@@ -730,6 +737,9 @@ class MainActivity : Activity() {
                 for ((i,id) in group) {
                     val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
                         symbol(id,true)
+                        textSize = 12f
+                        minWidth = 0
+                        minimumWidth = 0
                         setPadding(dp(4),dp(8),dp(4),dp(8))
                     }
                     navigation.add(tab)
@@ -746,7 +756,7 @@ class MainActivity : Activity() {
             if (tab.isSelected != selected) {
                 tab.isSelected = selected
                 tab.setTextColor(if (selected) yellow else ink)
-                tab.background = card(panel).apply { if (selected) setStroke(dp(2),accent) }
+                tab.background = card(panel).apply { if (selected) { setColor(if (dark) 0xFF15382D.toInt() else paper); setStroke(dp(1),accent) } }
                 tab.setTypeface(null,if (selected) Typeface.BOLD else Typeface.NORMAL)
             }
         }
@@ -760,17 +770,29 @@ class MainActivity : Activity() {
                 else say(S.no_export)
                 act(S.quick_contacts) { show(2) }
                 act(S.export_backup) { picker(5) }
-                act(S.networks) { show(1) }
-                say(S.intro)
-                label(tr(S.reader),true)
-                request(false)
+                act(S.reader) {
+                    canvas()
+                    cancelAction = { show(0) }
+                    label(tr(S.reader),true)
+                    say(S.intro)
+                    request(false)
+                    act(S.cancel) { show(0) }
+                    refresh()
+                }
                 refresh()
             }
             1 -> networks()
             2 -> {
                 status = say(S.status)
                 if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen(requestAccess = true) } }
-                request(true)
+                if (file != null) request(true) else act(S.send) {
+                    canvas()
+                    cancelAction = { show(2) }
+                    label(tr(S.send),true)
+                    request(true)
+                    act(S.cancel) { show(2) }
+                    refresh()
+                }
                 identity(record)
                 refresh()
             }
