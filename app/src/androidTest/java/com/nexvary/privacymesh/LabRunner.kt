@@ -50,6 +50,30 @@ class LabRunner : Instrumentation() {
             val ctx = targetContext
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
             check(Build.HARDWARE in listOf("ranchu","goldfish"))
+            // Explicit live test only. No destination, credentials or payload from the caller.
+            if (scenario == "live-tor") {
+                step = "circuit"
+                val session = Session(ctx) {}
+                try {
+                    runOnMainSync { session.start() }
+                    val deadline = SystemClock.elapsedRealtime() + 310_000L
+                    while (session.port() == null && !session.failed && SystemClock.elapsedRealtime() < deadline)
+                        SystemClock.sleep(250)
+                    val port = checkNotNull(session.port())
+                    mark("circuit_ms")
+                    step = "onion-https"
+                    val target = requireNotNull(Policy.classify(
+                        "https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/robots.txt"))
+                    val text = session.transport.run(target, port, null, false) { session.port() == port }
+                    check(text.contains("user-agent:", ignoreCase = true))
+                    mark("onion_https_ms")
+                } finally {
+                    runOnMainSync { session.stop() }
+                }
+                check(session.port() == null)
+                finish(Activity.RESULT_OK, Bundle().apply { putString("stream","MESH_LIVE_OK $times") })
+                return
+            }
             if (scenario.startsWith("pair-")) {
                 step = scenario
                 val result = PairLab(ctx, pairArgs) { message ->
