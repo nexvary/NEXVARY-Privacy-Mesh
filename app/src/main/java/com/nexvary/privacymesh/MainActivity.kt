@@ -114,11 +114,6 @@ class MainActivity : Activity() {
         restoreY = savedInstanceState?.getInt("offset") ?: 0
         // Start the storage task before inflating the first view. Its callback runs on
         // the next main-loop turn, after resume, or is discarded on pause.
-        knownLogin?.let { (lang,night) ->
-            renderAppearance(lang,night)
-            loginForm(true)
-            return
-        }
         prepareLogin()
         // Draw one opaque, non-sensitive placeholder. No spinner competing with Keystore.
         setContentView(TextView(this).apply {
@@ -184,7 +179,7 @@ class MainActivity : Activity() {
             Triple(prefs.getString("lang",null), if (prefs.getBoolean("systemTheme",false)) null else prefs.getBoolean("dark",true), vault.exists())
         }) { (lang,night,existing) ->
             renderAppearance(lang,night)
-            loginForm(existing)
+            openOrPrompt(existing)
         }
     }
 
@@ -242,7 +237,7 @@ class MainActivity : Activity() {
     }
     private fun armLock() {
         timer.removeCallbacks(expire)
-        val minutes = state?.idleMinutes ?: return
+        val minutes = state?.takeIf { it.appLock }?.idleMinutes ?: return
         timer.postDelayed(expire,minutes * 60000L)
     }
     override fun onUserInteraction() {
@@ -497,16 +492,37 @@ class MainActivity : Activity() {
     }
 
     private fun login() {
-        if (knownLogin != null) return loginForm(true)
+        if (knownLogin != null) return openOrPrompt(true)
         canvas()
         progress(S.opening)
-        async(true,{ vault.exists() }) { loginForm(it) }
+        async(true,{ vault.exists() }) { openOrPrompt(it) }
+    }
+
+    private fun localized(en: String, ar: String) =
+        if (ui.resources.configuration.locales[0].language == "ar") ar else en
+
+    private fun openOrPrompt(existing: Boolean) {
+        if (!existing) return loginForm(false)
+        canvas()
+        progress(S.opening)
+        async(true,{ vault.read() }) { record ->
+            if (record.appLock || record.gate.failures != 0) {
+                loginForm(true)
+            } else {
+                knownLogin = languageCode to themePreference
+                state = record
+                watchNetwork()
+                resumePicker()
+            }
+        }
     }
 
     private fun loginForm(existing: Boolean) {
         if (existing) knownLogin = languageCode to themePreference
         canvas()
-        say(S.migration)
+        if (existing) say(S.migration) else label(localized(
+            "Set a PIN for future locking. App Lock starts off. Anyone with access to this device can open the app until you enable it.",
+            "أنشئ رمزًا للقفل لاحقًا. القفل معطّل مبدئيًا وسيتمكن من يستخدم الجهاز من فتح التطبيق حتى تفعّله."))
         val pin = field(S.pin,12).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             transformationMethod = PasswordTransformationMethod.getInstance()
@@ -533,7 +549,7 @@ class MainActivity : Activity() {
                 secret.consume { chars ->
                     elapsed(Phase.QUEUE,queued)
                     check(ticket == epoch)
-                    if (existing) vault.unlock(chars) else Access.Open(vault.create(chars))
+                    if (existing) vault.unlock(chars) else Access.Open(vault.create(chars, appLock = false))
                 }
             }) { result ->
                 pendingPin = null
@@ -711,8 +727,16 @@ class MainActivity : Activity() {
                     }
                 }
                 act(S.change_pin) { changePin(record) }
-                add(button(tr(S.idle_minutes,record.idleMinutes)) {
-                    val choices = listOf(1,2,5)
+                add(button(if (record.appLock) localized("Disable App Lock", "تعطيل قفل التطبيق")
+                    else localized("Enable App Lock", "تفعيل قفل التطبيق")) {
+                    if (record.appLock) confirm(localized(
+                        "Allow anyone using this device to open this vault without the PIN? Encryption stays on.",
+                        "هل تسمح لأي شخص يستخدم الجهاز بفتح الخزنة دون الرمز؟ سيبقى التشفير مفعّلًا.")) {
+                        update(record.copy(appLock = false))
+                    } else update(record.copy(appLock = true))
+                })
+                if (record.appLock) add(button(tr(S.idle_minutes,record.idleMinutes)) {
+                    val choices = listOf(5,15,30,60)
                     dialog = AlertDialog.Builder(ui).setItems(choices.map { tr(S.idle_minutes,it) }.toTypedArray()) { _,i ->
                         update(record.copy(idleMinutes = choices[i]))
                     }.create()
@@ -736,7 +760,7 @@ class MainActivity : Activity() {
             }
         }
         applyCapturePolicy()
-        act(S.lock) { shield(); login() }
+        if (state?.appLock == true) act(S.lock) { shield(); login() }
         if (restoreY > 0) {
             val y = restoreY
             restoreY = 0
@@ -1156,7 +1180,7 @@ class MainActivity : Activity() {
                             }
                         }
                         act(S.share) { show(2) }
-                        act(S.lock) { shield(); login() }
+                        if (state?.appLock == true) act(S.lock) { shield(); login() }
                     }
                 }
             }
@@ -1226,7 +1250,7 @@ class MainActivity : Activity() {
                         label(target.uri.host,true)
                         label(result)
                         act(S.home) { show(0) }
-                        act(S.lock) { shield(); login() }
+                        if (state?.appLock == true) act(S.lock) { shield(); login() }
                     }
                 }
             }
