@@ -911,21 +911,33 @@ class MainActivity : Activity() {
                     dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     dialog?.show()
                 })
-                if (record.exportTime > 0) label(tr(S.last_export,
-                    java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
-                if (record.exportTime <= 0) say(S.no_export)
                 act(S.theme) { changeAppearance(languageCode,!dark) }
                 act(S.system_theme) { changeAppearance(languageCode,null) }.isEnabled = themePreference != null
-                say(S.migration)
-                act(S.import_backup) { picker(4) }
-                act(S.export_backup) { picker(5) }
-                label(tr(S.about),true)
-                label(tr(S.about_build,BuildConfig.VERSION_NAME))
-                for (url in links()) add(button(url.removePrefix("mailto:")) {
-                    confirm(tr(S.leave) + "\n" + url) {
-                        runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }.onFailure { toast(S.failed) }
-                    }
-                })
+                val backupTitle = localized("Backup and restore","النسخ الاحتياطي والاستعادة")
+                add(button(backupTitle) {
+                    canvas()
+                    cancelAction = { show(4) }
+                    label(backupTitle,true)
+                    if (record.exportTime > 0) label(tr(S.last_export,
+                        java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
+                    if (record.exportTime <= 0) say(S.no_export)
+                    say(S.migration)
+                    act(S.import_backup) { picker(4) }
+                    act(S.export_backup) { picker(5) }
+                    act(S.cancel) { show(4) }
+                }.apply { symbol(S.export_backup) })
+                act(S.about) {
+                    canvas()
+                    cancelAction = { show(4) }
+                    label(tr(S.about),true)
+                    label(tr(S.about_build,BuildConfig.VERSION_NAME))
+                    for (url in links()) add(button(url.removePrefix("mailto:")) {
+                        confirm(tr(S.leave) + "\n" + url) {
+                            runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }.onFailure { toast(S.failed) }
+                        }
+                    })
+                    act(S.cancel) { show(4) }
+                }
             }
         }
         applyCapturePolicy()
@@ -1114,10 +1126,16 @@ class MainActivity : Activity() {
         canvas()
         cancelAction = { show(1) }
         label(localized("Tor bridge","جسر تور"),true)
-        label(localized("Stop Tor before changing routes. Enter one vanilla IPv4 bridge with optional fingerprint. Pluggable transports are not installed.",
-            "أوقف تور قبل تغيير المسار. أدخل جسر IPv4 عاديًا واحدًا مع بصمة اختيارية. وسائل النقل الإضافية غير مثبّتة."))
-        val entry = field(S.contact,512).apply {
-            hint = "IPv4:port [fingerprint]"
+        label(localized("Paste one complete bridge line. Stop Tor before switching. Use public test bridges only.",
+            "ألصق سطر جسر كاملًا. أوقف تور قبل التبديل. استخدم جسور اختبار عامة فقط."))
+        label(localized("Supported transports","وسائل النقل المدعومة"), true)
+        label("obfs4  ·  Snowflake  ·  WebTunnel").apply {
+            gravity = Gravity.CENTER
+            background = card(panel)
+            setTextColor(accent)
+        }
+        val entry = field(S.contact,2049).apply {
+            hint = "obfs4 · snowflake · webtunnel · IPv4"
             textDirection = View.TEXT_DIRECTION_LTR
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
@@ -1145,7 +1163,7 @@ class MainActivity : Activity() {
             if (session.started) toast(S.stop) else bridgeScreen()
         })
         act(S.stop) { session.stop(); show(1) }
-        if (session.usingBridge) label(localized("Vanilla bridge selected","تم اختيار جسر عادي"))
+        if (session.usingBridge) label(localized("Bridge mode selected","تم اختيار وضع الجسور"))
         act(S.recheck) { watchNetwork(); refresh() }
         act(S.route_report) { routeReport() }
         add(button(localized("Advanced gateways","البوابات المتقدمة")) {

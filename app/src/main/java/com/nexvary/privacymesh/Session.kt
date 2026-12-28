@@ -69,6 +69,23 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         return current.circuit.port(SystemClock.elapsedRealtime())?.takeIf { binding === current }
     }
 
+    // Accessed only by the serialized configuration worker.
+    private var proxy: IPtProxy.Controller? = null
+    private var method = ""
+
+    private fun plugin(line: String): String {
+        val name = line.substringBefore(' ')
+        if (name !in setOf("obfs4","snowflake","webtunnel")) return ""
+        val dir = context.getDir("mesh_pt",Context.MODE_PRIVATE)
+        val controller = IPtProxy.Controller(dir.absolutePath,false,false,"ERROR",null)
+        proxy = controller
+        method = name
+        controller.start(name,"")
+        val port = controller.port(name)
+        check(port in 1L..65535L && controller.localAddress(name) == "127.0.0.1:$port")
+        return "ClientTransportPlugin $name socks5 127.0.0.1:$port\n"
+    }
+
     var usingBridge = false
         private set
 
@@ -86,7 +103,8 @@ class Session(private val context: Context, private val changed: () -> Unit) {
             val ok = runCatching {
                 val file = java.io.File(context.getDir("TorService",Context.MODE_PRIVATE),"torrc")
                 val config = if (bridge == null) "UseBridges 0\n" else
-                    "SafeLogging 1\nUseBridges 1\nBridge $bridge\n"
+                    "SafeLogging 1\nUseBridges 1\n${plugin(bridge)}Bridge $bridge\n"
+                if (proxy != null) check(config.lines().count { it.startsWith("Bridge ") } == 1)
                 file.writeText(config)
                 check(file.readText() == config)
             }.isSuccess
@@ -117,6 +135,9 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         if (usingBridge) {
             usingBridge = false
             configWriter.execute {
+                runCatching { proxy?.stop(method) }
+                proxy = null
+                method = ""
                 // Leave a closed profile rather than a direct fallback.
                 runCatching { java.io.File(context.getDir("TorService",Context.MODE_PRIVATE),"torrc").writeText("DisableNetwork 1\n") }
             }

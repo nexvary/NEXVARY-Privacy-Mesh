@@ -16,9 +16,11 @@ import java.util.Locale
 /** Only a fresh, disposable emulator installation with a synthetic identity. */
 class LabRunner : Instrumentation() {
     private var timed = false
+    private var argumentsBridge = false
     private var scenario = "views"
     private var pairArgs = Bundle()
     override fun onCreate(arguments: Bundle?) {
+        argumentsBridge = arguments?.getString("bridge") == "required"
         scenario = arguments?.getString("scenario") ?: "views"
         timed = scenario == "endurance-2h"
         if (timed) scenario = "endurance"
@@ -58,7 +60,14 @@ class LabRunner : Instrumentation() {
                 step = "circuit"
                 val session = Session(ctx) {}
                 try {
-                    runOnMainSync { session.start() }
+                    val path = File(ctx.filesDir,"public-test-bridge")
+                    val selected = if (path.exists()) {
+                        val line = path.readText()
+                        check(path.delete())
+                        requireNotNull(bridgeLine(line))
+                    } else null
+                    if (scenario == "live-tor-check" && argumentsBridge) check(selected != null)
+                    runOnMainSync { session.start(selected) }
                     val deadline = SystemClock.elapsedRealtime() + 310_000L
                     while (session.port() == null && !session.failed && SystemClock.elapsedRealtime() < deadline)
                         SystemClock.sleep(250)
