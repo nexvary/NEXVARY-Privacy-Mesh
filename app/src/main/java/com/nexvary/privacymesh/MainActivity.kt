@@ -818,9 +818,7 @@ class MainActivity : Activity() {
         refresh()
         when (page) {
             0 -> {
-                emptyPanel(R.drawable.chat42,localized("No conversations", "لا توجد محادثات"),
-                    localized("Chat history is not available yet. Exchange a message with a nearby device on Wi-Fi.",
-                        "سجل المحادثات غير متاح بعد. يمكنك تبادل رسالة مع جهاز قريب عبر واي فاي."))
+                directInvite(false)
                 if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen(requestAccess = true) } }.apply {
                     background = card(accent)
                     setTextColor(paper)
@@ -838,8 +836,7 @@ class MainActivity : Activity() {
                 refresh()
             }
             5 -> {
-                emptyPanel(R.drawable.phone42,localized("Calls unavailable","المكالمات غير متاحة"),
-                    localized("This build does not support voice or video calls.", "هذا الإصدار لا يدعم المكالمات الصوتية أو المرئية."))
+                directInvite(true)
                 act(S.quick_contacts) { show(2) }
             }
             1 -> networks()
@@ -1220,7 +1217,92 @@ class MainActivity : Activity() {
     private var peer: LocalPeer? = null
     private var peerPayload: ByteArray? = null
     private var peerDeadline: Runnable? = null
+    private var room: DirectRoom? = null
+    private fun direct(calls: Boolean) {
+        val permissions = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= 37) permissions.add(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
+        if (calls) {
+            permissions.add(android.Manifest.permission.RECORD_AUDIO)
+            permissions.add(android.Manifest.permission.CAMERA)
+        }
+        val required = permissions.filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (required.isNotEmpty()) {
+            requestPermissions(required.toTypedArray(),46)
+            return
+        }
+        canvas()
+        cancelAction = { show(page) }
+        progress(S.wait_label)
+        async(false,{ LocalPeer(manager,getSystemService(android.net.nsd.NsdManager::class.java)) },S.peer_error) { local ->
+            canvas()
+            peer = local
+            val ticket = epoch
+            cancelAction = { show(page) }
+            label(localized("Pair devices","إقران الجهازين"),true)
+            label(local.address.hostAddress.orEmpty()+"\n"+local.print).apply {
+                textDirection = View.TEXT_DIRECTION_LTR
+                setTextIsSelectable(true)
+                background = card(panel)
+            }
+            val pin = field(S.peer_pin,96)
+            val ip = field(S.peer_ip,15)
+            val port = field(S.peer_port,5).apply { inputType = InputType.TYPE_CLASS_NUMBER }
+            val note = label(localized("Verify both fingerprints in person. One device listens, the other connects.",
+                "تحقّق من البصمتين حضوريًا. اختر الاستماع على جهاز والاتصال على الآخر."))
+            var busy = false
+            fun open(host: Boolean) {
+                if (busy) return
+                val expected = pin.text.toString().replace(" ","").uppercase(Locale.ROOT)
+                val target = ip.text.toString()
+                val number = port.text.toString().toIntOrNull()
+                if (state?.peers?.accepts(expected) != true || expected == local.print ||
+                    (!host && (number == null || number !in 1024..65535))) { toast(S.peer_error); return }
+                busy = true
+                note.text = tr(S.wait_label)
+                worker.execute {
+                    val result = runCatching {
+                        if (host) local.listen(expected) { n -> runOnUiThread {
+                            if (ticket == epoch) note.text = "Port $n"
+                        }} else local.connect(target,requireNotNull(number),expected)
+                    }
+                    runOnUiThread {
+                        if (ticket != epoch || !foreground) { monitor.execute { local.close() }; return@runOnUiThread }
+                        val socket = result.getOrNull()
+                        if (socket == null) { toast(S.peer_error); show(page); return@runOnUiThread }
+                        val frame = scroll.parent as LinearLayout
+                        scroll.visibility = View.GONE
+                        val live = DirectRoom(ui,socket,calls,::localized) { show(page) }
+                        room = live
+                        frame.addView(live.root,LinearLayout.LayoutParams(-1,0,1f))
+                        live.start()
+                    }
+                }
+            }
+            add(button(localized("Listen","استماع")) { open(true) })
+            add(button(localized("Connect","اتصال")) { open(false) })
+            act(S.cancel) { show(page) }
+        }
+    }
+
+    private fun directInvite(calls: Boolean) {
+        val title = if (calls) localized("Voice and video","الصوت والفيديو") else localized("New conversation","محادثة جديدة")
+        emptyPanel(if (calls) R.drawable.phone42 else R.drawable.chat42,title,
+            localized("Direct Wi-Fi · Both devices must be online. The local IP is visible to the peer. No Tor or relay. Messages disappear when you leave.",
+                "واي فاي مباشر · يجب اتصال الجهازين. يرى الطرف الآخر عنوانك المحلي. لا يمر الاتصال عبر تور أو وسيط. تختفي الرسائل عند الخروج."))
+        add(button(localized("Pair over Wi-Fi","إقران عبر واي فاي")) { direct(calls) }).apply {
+            background = card(accent)
+            setTextColor(paper)
+        }
+    }
+
+
     private fun stopPeer() {
+        room?.let {
+            (it.root.parent as? LinearLayout)?.removeView(it.root)
+            scroll.visibility = View.VISIBLE
+            it.close()
+        }
+        room = null
         peerDeadline?.let { timer.removeCallbacks(it) }
         peerDeadline = null
         peerPayload?.fill(0)

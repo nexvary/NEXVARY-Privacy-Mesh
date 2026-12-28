@@ -14,8 +14,8 @@ android {
         applicationId 'com.nexvary.privacymesh'
         minSdk 26
         targetSdk 37
-        versionCode 45
-        versionName "2.0.0-dev.6"
+        versionCode 46
+        versionName "2.0.0-dev.7"
         testInstrumentationRunner "com.nexvary.privacymesh.LabRunner"
     }
     buildTypes {
@@ -32,6 +32,7 @@ android {
 }
 dependencies {
     implementation libs.tor
+    implementation 'io.github.webrtc-sdk:android:150.7871.10'
     implementation 'com.netzarchitekten:IPtProxy:5.11.0'
     implementation libs.qr
     implementation libs.http
