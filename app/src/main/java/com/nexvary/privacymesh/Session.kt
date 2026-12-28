@@ -69,7 +69,11 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         return current.circuit.port(SystemClock.elapsedRealtime())?.takeIf { binding === current }
     }
 
-    fun start() {
+    var usingBridge = false
+        private set
+
+    fun start(bridge: String? = null) {
+        require(bridge == null || bridgeLine(bridge) == bridge)
         if (started) return
         failed = false
         if (!supported) { failed = true; changed(); return }
@@ -77,6 +81,24 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         progress = null
         val next = Binding()
         binding = next
+        usingBridge = bridge != null
+        configWriter.execute {
+            val ok = runCatching {
+                val file = java.io.File(context.getDir("TorService",Context.MODE_PRIVATE),"torrc")
+                val config = if (bridge == null) "UseBridges 0\n" else
+                    "SafeLogging 1\nUseBridges 1\nBridge $bridge\n"
+                file.writeText(config)
+                check(file.readText() == config)
+            }.isSuccess
+            main.post {
+                if (binding === next) {
+                    if (ok) bind(next) else next.fail()
+                }
+            }
+        }
+    }
+
+    private fun bind(next: Binding) {
         stage = Stage.BINDING
         next.requested = true
         val bound = try {
@@ -92,6 +114,13 @@ class Session(private val context: Context, private val changed: () -> Unit) {
     fun stop() {
         val old = binding
         binding = null
+        if (usingBridge) {
+            usingBridge = false
+            configWriter.execute {
+                // Leave a closed profile rather than a direct fallback.
+                runCatching { java.io.File(context.getDir("TorService",Context.MODE_PRIVATE),"torrc").writeText("DisableNetwork 1\n") }
+            }
+        }
         stage = Stage.IDLE
         progress = null
         failed = false
@@ -179,6 +208,7 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         // A stalled native control channel cannot consume the app's UI or vault workers.
         // An interrupted read on a previous binding can remain blocked in native I/O.
         // Reserve capacity for one replacement binding without accumulating workers.
+        private val configWriter = Executors.newSingleThreadExecutor()
         private val control = ThreadPoolExecutor(0,2,15,TimeUnit.SECONDS,SynchronousQueue<Runnable>())
     }
 }

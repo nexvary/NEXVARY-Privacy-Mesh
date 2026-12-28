@@ -1110,6 +1110,30 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun bridgeScreen() {
+        canvas()
+        cancelAction = { show(1) }
+        label(localized("Tor bridge","جسر تور"),true)
+        label(localized("Stop Tor before changing routes. Enter one vanilla IPv4 bridge with optional fingerprint. Pluggable transports are not installed.",
+            "أوقف تور قبل تغيير المسار. أدخل جسر IPv4 عاديًا واحدًا مع بصمة اختيارية. وسائل النقل الإضافية غير مثبّتة."))
+        val entry = field(S.contact,512).apply {
+            hint = "IPv4:port [fingerprint]"
+            textDirection = View.TEXT_DIRECTION_LTR
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+        }
+        add(button(localized("Start with bridge","تشغيل باستخدام الجسر")) {
+            val line = bridgeLine(entry.text.toString())
+            if (line == null) entry.error = localized("Check the bridge format","تحقّق من صيغة الجسر")
+            else if (!session.started) {
+                entry.text.clear()
+                session.start(line)
+                show(1)
+            }
+        })
+        act(S.cancel) { entry.text.clear(); show(1) }
+    }
+
     private fun networks() {
         status = say(S.status)
         if (!session.supported) say(S.tor_unsupported)
@@ -1117,9 +1141,23 @@ class MainActivity : Activity() {
             runCatching { session.start() }.onFailure { toast(S.tor_failed) }
             invalidateRoute()
         }.apply { isEnabled = false }
-        act(S.stop) { session.stop(); invalidateRoute() }
+        add(button(localized("Connect via bridge","الاتصال عبر جسر")) {
+            if (session.started) toast(S.stop) else bridgeScreen()
+        })
+        act(S.stop) { session.stop(); show(1) }
+        if (session.usingBridge) label(localized("Vanilla bridge selected","تم اختيار جسر عادي"))
         act(S.recheck) { watchNetwork(); refresh() }
         act(S.route_report) { routeReport() }
+        add(button(localized("Advanced gateways","البوابات المتقدمة")) {
+            canvas()
+            cancelAction = { show(1) }
+            act(S.cancel) { show(1) }
+            gateways()
+        })
+        refresh()
+    }
+
+    private fun gateways() {
         say(S.route_help)
         say(S.external)
         say(S.probe_help)
