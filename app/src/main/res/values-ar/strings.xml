@@ -136,4 +136,7 @@
     <string name="capture_enable">السماح بلقطات الشاشة حتى القفل</string>
     <string name="capture_disable">منع لقطات الشاشة الآن</string>
     <string name="capture_warning">قد تكشف اللقطات والتسجيل ومشاركة الشاشة جهات الاتصال والرسائل وتفاصيل الشبكة في التبويبات الرئيسية. تعود الحماية عند القفل أو مغادرة التطبيق. هل تسمح بذلك لهذه الجلسة؟</string>
+    <string name="chats">المحادثات</string>
+    <string name="contacts_tab">جهات الاتصال</string>
+    <string name="calls">المكالمات</string>
 </resources>

@@ -50,12 +50,15 @@ class MainActivity : Activity() {
     private lateinit var column: LinearLayout
     private lateinit var scroll: ScrollView
     private lateinit var dock: LinearLayout
-    private val pageOffsets = IntArray(5)
+    private val pageOffsets = IntArray(tabs.size)
     private var pending: Pair<Int,Uri>? = null
     private var pickingDocument = false
     private var file: ByteArray? = null
     private var scanned = ""
-    private val tabs = intArrayOf(S.home,S.networks,S.share,S.audit,S.settings)
+    private val tabs = intArrayOf(S.chats,S.networks,S.contacts_tab,S.audit,S.settings,S.calls)
+    private val destinations = listOf(0,2,5,1,4)
+    private lateinit var toolbar: LinearLayout
+    private lateinit var signal: TextView
     private var backupStatus = Finding.UNKNOWN
     private val probes = ProbeHistory()
     private var gatewayView: TextView? = null
@@ -146,6 +149,7 @@ class MainActivity : Activity() {
         val cancel = cancelAction
         when {
             cancel != null -> cancel()
+            state != null && tabsVisible && page == 3 -> show(4)
             state != null && tabsVisible && page != 0 -> show(0)
             else -> finish()
         }
@@ -317,6 +321,7 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         stopPeer()
         val reuse = keepTabs && tabsVisible && scroll.context === ui
+        if (::toolbar.isInitialized) toolbar.visibility = View.GONE
         if (!reuse) {
             navigation.clear()
             if (::dock.isInitialized) dock.removeAllViews()
@@ -361,19 +366,12 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(panel)
         }
-        frame.addView(TextView(ui).apply {
-            setText(R.string.mesh_wordmark)
-            textSize = 15f
-            letterSpacing = .12f
-            setTextColor(ink)
-            setTypeface(null,Typeface.BOLD)
-            setPadding(dp(18),dp(12),dp(18),dp(12))
-            val logo = ui.getDrawable(R.drawable.mesh)
-            logo?.setBounds(0,0,dp(28),dp(28))
-            setCompoundDrawablesRelative(logo,null,null,null)
-            compoundDrawablePadding = dp(12)
+        toolbar = LinearLayout(ui).apply {
             gravity = Gravity.CENTER_VERTICAL
-        },LinearLayout.LayoutParams(-1,-2))
+            setPadding(dp(8),dp(6),dp(8),dp(6))
+            visibility = View.GONE
+        }
+        frame.addView(toolbar,LinearLayout.LayoutParams(-1,-2))
         frame.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         frame.addView(dock,LinearLayout.LayoutParams(-1,-2))
         setContentView(frame)
@@ -402,6 +400,9 @@ class MainActivity : Activity() {
 
     private fun Button.symbol(id: Int, above: Boolean = false) {
         val icon = when (id) {
+            S.chats -> R.drawable.chat42
+            S.contacts_tab -> R.drawable.people42
+            S.calls -> R.drawable.phone42
             S.home -> R.drawable.mesh_home
             S.networks -> R.drawable.mesh_networks
             S.share, S.send, S.quick_contacts -> R.drawable.mesh_share
@@ -717,59 +718,97 @@ class MainActivity : Activity() {
             changeAppearance(if (ui.resources.configuration.locales[0].language == "ar") "en" else "ar",themePreference)
         }
     }
+    private fun topBar(record: State) {
+        toolbar.removeAllViews()
+        toolbar.visibility = View.VISIBLE
+        fun icon(drawable: Int, description: String, action: () -> Unit) {
+            toolbar.addView(ImageButton(ui).apply {
+                contentDescription = description
+                setImageResource(drawable)
+                setPadding(dp(10),dp(10),dp(10),dp(10))
+                background = android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x3348FF94),null,
+                    GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) })
+                setOnClickListener { action() }
+            },dp(48),dp(48))
+        }
+        icon(R.drawable.people42,tr(S.identity)) { identity(record) }
+        signal = TextView(ui).apply {
+            textSize = 12f
+            setTextColor(ink)
+            background = card(panel)
+            gravity = Gravity.CENTER
+            setPadding(dp(4),dp(7),dp(4),dp(7))
+            text = tr(S.unverified)
+        }
+        toolbar.addView(signal,LinearLayout.LayoutParams(0,-2,1f))
+        icon(R.drawable.search42,tr(S.directory_search)) { show(2); searchRequested = true }
+        icon(R.drawable.more42,tr(S.settings)) {
+            dialog = AlertDialog.Builder(ui).setItems(arrayOf(tr(S.settings),tr(S.audit),tr(S.export_backup))) { _,which ->
+                when (which) { 0 -> show(4); 1 -> show(3); 2 -> picker(5) }
+            }.create()
+            dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            dialog?.show()
+        }
+    }
+
+    private var searchRequested = false
+
     private fun show(index: Int) {
         val record = state ?: return
         if (tabsVisible) pageOffsets[page] = scroll.scrollY
         if (index != page) restoreY = pageOffsets[index]
+        searchRequested = false
         page = index
         canvas(keepTabs = true)
         tabsVisible = true
         if (navigation.isEmpty()) {
+            val row = LinearLayout(ui)
+            dock.addView(row,LinearLayout.LayoutParams(-1,-2))
             val config = ui.resources.configuration
-            val perLine = when {
-                config.screenWidthDp / config.fontScale >= 350 -> 5
-                config.screenWidthDp / config.fontScale >= 310 -> 3
-                else -> 2
-            }
-            tabs.withIndex().chunked(perLine).forEach { group ->
-                val row = LinearLayout(ui)
-                dock.addView(row,LinearLayout.LayoutParams(-1,-2))
-                for ((i,id) in group) {
-                    val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
-                        symbol(id,true)
-                        textSize = 12f
-                        minWidth = 0
-                        minimumWidth = 0
-                        setPadding(dp(4),dp(8),dp(4),dp(8))
-                    }
-                    navigation.add(tab)
-                    row.addView(tab,LinearLayout.LayoutParams(0,-2,1f).apply {
-                        marginStart = dp(2)
-                        marginEnd = dp(2)
-                    })
+            val compact = config.screenWidthDp / config.fontScale < 350
+            for (i in destinations) {
+                val id = tabs[i]
+                val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
+                    symbol(id,true)
+                    contentDescription = tr(id)
+                    tooltipText = tr(id)
+                    if (compact) text = null
+                    textSize = 11f
+                    minWidth = 0
+                    minimumWidth = 0
+                    setPadding(0,dp(9),0,dp(9))
                 }
+                navigation.add(tab)
+                row.addView(tab,LinearLayout.LayoutParams(0,-2,1f))
             }
             headerCount = column.childCount
         }
         navigation.forEachIndexed { i, tab ->
-            val selected = i == index
-            if (tab.isSelected != selected) {
-                tab.isSelected = selected
-                tab.setTextColor(if (selected) yellow else ink)
-                tab.background = card(panel).apply { if (selected) { setColor(if (dark) 0xFF15382D.toInt() else paper); setStroke(dp(1),accent) } }
-                tab.setTypeface(null,if (selected) Typeface.BOLD else Typeface.NORMAL)
-            }
+            val selected = destinations[i] == index
+            tab.isSelected = selected
+            tab.setTextColor(if (selected) accent else ink)
+            tab.background = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x3348FF94),
+                GradientDrawable().apply {
+                    setColor(if (!selected) panel else if (dark) 0xFF15382D.toInt() else paper)
+                    cornerRadius = dp(18).toFloat()
+                },null)
+            tab.setTypeface(null,if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
+        topBar(record)
         label(tr(tabs[page]),true)
+        refresh()
         when (page) {
             0 -> {
-                status = say(S.status)
-                label(tr(S.home_summary,record.contacts.size,record.peers.trusted.size))
-                if (record.exportTime > 0) label(tr(S.last_export,
-                    java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
-                else say(S.no_export)
+                emptyPanel(R.drawable.chat42,localized("No conversations", "لا توجد محادثات"),
+                    localized("Chat history is not available yet. Exchange a message with a nearby device on Wi-Fi.",
+                        "سجل المحادثات غير متاح بعد. يمكنك تبادل رسالة مع جهاز قريب عبر واي فاي."))
+                if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen(requestAccess = true) } }.apply {
+                    background = card(accent)
+                    setTextColor(paper)
+                }
                 act(S.quick_contacts) { show(2) }
-                act(S.export_backup) { picker(5) }
                 act(S.reader) {
                     canvas()
                     cancelAction = { show(0) }
@@ -780,6 +819,11 @@ class MainActivity : Activity() {
                     refresh()
                 }
                 refresh()
+            }
+            5 -> {
+                emptyPanel(R.drawable.phone42,localized("Calls unavailable","المكالمات غير متاحة"),
+                    localized("This build does not support voice or video calls.", "هذا الإصدار لا يدعم المكالمات الصوتية أو المرئية."))
+                act(S.quick_contacts) { show(2) }
             }
             1 -> networks()
             2 -> {
@@ -793,7 +837,10 @@ class MainActivity : Activity() {
                     act(S.cancel) { show(2) }
                     refresh()
                 }
-                identity(record)
+                act(S.identity) { identity(record) }
+                add(button(localized("Add contact","إضافة جهة اتصال")) { addContact(record) })
+                if (scanned.isNotEmpty()) { addContact(record); return }
+                contactList(record)
                 refresh()
             }
             3 -> {
@@ -813,6 +860,7 @@ class MainActivity : Activity() {
                 act(S.clear) { confirm(tr(S.clear)) { update(record.copy(events = emptyList())) } }
             }
             4 -> {
+                act(S.audit) { show(3) }
                 language()
                 act(if (allowScreenshots) S.capture_disable else S.capture_enable) {
                     if (allowScreenshots) {
@@ -965,7 +1013,7 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
-        if (status == null && diagnosticView == null && submit == null) return
+        if (!tabsVisible && status == null && diagnosticView == null && submit == null) return
         val id = ++checkId
         val generation = epoch
         val backup = backupStatus
@@ -978,6 +1026,14 @@ class MainActivity : Activity() {
             val online = if (full) reading?.online else isOnline()
             runOnUiThread {
                 if (epoch != generation || id != checkId || state == null) return@runOnUiThread
+                if (tabsVisible) {
+                    signal.text = when (online) {
+                        true -> localized("Network available","الشبكة متاحة")
+                        false -> tr(S.offline)
+                        null -> tr(S.unverified)
+                    }
+                    signal.setTextColor(if (online == true) accent else yellow)
+                }
                 val available = online == true && watched != null
                 val connection = when {
                     online == false -> S.offline
@@ -1358,7 +1414,34 @@ class MainActivity : Activity() {
             }
         }.apply { isEnabled = false }
     }
+    private fun emptyPanel(icon: Int, headline: String, detail: String) {
+        add(LinearLayout(ui).apply {
+            orientation = LinearLayout.VERTICAL
+            background = card(panel)
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20),dp(30),dp(20),dp(30))
+            addView(ImageView(ui).apply { setImageResource(icon) },dp(54),dp(54))
+            addView(TextView(ui).apply {
+                text = headline
+                gravity = Gravity.CENTER
+                textSize = 19f
+                setTypeface(null,Typeface.BOLD)
+                setTextColor(ink)
+                setPadding(0,dp(16),0,dp(6))
+            })
+            addView(TextView(ui).apply {
+                text = detail
+                gravity = Gravity.CENTER
+                textSize = 14f
+                setTextColor(if (dark) 0xFFB5C2CB.toInt() else ink)
+            })
+        })
+    }
+
     private fun identity(record: State) {
+        canvas()
+        cancelAction = { show(page) }
+        act(S.cancel) { show(page) }
         say(S.identity)
         val identifier = label(record.id).apply { textDirection = View.TEXT_DIRECTION_LTR }
         val qr = add(ImageView(ui).apply {
@@ -1381,10 +1464,17 @@ class MainActivity : Activity() {
                 async(false,{ Backup.identity() }) { update(record.copy(id = it,peers = PeerTrust(blocked = record.peers.blocked)).event(Event.ROTATED)) }
             }
         }
+    }
+
+    private fun addContact(record: State) {
+        canvas()
+        cancelAction = { show(2) }
+        label(localized("Add contact","إضافة جهة اتصال"),true)
         val name = field(S.name,41)
         val id = field(S.contact,530).apply {
             textDirection = View.TEXT_DIRECTION_LTR
             setText(scanned)
+            scanned = ""
         }
         act(S.qr) { picker(2) }
         act(S.save) { saveContact(record,name,id,null) }
@@ -1393,6 +1483,10 @@ class MainActivity : Activity() {
             val found = record.contacts.find { it.name == name.text.toString().trim() && it.id == candidate }
             if (found == null) id.error = tr(S.mismatch) else compareContact(record,found)
         }
+        act(S.cancel) { show(2) }
+    }
+
+    private fun contactList(record: State) {
         label(tr(S.directory,record.contacts.size),true)
         if (record.contacts.isEmpty()) {
             say(S.directory_empty)
@@ -1481,6 +1575,11 @@ class MainActivity : Activity() {
 
     private fun directory(record: State, index: ContactDirectory, prints: Map<String,String>) {
         val search = field(S.directory_search,512)
+        if (searchRequested) {
+            searchRequested = false
+            search.requestFocus()
+            search.post { if (search.isAttachedToWindow) scroll.scrollTo(0,search.top) }
+        }
         val selected = mutableSetOf<String>()
         var newest = true
         var verified: Boolean? = null
