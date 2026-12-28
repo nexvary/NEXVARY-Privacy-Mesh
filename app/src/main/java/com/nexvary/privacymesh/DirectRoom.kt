@@ -13,7 +13,7 @@ import java.util.concurrent.*
 import javax.net.ssl.SSLSocket
 
 internal class DirectRoom(
-    val ctx: Context, val socket: SSLSocket, val ready: Boolean,
+    val ctx: Context, val socket: SSLSocket, val ready: Boolean, val relay: Relay?,
     val lang: (String,String)->String, val leave: ()->Unit
 ) : Closeable {
     private val main = Handler(Looper.getMainLooper())
@@ -38,7 +38,7 @@ internal class DirectRoom(
         setTextColor(0xffe6edf1.toInt())
         setPadding(dp(12),dp(8),dp(12),dp(8))
     }
-    private val status = caption(lang("Private Wi-Fi session","جلسة واي فاي خاصة"))
+    private val status = caption(if (relay == null) lang("Private Wi-Fi session","جلسة واي فاي خاصة") else lang("Relay · pinned TLS","وسيط · قناة موثقة"))
     private val stats = caption("").apply { visibility = View.GONE }
     private val screen = SurfaceViewRenderer(ctx).apply { visibility = View.GONE }
     private fun action(title: String, click: ()->Unit) = Button(ctx).apply {
@@ -200,11 +200,11 @@ internal class DirectRoom(
         controls(true)
     }
     private fun begin(caller: Boolean) {
-        status.text = lang("Direct WebRTC · Wi-Fi","اتصال مباشر · واي فاي")
+        status.text = if (relay != null) lang("TURN only","عبر TURN فقط") else lang("Direct WebRTC · Wi-Fi","اتصال مباشر · واي فاي")
         controls(true)
         stats.visibility = View.VISIBLE
         runCatching {
-            val call = DirectMedia(ctx,requireNotNull(socket.localAddress.hostAddress),
+            val call = DirectMedia(ctx,relay,requireNotNull(socket.localAddress.hostAddress),
                 requireNotNull(socket.inetAddress.hostAddress),screen,::emit,{ stats.text = it },{ end(true) })
             media = call
             call.start(caller,video)

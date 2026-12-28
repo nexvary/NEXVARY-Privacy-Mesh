@@ -1218,7 +1218,7 @@ class MainActivity : Activity() {
     private var peerPayload: ByteArray? = null
     private var peerDeadline: Runnable? = null
     private var room: DirectRoom? = null
-    private fun direct(calls: Boolean) {
+    private fun direct(calls: Boolean, online: Boolean = false) {
         val permissions = mutableListOf<String>()
         if (Build.VERSION.SDK_INT >= 37) permissions.add(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
         if (calls) {
@@ -1238,8 +1238,8 @@ class MainActivity : Activity() {
             peer = local
             val ticket = epoch
             cancelAction = { show(page) }
-            label(localized("Pair devices","إقران الجهازين"),true)
-            label(local.address.hostAddress.orEmpty()+"\n"+local.print).apply {
+            label(if (online) localized("Internet relay","وسيط الإنترنت") else localized("Pair devices","إقران الجهازين"),true)
+            label((if (online) "TLS" else local.address.hostAddress.orEmpty())+"\n"+local.print).apply {
                 textDirection = View.TEXT_DIRECTION_LTR
                 setTextIsSelectable(true)
                 background = card(panel)
@@ -1247,7 +1247,17 @@ class MainActivity : Activity() {
             val pin = field(S.peer_pin,96)
             val ip = field(S.peer_ip,15)
             val port = field(S.peer_port,5).apply { inputType = InputType.TYPE_CLASS_NUMBER }
-            val note = label(localized("Verify both fingerprints in person. One device listens, the other connects.",
+            if (online) {
+                ip.hint = localized("Relay IPv4","عنوان الوسيط IPv4")
+                port.hint = localized("Relay TCP port","منفذ الوسيط TCP")
+            }
+            val user = if (online && calls) field(S.peer_ip,128).apply { hint = localized("TURN username","اسم مستخدم TURN") } else null
+            val password = if (online && calls) field(S.peer_ip,256).apply {
+                hint = localized("TURN password","كلمة مرور TURN")
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            } else null
+            val note = label(if (online) localized("Verify fingerprints independently. Join on both devices within 90 seconds. Media uses TURN on UDP 3478 only.",
+                "تحقق من البصمتين عبر قناة مستقلة. انضم من الجهازين خلال 90 ثانية. الوسائط عبر TURN فقط بمنفذ UDP 3478.") else localized("Verify both fingerprints in person. One device listens, the other connects.",
                 "تحقّق من البصمتين حضوريًا. اختر الاستماع على جهاز والاتصال على الآخر."))
             var busy = false
             fun open(host: Boolean) {
@@ -1257,11 +1267,16 @@ class MainActivity : Activity() {
                 val number = port.text.toString().toIntOrNull()
                 if (state?.peers?.accepts(expected) != true || expected == local.print ||
                     (!host && (number == null || number !in 1024..65535))) { toast(S.peer_error); return }
+                val relay = if (online) runCatching {
+                    Relay(target,requireNotNull(number),user?.text?.toString().orEmpty(),password?.text?.toString().orEmpty()).also {
+                        require(!calls || it.user.isNotBlank())
+                    }
+                }.getOrElse { toast(S.peer_error); return } else null
                 busy = true
                 note.text = tr(S.wait_label)
                 worker.execute {
                     val result = runCatching {
-                        if (host) local.listen(expected) { n -> runOnUiThread {
+                        if (relay != null) local.relay(relay,expected) else if (host) local.listen(expected) { n -> runOnUiThread {
                             if (ticket == epoch) note.text = "Port $n"
                         }} else local.connect(target,requireNotNull(number),expected)
                     }
@@ -1271,15 +1286,15 @@ class MainActivity : Activity() {
                         if (socket == null) { toast(S.peer_error); show(page); return@runOnUiThread }
                         val frame = scroll.parent as LinearLayout
                         scroll.visibility = View.GONE
-                        val live = DirectRoom(ui,socket,calls,::localized) { show(page) }
+                        val live = DirectRoom(ui,socket,calls,relay,::localized) { show(page) }
                         room = live
                         frame.addView(live.root,LinearLayout.LayoutParams(-1,0,1f))
                         live.start()
                     }
                 }
             }
-            add(button(localized("Listen","استماع")) { open(true) })
-            add(button(localized("Connect","اتصال")) { open(false) })
+            if (!online) add(button(localized("Listen","استماع")) { open(true) })
+            add(button(if (online) localized("Join","انضمام") else localized("Connect","اتصال")) { open(false) })
             act(S.cancel) { show(page) }
         }
     }
@@ -1293,6 +1308,9 @@ class MainActivity : Activity() {
             background = card(accent)
             setTextColor(paper)
         }
+        label(localized("Internet · Your own relay sees IPs, timing and a stable pair ID. No Tor. Both devices must stay online. No chat history.",
+            "الإنترنت · يرى الوسيط العناوين والتوقيت ومعرّفًا ثابتًا للزوج. دون تور. تتطلب الجلسة اتصال الطرفين ولا تحفظ المحادثات."))
+        add(button(localized("Internet relay","وسيط الإنترنت")) { direct(calls,true) })
     }
 
 

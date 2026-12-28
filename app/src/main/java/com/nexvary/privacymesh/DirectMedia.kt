@@ -10,6 +10,7 @@ import java.io.Closeable
 /** One call per authenticated room. SDP travels only on the existing pinned TLS connection. */
 internal class DirectMedia(
     private val ctx: Context,
+    private val relay: Relay?,
     private val ip: String,
     private val remote: String,
     private val display: SurfaceViewRenderer,
@@ -46,7 +47,12 @@ internal class DirectMedia(
 
     fun start(caller: Boolean, withVideo: Boolean) {
         val f = engine(ctx)
-        val config = PeerConnection.RTCConfiguration(emptyList()).apply {
+        val servers = relay?.let {
+            listOf(PeerConnection.IceServer.builder("turn:"+it.ip+":3478?transport=udp")
+                .setUsername(it.user).setPassword(it.password).createIceServer())
+        } ?: emptyList()
+        val config = PeerConnection.RTCConfiguration(servers).apply {
+            if (relay != null) iceTransportsType = PeerConnection.IceTransportsType.RELAY
             sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
             tcpCandidatePolicy = PeerConnection.TcpCandidatePolicy.DISABLED
         }
@@ -108,7 +114,8 @@ internal class DirectMedia(
     private fun candidate(line: String, host: String): Boolean {
         val p = line.trim().split(Regex(" +"))
         return p.size >= 8 && p[0].startsWith("candidate:") && p[2].equals("udp",true) &&
-            p[4] == host && p[6] == "typ" && p[7] == "host" && '\n' !in line && '\r' !in line
+            p[6] == "typ" && (if (relay == null) p[4] == host && p[7] == "host"
+            else p[4] == relay.ip && p[7] == "relay") && '\n' !in line && '\r' !in line
     }
     private fun sendCandidate(c: IceCandidate) {
         emit("ice",c.sdpMid+"\n"+c.sdpMLineIndex+"\n"+c.sdp)

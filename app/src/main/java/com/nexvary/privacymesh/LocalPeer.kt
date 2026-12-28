@@ -75,6 +75,22 @@ internal class LocalPeer(private val cm: ConnectivityManager, private val nsd: N
         socket.soTimeout = 65000
         return socket
     }
+    fun relay(config: Relay, pin: String): SSLSocket {
+        val raw = track(Socket())
+        network.bindSocket(raw)
+        raw.connect(InetSocketAddress(config.address,config.port),10000)
+        raw.soTimeout = 95000
+        raw.getOutputStream().write(config.room(print,pin))
+        check(raw.getInputStream().read() == 1)
+        val socket = track(tls(pin).socketFactory.createSocket(raw,config.ip,config.port,true) as SSLSocket)
+        socket.useClientMode = print < pin
+        if (!socket.useClientMode) socket.needClientAuth = true
+        check(network == cm.activeNetwork && !closed)
+        socket.soTimeout = 15000
+        socket.startHandshake()
+        socket.soTimeout = 65000
+        return socket
+    }
     fun connect(ip: String, port: Int, pin: String): SSLSocket {
         val parts = ip.split('.')
         require(parts.size == 4 && parts.all { it.length in 1..3 && it.toInt() in 0..255 && it.toInt().toString() == it })
