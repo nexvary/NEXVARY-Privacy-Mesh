@@ -14,8 +14,8 @@ android {
         applicationId 'com.nexvary.privacymesh'
         minSdk 26
         targetSdk 37
-        versionCode 42
-        versionName "2.0.0-dev.3"
+        versionCode 43
+        versionName "2.0.0-dev.4"
         testInstrumentationRunner "com.nexvary.privacymesh.LabRunner"
     }
     buildTypes {

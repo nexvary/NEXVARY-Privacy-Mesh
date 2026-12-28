@@ -133,11 +133,11 @@ class MainActivity : Activity() {
     }
 
     // API 33+ uses the registered OnBackInvokedCallback in onCreate. This override
-    // exists solely for older systems, which have no OnBackInvokedDispatcher.
+    // also handles legacy dispatch when predictive gestures are disabled.
     @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Android 8–12 back dispatch")
     override fun onBackPressed() {
-        if (Build.VERSION.SDK_INT < 33) back()
+        back()
     }
 
     private fun back() {
@@ -547,6 +547,11 @@ class MainActivity : Activity() {
         if (existing) knownLogin = languageCode to themePreference
         canvas()
         if (!existing) {
+            label(tr(S.mesh_wordmark)).apply {
+                setTextColor(accent)
+                letterSpacing = .12f
+                setTypeface(null,Typeface.BOLD)
+            }
             label(localized("Your private space", "مساحتك الخاصة"), true).apply {
                 textSize = 29f
                 setPadding(0, dp(42), 0, dp(8))
@@ -733,6 +738,18 @@ class MainActivity : Activity() {
             },dp(48),dp(48))
         }
         icon(R.drawable.people42,tr(S.identity)) { identity(record) }
+        val heading = LinearLayout(ui).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        heading.addView(TextView(ui).apply {
+            text = tr(tabs[page])
+            setTextColor(ink)
+            setTypeface(null,Typeface.BOLD)
+            gravity = Gravity.CENTER
+            textSize = 17f
+            if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        })
         signal = TextView(ui).apply {
             textSize = 12f
             setTextColor(ink)
@@ -741,9 +758,10 @@ class MainActivity : Activity() {
             setPadding(dp(4),dp(7),dp(4),dp(7))
             text = tr(S.unverified)
         }
-        toolbar.addView(signal,LinearLayout.LayoutParams(0,-2,1f))
+        heading.addView(signal)
+        toolbar.addView(heading,LinearLayout.LayoutParams(0,-2,1f))
         icon(R.drawable.search42,tr(S.directory_search)) { show(2); searchRequested = true }
-        icon(R.drawable.more42,tr(S.settings)) {
+        icon(R.drawable.more42,localized("More options","خيارات إضافية")) {
             dialog = AlertDialog.Builder(ui).setItems(arrayOf(tr(S.settings),tr(S.audit),tr(S.export_backup))) { _,which ->
                 when (which) { 0 -> show(4); 1 -> show(3); 2 -> picker(5) }
             }.create()
@@ -797,7 +815,6 @@ class MainActivity : Activity() {
             tab.setTypeface(null,if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
         topBar(record)
-        label(tr(tabs[page]),true)
         refresh()
         when (page) {
             0 -> {
@@ -844,6 +861,7 @@ class MainActivity : Activity() {
                 refresh()
             }
             3 -> {
+                label(tr(S.home_summary,record.contacts.size,record.peers.trusted.size))
                 diagnosticPanel(record)
                 label(tr(S.retention,record.days))
                 act(S.change_days) {
@@ -895,6 +913,7 @@ class MainActivity : Activity() {
                 })
                 if (record.exportTime > 0) label(tr(S.last_export,
                     java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
+                if (record.exportTime <= 0) say(S.no_export)
                 act(S.theme) { changeAppearance(languageCode,!dark) }
                 act(S.system_theme) { changeAppearance(languageCode,null) }.isEnabled = themePreference != null
                 say(S.migration)
