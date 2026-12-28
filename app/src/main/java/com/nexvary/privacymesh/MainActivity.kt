@@ -50,12 +50,12 @@ class MainActivity : Activity() {
     private lateinit var column: LinearLayout
     private lateinit var scroll: ScrollView
     private lateinit var dock: LinearLayout
-    private val pageOffsets = IntArray(tabs.size)
     private var pending: Pair<Int,Uri>? = null
     private var pickingDocument = false
     private var file: ByteArray? = null
     private var scanned = ""
     private val tabs = intArrayOf(S.chats,S.networks,S.contacts_tab,S.audit,S.settings,S.calls)
+    private val pageOffsets = IntArray(tabs.size)
     private val destinations = listOf(0,2,5,1,4)
     private lateinit var toolbar: LinearLayout
     private lateinit var signal: TextView
