@@ -1,3 +1,12 @@
+# Development additions • 2.0.0-dev.8
+
+The older inventories below predate these dependencies. Redistribution review and updated SBOMs remain outstanding. The following declarations refer to the wrappers, not a license audit of their transitive native components.
+
+| Runtime | Source | Purpose | Declaration | AAR SHA-256 |
+|---|---|---|---|---|
+| io.github.webrtc-sdk:android:150.7871.10 | [Maven POM](https://repo.maven.apache.org/maven2/io/github/webrtc-sdk/android/150.7871.10/android-150.7871.10.pom) | Direct Wi-Fi audio/video | BSD-3-Clause | `a7fce0bd117e52e7dcf5f89a8a706ff4b7c03fb54f496fb404a03f87b215e343` |
+| com.netzarchitekten:IPtProxy:5.11.0 | [License](app/src/main/assets/IPtProxy-LICENSE.txt) | Tor transports | MIT | `983760a91867b61c40724cb3cb61052856e96308b529cb6dd0aa2f57879b718a` |
+
 # Dependency register • 1.1.0-RC1
 
 The [SPDX inventory](SBOM.spdx.json) records artifact URLs, native source pins, dependency relationships and available SHA-256 checksums. The [CycloneDX inventory](runtime.cdx.json) covers resolved runtime Maven artifacts. A declared license records upstream terms. Redistribution approval remains pending. Preserve the [notice bundle](THIRD_PARTY_NOTICES.md).
