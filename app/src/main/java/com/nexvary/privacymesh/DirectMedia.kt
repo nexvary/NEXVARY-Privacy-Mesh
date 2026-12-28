@@ -41,7 +41,7 @@ internal class DirectMedia(
     private var sent = false
     private var closed = false
     private fun post(action: ()->Unit) {
-        main.post { if (!closed) runCatching(action).onFailure { fail() } }
+        main.post { if (!closed) runCatching(action).onFailure { trace("callback " + it.javaClass.simpleName); fail() } }
     }
 
     fun start(caller: Boolean, withVideo: Boolean) {
@@ -76,39 +76,61 @@ internal class DirectMedia(
         poll()
     }
 
-    private inner class Description(val answer: Boolean = false) : SdpObserver {
+    private val localIce = mutableListOf<IceCandidate>()
+    private val remoteIce = mutableListOf<IceCandidate>()
+    private var remoteReady = false
+    private fun trace(msg: String) {
+        if (BuildConfig.DEBUG) android.util.Log.i("MeshMedia",msg)
+    }
+    private inner class Description(val remoteSet: Boolean = false,val answer: Boolean = false) : SdpObserver {
         override fun onCreateSuccess(desc: SessionDescription) = post {
             pc?.setLocalDescription(Description(),desc)
         }
         override fun onSetSuccess() = post {
-            if (answer) pc?.createAnswer(Description(),MediaConstraints())
+            if (remoteSet) {
+                remoteReady = true
+                remoteIce.forEach { pc?.addIceCandidate(it) }
+                remoteIce.clear()
+                if (answer) pc?.createAnswer(Description(),MediaConstraints())
+            } else {
+                val local = requireNotNull(pc?.localDescription)
+                val sdp = local.description.lines().filterNot { it.startsWith("a=candidate:") }.joinToString("\r\n")
+                emit(if (local.type == SessionDescription.Type.OFFER) "offer" else "answer",sdp)
+                sent = true
+                trace("description sent")
+                localIce.forEach { sendCandidate(it) }
+                localIce.clear()
+            }
         }
-        override fun onCreateFailure(error: String) = post(fail)
-        override fun onSetFailure(error: String) = post(fail)
+        override fun onCreateFailure(error: String) = post { trace("create failed"); fail() }
+        override fun onSetFailure(error: String) = post { trace("set failed"); fail() }
     }
-
     private fun candidate(line: String, host: String): Boolean {
-        val parts = line.split(' ')
-        return parts.size >= 8 && parts[2].equals("udp",true) && parts[4] == host &&
-            parts[6] == "typ" && parts[7] == "host"
+        val p = line.trim().split(Regex(" +"))
+        return p.size >= 8 && p[0].startsWith("candidate:") && p[2].equals("udp",true) &&
+            p[4] == host && p[6] == "typ" && p[7] == "host" && '\n' !in line && '\r' !in line
     }
-
+    private fun sendCandidate(c: IceCandidate) {
+        emit("ice",c.sdpMid+"\n"+c.sdpMLineIndex+"\n"+c.sdp)
+        trace("candidate sent")
+    }
+    override fun onIceCandidate(value: IceCandidate) = post {
+        if (candidate(value.sdp,ip)) {
+            if (sent) sendCandidate(value) else if (localIce.size < 20) localIce.add(value)
+        } else trace("candidate filtered")
+    }
+    fun remoteCandidate(body: String) {
+        val parts = body.split('\n',limit=3)
+        require(parts.size == 3 && candidate(parts[2],remote) && parts[1].toInt() in 0..2)
+        val c = IceCandidate(parts[0],parts[1].toInt(),parts[2])
+        if (remoteReady) pc?.addIceCandidate(c) else if (remoteIce.size < 20) remoteIce.add(c)
+    }
     fun remoteDescription(offer: Boolean, sdp: String) {
-        val candidates = sdp.lines().filter { it.startsWith("a=candidate:") }
-        require(candidates.isNotEmpty() && candidates.all { candidate(it,remote) })
+        require(!sdp.contains("a=candidate:",true))
         val type = if (offer) SessionDescription.Type.OFFER else SessionDescription.Type.ANSWER
-        pc?.setRemoteDescription(Description(offer),SessionDescription(type,sdp))
+        pc?.setRemoteDescription(Description(true,offer),SessionDescription(type,sdp))
     }
-
-    override fun onIceGatheringChange(value: PeerConnection.IceGatheringState) = post {
-        if (value == PeerConnection.IceGatheringState.COMPLETE && !sent) {
-            val local = requireNotNull(pc?.localDescription)
-            val lines = local.description.lines().filter { !it.startsWith("a=candidate:") || candidate(it,ip) }
-            check(lines.any { it.startsWith("a=candidate:") })
-            sent = true
-            emit(if (local.type == SessionDescription.Type.OFFER) "offer" else "answer",lines.joinToString("\r\n"))
-        }
-    }
+    override fun onIceGatheringChange(value: PeerConnection.IceGatheringState) { trace("gather $value") }
     private fun poll() {
         if (closed) return
         pc?.getStats { report ->
@@ -126,11 +148,11 @@ internal class DirectMedia(
         if (track is VideoTrack) post { if (egl != null) track.addSink(display) }
     }
     override fun onIceConnectionChange(value: PeerConnection.IceConnectionState) {
+        trace("ice $value")
         if (value == PeerConnection.IceConnectionState.FAILED) post(fail)
     }
     override fun onSignalingChange(value: PeerConnection.SignalingState) {}
     override fun onIceConnectionReceivingChange(value: Boolean) {}
-    override fun onIceCandidate(value: IceCandidate) {}
     override fun onIceCandidatesRemoved(value: Array<IceCandidate>) {}
     override fun onAddStream(stream: MediaStream) {}
     override fun onRemoveStream(stream: MediaStream) {}

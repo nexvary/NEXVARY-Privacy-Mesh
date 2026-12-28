@@ -186,6 +186,7 @@ internal class DirectRoom(
                 phase = "active"
                 media?.remoteDescription(type == "offer",body)
             }
+            "ice" -> if (phase == "active") media?.remoteCandidate(body)
             "end" -> end(false)
             else -> error("Unexpected frame")
         }
