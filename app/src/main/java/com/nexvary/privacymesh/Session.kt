@@ -69,7 +69,28 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         return current.circuit.port(SystemClock.elapsedRealtime())?.takeIf { binding === current }
     }
 
-    fun start() {
+    // Accessed only by the serialized configuration worker.
+    private var proxy: IPtProxy.Controller? = null
+    private var method = ""
+
+    private fun plugin(line: String): String {
+        val name = line.substringBefore(' ')
+        if (name !in setOf("obfs4","snowflake","webtunnel")) return ""
+        val dir = context.getDir("mesh_pt",Context.MODE_PRIVATE)
+        val controller = IPtProxy.Controller(dir.absolutePath,false,false,"ERROR",null)
+        proxy = controller
+        method = name
+        controller.start(name,"")
+        val port = controller.port(name)
+        check(port in 1L..65535L && controller.localAddress(name) == "127.0.0.1:$port")
+        return "ClientTransportPlugin $name socks5 127.0.0.1:$port\n"
+    }
+
+    var usingBridge = false
+        private set
+
+    fun start(bridge: String? = null) {
+        require(bridge == null || bridgeLine(bridge) == bridge)
         if (started) return
         failed = false
         if (!supported) { failed = true; changed(); return }
@@ -77,6 +98,25 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         progress = null
         val next = Binding()
         binding = next
+        usingBridge = bridge != null
+        configWriter.execute {
+            val ok = runCatching {
+                val file = java.io.File(context.getDir("TorService",Context.MODE_PRIVATE),"torrc")
+                val config = if (bridge == null) "UseBridges 0\n" else
+                    "SafeLogging 1\nUseBridges 1\n${plugin(bridge)}Bridge $bridge\n"
+                if (proxy != null) check(config.lines().count { it.startsWith("Bridge ") } == 1)
+                file.writeText(config)
+                check(file.readText() == config)
+            }.isSuccess
+            main.post {
+                if (binding === next) {
+                    if (ok) bind(next) else next.fail()
+                }
+            }
+        }
+    }
+
+    private fun bind(next: Binding) {
         stage = Stage.BINDING
         next.requested = true
         val bound = try {
@@ -92,6 +132,16 @@ class Session(private val context: Context, private val changed: () -> Unit) {
     fun stop() {
         val old = binding
         binding = null
+        if (usingBridge) {
+            usingBridge = false
+            configWriter.execute {
+                runCatching { proxy?.stop(method) }
+                proxy = null
+                method = ""
+                // Leave a closed profile rather than a direct fallback.
+                runCatching { java.io.File(context.getDir("TorService",Context.MODE_PRIVATE),"torrc").writeText("DisableNetwork 1\n") }
+            }
+        }
         stage = Stage.IDLE
         progress = null
         failed = false
@@ -179,6 +229,7 @@ class Session(private val context: Context, private val changed: () -> Unit) {
         // A stalled native control channel cannot consume the app's UI or vault workers.
         // An interrupted read on a previous binding can remain blocked in native I/O.
         // Reserve capacity for one replacement binding without accumulating workers.
+        private val configWriter = Executors.newSingleThreadExecutor()
         private val control = ThreadPoolExecutor(0,2,15,TimeUnit.SECONDS,SynchronousQueue<Runnable>())
     }
 }

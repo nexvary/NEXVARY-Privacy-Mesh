@@ -136,4 +136,7 @@
     <string name="capture_enable">Allow screenshots until lock</string>
     <string name="capture_disable">Block screenshots now</string>
     <string name="capture_warning">Screenshots, recording and screen sharing can expose contacts, messages and network details on the main tabs. Protection resumes when you lock or leave the app. Allow for this session?</string>
+    <string name="chats">Chats</string>
+    <string name="contacts_tab">Contacts</string>
+    <string name="calls">Calls</string>
 </resources>

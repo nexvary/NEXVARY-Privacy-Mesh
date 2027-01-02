@@ -16,9 +16,11 @@ import java.util.Locale
 /** Only a fresh, disposable emulator installation with a synthetic identity. */
 class LabRunner : Instrumentation() {
     private var timed = false
+    private var argumentsBridge = false
     private var scenario = "views"
     private var pairArgs = Bundle()
     override fun onCreate(arguments: Bundle?) {
+        argumentsBridge = arguments?.getString("bridge") == "required"
         scenario = arguments?.getString("scenario") ?: "views"
         timed = scenario == "endurance-2h"
         if (timed) scenario = "endurance"
@@ -58,7 +60,14 @@ class LabRunner : Instrumentation() {
                 step = "circuit"
                 val session = Session(ctx) {}
                 try {
-                    runOnMainSync { session.start() }
+                    val path = File(ctx.filesDir,"public-test-bridge")
+                    val selected = if (path.exists()) {
+                        val line = path.readText()
+                        check(path.delete())
+                        requireNotNull(bridgeLine(line))
+                    } else null
+                    if (scenario == "live-tor-check" && argumentsBridge) check(selected != null)
+                    runOnMainSync { session.start(selected) }
                     val deadline = SystemClock.elapsedRealtime() + 310_000L
                     while (session.port() == null && !session.failed && SystemClock.elapsedRealtime() < deadline)
                         SystemClock.sleep(250)
@@ -245,26 +254,13 @@ class LabRunner : Instrumentation() {
             check(scenario in listOf("views","endurance","quick","light") && !Vault(ctx).exists())
             val activity = startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             fun root() = activity.findViewById<ViewGroup>(android.R.id.content)
-            fun button(label: String) = root().tree().filterIsInstance<Button>().firstOrNull { it.text.toString() == label }
+            fun button(label: String) = root().tree().filterIsInstance<Button>().firstOrNull { it.text.toString() == label || it.contentDescription?.toString() == label }
             val initial = if (ctx.resources.configuration.locales[0].language == "ar") "ar" else "en"
-            step = "input"
-            await(step) {
-                val field = root().tree().filterIsInstance<EditText>().singleOrNull() ?: return@await false
-                if (!field.isShown || !field.isLaidOut || !field.hasWindowFocus()) return@await false
-                field.requestFocusFromTouch() && field.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_4))
-            }
-            await("accepted") {
-                val field = root().tree().filterIsInstance<EditText>().single()
-                check(!field.isSaveEnabled && field.text.length == 1)
-                field.text.clear()
-                true
-            }
-            mark("input_confirmed_ms")
             step = "create"
             val pin = (100000 + SecureRandom().nextInt(900000)).toString()
             await(step) {
                 val b = button(ctx.getString(R.string.create)) ?: return@await false
-                root().tree().filterIsInstance<EditText>().single().setText(pin)
+                check(root().tree().none { it is EditText })
                 b.performClick()
             }
             mark("submitted_ms")
@@ -272,10 +268,36 @@ class LabRunner : Instrumentation() {
             await(step) {
                 val tree = root().tree()
                 check(tree.none { it is ProgressBar && it.isIndeterminate })
-                button(ctx.getString(R.string.home))?.isSelected == true
+                button(ctx.getString(R.string.chats))?.isSelected == true
             }
             mark("home_ms")
-            val tabs = listOf(R.string.home,R.string.networks,R.string.share,R.string.audit,R.string.settings)
+            step = "default-unlocked"
+            val fresh = Vault(ctx).read()
+            check(!fresh.appLock && fresh.verifier.isEmpty())
+            runOnMainSync {
+                callActivityOnPause(activity)
+                callActivityOnResume(activity)
+            }
+            await(step) {
+                check(button(ctx.getString(R.string.unlock)) == null)
+                button(ctx.getString(R.string.settings))?.performClick() == true
+            }
+            step = "opt-in-lock"
+            await(step) {
+                button(if (initial == "ar") "تفعيل قفل التطبيق" else "Enable App Lock")?.performClick() == true
+            }
+            await(step) {
+                val fields = root().tree().filterIsInstance<EditText>()
+                if (fields.size != 2) return@await false
+                check(fields.none { it.isSaveEnabled })
+                fields.forEach { it.setText(pin) }
+                button(ctx.getString(R.string.confirm))?.performClick() == true
+            }
+            await(step) { button(ctx.getString(R.string.lock)) != null }
+            check(Vault(ctx).read().id == fresh.id)
+            check(Vault(ctx).read().appLock)
+            await(step) { button(ctx.getString(R.string.chats))?.performClick() == true }
+            val tabs = listOf(R.string.chats,R.string.contacts_tab,R.string.calls,R.string.networks,R.string.settings)
             if (scenario == "light") {
                 step = "switch-theme"
                 await(step) { button(ctx.getString(R.string.settings))?.performClick() == true }
@@ -322,7 +344,7 @@ class LabRunner : Instrumentation() {
             val localized = ctx.createConfigurationContext(last)
             await(step) { button(localized.getString(R.string.lock))?.performClick() == true }
             await(step) {
-                check(button(localized.getString(R.string.home)) == null)
+                check(button(localized.getString(R.string.chats)) == null)
                 val unlock = button(localized.getString(R.string.unlock)) ?: return@await false
                 val field = root().tree().filterIsInstance<EditText>().single()
                 check(field.text.isEmpty())
@@ -352,7 +374,7 @@ class LabRunner : Instrumentation() {
                     data.appendText("$name,$index,$dt,$rss,$threads,$fds\n")
                 }
                 val full = scenario == "endurance"
-                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3","1.1.0-RC1.4")
+                val candidate = ctx.packageManager.getPackageInfo(ctx.packageName,0).versionName in listOf("1.1.0-RC1.2","1.1.0-RC1.3","1.1.0-RC1.4","2.0.0-dev.1","2.0.0-dev.2")
                 val correct = if (full) 200 else 2
                 fun submit(value: String, iCheck: Boolean = false): Long {
                     var t = 0L
@@ -379,7 +401,7 @@ class LabRunner : Instrumentation() {
                         step = "deny-$i"
                         val t = submit((if (pin.first()=='1') "2" else "1") + pin.drop(1))
                         await(step) {
-                            check(button(localized.getString(R.string.home)) == null)
+                            check(button(localized.getString(R.string.chats)) == null)
                             button(localized.getString(R.string.unlock)) != null
                         }
                         check(Vault(ctx).read().gate.failures == 1)
@@ -393,7 +415,7 @@ class LabRunner : Instrumentation() {
                     }
                     record("unlock",i,t)
                     check(Vault(ctx).read().gate == Gate())
-                    val pair = listOf(R.string.home,R.string.settings)
+                    val pair = listOf(R.string.chats,R.string.settings)
                     for (target in if (full && i < 50) pair + pair else pair) {
                         step = "navigate-$i"
                         val nav = SystemClock.elapsedRealtime()
@@ -402,7 +424,7 @@ class LabRunner : Instrumentation() {
                             val b = button(localized.getString(target))
                             b?.isSelected == true && b.isLaidOut && !root().isLayoutRequested
                         }
-                        record(if (target == R.string.home) "home" else "settings",i,nav)
+                        record(if (target == R.string.chats) "home" else "settings",i,nav)
                     }
                 }
                 step = "pause-during-auth"
@@ -412,12 +434,12 @@ class LabRunner : Instrumentation() {
                     root().tree().filterIsInstance<EditText>().single().setText(pin)
                     b.performClick()
                     callActivityOnPause(activity)
-                    check(button(localized.getString(R.string.home)) == null)
+                    check(button(localized.getString(R.string.chats)) == null)
                     callActivityOnResume(activity)
                     true
                 }
                 await(step) {
-                    check(button(localized.getString(R.string.home)) == null)
+                    check(button(localized.getString(R.string.chats)) == null)
                     button(localized.getString(R.string.unlock)) != null
                 }
                 waitForIdleSync()

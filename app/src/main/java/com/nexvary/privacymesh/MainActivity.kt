@@ -49,10 +49,16 @@ class MainActivity : Activity() {
     private var dialog: AlertDialog? = null
     private lateinit var column: LinearLayout
     private lateinit var scroll: ScrollView
+    private lateinit var dock: LinearLayout
     private var pending: Pair<Int,Uri>? = null
+    private var pickingDocument = false
     private var file: ByteArray? = null
     private var scanned = ""
-    private val tabs = intArrayOf(S.home,S.networks,S.share,S.audit,S.settings)
+    private val tabs = intArrayOf(S.chats,S.networks,S.contacts_tab,S.audit,S.settings,S.calls)
+    private val pageOffsets = IntArray(tabs.size)
+    private val destinations = listOf(0,2,5,1,4)
+    private lateinit var toolbar: LinearLayout
+    private lateinit var signal: TextView
     private var backupStatus = Finding.UNKNOWN
     private val probes = ProbeHistory()
     private var gatewayView: TextView? = null
@@ -114,11 +120,6 @@ class MainActivity : Activity() {
         restoreY = savedInstanceState?.getInt("offset") ?: 0
         // Start the storage task before inflating the first view. Its callback runs on
         // the next main-loop turn, after resume, or is discarded on pause.
-        knownLogin?.let { (lang,night) ->
-            renderAppearance(lang,night)
-            loginForm(true)
-            return
-        }
         prepareLogin()
         // Draw one opaque, non-sensitive placeholder. No spinner competing with Keystore.
         setContentView(TextView(this).apply {
@@ -132,11 +133,11 @@ class MainActivity : Activity() {
     }
 
     // API 33+ uses the registered OnBackInvokedCallback in onCreate. This override
-    // exists solely for older systems, which have no OnBackInvokedDispatcher.
+    // also handles legacy dispatch when predictive gestures are disabled.
     @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Android 8–12 back dispatch")
     override fun onBackPressed() {
-        if (Build.VERSION.SDK_INT < 33) back()
+        back()
     }
 
     private fun back() {
@@ -148,6 +149,7 @@ class MainActivity : Activity() {
         val cancel = cancelAction
         when {
             cancel != null -> cancel()
+            state != null && tabsVisible && page == 3 -> show(4)
             state != null && tabsVisible && page != 0 -> show(0)
             else -> finish()
         }
@@ -184,7 +186,7 @@ class MainActivity : Activity() {
             Triple(prefs.getString("lang",null), if (prefs.getBoolean("systemTheme",false)) null else prefs.getBoolean("dark",true), vault.exists())
         }) { (lang,night,existing) ->
             renderAppearance(lang,night)
-            loginForm(existing)
+            openOrPrompt(existing)
         }
     }
 
@@ -196,8 +198,14 @@ class MainActivity : Activity() {
             epoch++
             field.text.clear()
             field.clearFocus()
-        } else shield()
+        } else shield(keepTunnel = pickingDocument && state != null)
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        timer.removeCallbacks(expire)
+        if (sessionHolder.isInitialized()) session.stop()
+        super.onDestroy()
     }
 
     private fun watchNetwork() {
@@ -242,7 +250,7 @@ class MainActivity : Activity() {
     }
     private fun armLock() {
         timer.removeCallbacks(expire)
-        val minutes = state?.idleMinutes ?: return
+        val minutes = state?.takeIf { it.appLock }?.idleMinutes ?: return
         timer.postDelayed(expire,minutes * 60000L)
     }
     override fun onUserInteraction() {
@@ -260,7 +268,7 @@ class MainActivity : Activity() {
         } else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
-    private fun shield() {
+    private fun shield(keepTunnel: Boolean = false) {
         allowScreenshots = false
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         timer.removeCallbacks(expire)
@@ -283,7 +291,9 @@ class MainActivity : Activity() {
         scanned = ""
         probes.invalidate()
         if (::column.isInitialized) canvas()
-        if (sessionHolder.isInitialized()) session.stop()
+        if (sessionHolder.isInitialized()) {
+            if (keepTunnel) session.transport.cancel() else session.stop()
+        }
     }
 
     private fun changeAppearance(lang: String?, night: Boolean?) {
@@ -305,15 +315,17 @@ class MainActivity : Activity() {
     }
 
     private val navigation = ArrayList<Button>(5)
-    private var headerCount = 1
+    private var headerCount = 0
 
     private fun canvas(keepTabs: Boolean = false) {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         stopPeer()
         val reuse = keepTabs && tabsVisible && scroll.context === ui
+        if (::toolbar.isInitialized) toolbar.visibility = View.GONE
         if (!reuse) {
             navigation.clear()
-            headerCount = 1
+            if (::dock.isInitialized) dock.removeAllViews()
+            headerCount = 0
         }
         loginInput?.text?.clear()
         loginInput = null
@@ -331,7 +343,8 @@ class MainActivity : Activity() {
             scroll.scrollTo(0,0)
             return
         }
-        val root = ScrollView(ui).apply {
+        val frame = LinearLayout(ui).apply {
+            orientation = LinearLayout.VERTICAL
             layoutDirection = ui.resources.configuration.layoutDirection
             setBackgroundColor(paper)
             setOnApplyWindowInsetsListener { view, ins ->
@@ -345,12 +358,23 @@ class MainActivity : Activity() {
         }
         column = LinearLayout(ui).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18),dp(22),dp(18),dp(28))
+            setPadding(dp(16),dp(8),dp(16),dp(24))
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         }
-        scroll = root
-        root.addView(column)
-        setContentView(root)
+        scroll = ScrollView(ui).apply { addView(column) }
+        dock = LinearLayout(ui).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(panel)
+        }
+        toolbar = LinearLayout(ui).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8),dp(6),dp(8),dp(6))
+            visibility = View.GONE
+        }
+        frame.addView(toolbar,LinearLayout.LayoutParams(-1,-2))
+        frame.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        frame.addView(dock,LinearLayout.LayoutParams(-1,-2))
+        setContentView(frame)
         // PhoneWindow needs its decor installed before looking up the insets controller.
         // A warm recreation can reach this path without ever drawing the placeholder.
         if (Build.VERSION.SDK_INT >= 30) {
@@ -358,13 +382,7 @@ class MainActivity : Activity() {
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
             window.insetsController?.setSystemBarsAppearance(if (dark) 0 else bars,bars)
         }
-        label("NEXVARY  /  MESH",true).apply {
-            val mark = ui.getDrawable(R.drawable.mesh)
-            mark?.setBounds(0,0,dp(32),dp(32))
-            compoundDrawablePadding = dp(10)
-            setCompoundDrawablesRelative(mark,null,null,null)
-            gravity = Gravity.CENTER_VERTICAL
-        }
+
     }
     private fun <V: View> add(view: V): V {
         column.addView(view,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(10) })
@@ -374,14 +392,17 @@ class MainActivity : Activity() {
     private fun card(color: Int) = GradientDrawable().apply {
         if (dark && color == panel) {
             orientation = GradientDrawable.Orientation.TOP_BOTTOM
-            colors = intArrayOf(0xFF242A2D.toInt(),panel,0xFF080A0C.toInt())
+            colors = intArrayOf(0xFF171F22.toInt(),panel,0xFF080A0C.toInt())
         } else setColor(color)
-        setStroke(dp(1), if (dark) 0xFFB5C2CB.toInt() else 0xFF667681.toInt())
+        setStroke(dp(1), if (dark) 0xFF47555C.toInt() else 0xFF667681.toInt())
         cornerRadius = dp(14).toFloat()
     }
 
     private fun Button.symbol(id: Int, above: Boolean = false) {
         val icon = when (id) {
+            S.chats -> R.drawable.chat42
+            S.contacts_tab -> R.drawable.people42
+            S.calls -> R.drawable.phone42
             S.home -> R.drawable.mesh_home
             S.networks -> R.drawable.mesh_networks
             S.share, S.send, S.quick_contacts -> R.drawable.mesh_share
@@ -399,13 +420,13 @@ class MainActivity : Activity() {
     }
     private fun label(value: String, title: Boolean = false) = add(TextView(ui).apply {
         text = value
-        textSize = if (title) 22f else 16f
+        textSize = if (title) 25f else 15f
         setTextColor(if (title) accent else ink)
         setPadding(dp(14),dp(12),dp(14),dp(12))
         if (title) {
             setTypeface(null,Typeface.BOLD)
             if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
-        } else background = card(panel)
+        } else setLineSpacing(dp(3).toFloat(),1f)
     })
     private fun say(id: Int) = label(tr(id))
     private fun field(id: Int, length: Int = 2048) = add(EditText(ui).apply {
@@ -497,22 +518,73 @@ class MainActivity : Activity() {
     }
 
     private fun login() {
-        if (knownLogin != null) return loginForm(true)
+        if (knownLogin != null) return openOrPrompt(true)
         canvas()
         progress(S.opening)
-        async(true,{ vault.exists() }) { loginForm(it) }
+        async(true,{ vault.exists() }) { openOrPrompt(it) }
+    }
+
+    private fun localized(en: String, ar: String) =
+        if (ui.resources.configuration.locales[0].language == "ar") ar else en
+
+    private fun openOrPrompt(existing: Boolean) {
+        if (!existing) return loginForm(false)
+        canvas()
+        progress(S.opening)
+        async(true,{ vault.read() }) { record ->
+            if (record.appLock || record.gate.failures != 0) {
+                loginForm(true)
+            } else {
+                knownLogin = languageCode to themePreference
+                state = record
+                watchNetwork()
+                resumePicker()
+            }
+        }
     }
 
     private fun loginForm(existing: Boolean) {
         if (existing) knownLogin = languageCode to themePreference
         canvas()
+        if (!existing) {
+            label(tr(S.mesh_wordmark)).apply {
+                setTextColor(accent)
+                letterSpacing = .12f
+                setTypeface(null,Typeface.BOLD)
+            }
+            label(localized("Your private space", "مساحتك الخاصة"), true).apply {
+                textSize = 29f
+                setPadding(0, dp(42), 0, dp(8))
+            }
+            label(localized("Create a local identity without a phone number or email.", "أنشئ هوية محلية دون رقم هاتف أو بريد إلكتروني."))
+            label(localized("Storage is encrypted. Anyone using your unlocked device can open Mesh until you enable App Lock in Settings.",
+                "التخزين مشفّر. يمكن لمن يستخدم جهازك المفتوح دخول التطبيق حتى تفعّل القفل من الإعدادات."))
+            val ticket = epoch
+            act(S.create) {
+                if (ticket == epoch && foreground) {
+                    canvas()
+                    progress(S.wait_label)
+                    async(true, { vault.createWithoutPin() }) { record ->
+                        knownLogin = languageCode to themePreference
+                        state = record
+                        watchNetwork()
+                        show(0)
+                    }
+                }
+            }.apply {
+                background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(accent) }
+                setTextColor(paper)
+            }
+            language()
+            return
+        }
         say(S.migration)
         val pin = field(S.pin,12).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             transformationMethod = PasswordTransformationMethod.getInstance()
         }
         loginInput = pin
-        act(if (existing) S.unlock else S.create) {
+        act(S.unlock) {
             if (!foreground || loginInput !== pin || pendingPin != null) return@act
             val request = System.nanoTime()
             val input = measured(Phase.INPUT) {
@@ -533,7 +605,7 @@ class MainActivity : Activity() {
                 secret.consume { chars ->
                     elapsed(Phase.QUEUE,queued)
                     check(ticket == epoch)
-                    if (existing) vault.unlock(chars) else Access.Open(vault.create(chars))
+                    vault.unlock(chars)
                 }
             }) { result ->
                 pendingPin = null
@@ -570,6 +642,40 @@ class MainActivity : Activity() {
             notice?.let { toast(it) }
         }
     }
+    private fun enrollLock(record: State) {
+        canvas()
+        label(localized("Set up App Lock", "إعداد قفل التطبيق"), true)
+        fun secretField(id: Int) = field(id,12).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            transformationMethod = PasswordTransformationMethod.getInstance()
+        }
+        val first = secretField(S.new_pin)
+        val second = secretField(S.repeat_pin)
+        val form = epoch
+        act(S.confirm) {
+            if (epoch != form || !foreground) return@act
+            if (!validPin(first.text) || !TextUtils.equals(first.text,second.text)) {
+                second.text.clear()
+                toast(S.pin_mismatch)
+                return@act
+            }
+            val secret = PendingPin(CharArray(first.length()) { first.text[it] })
+            first.text.clear()
+            second.text.clear()
+            pendingPin = secret
+            canvas()
+            progress(S.wait_label)
+            val ticket = epoch
+            async(true, { secret.consume { chars -> check(ticket == epoch); vault.enroll(record.revision, chars) } }) {
+                pendingPin = null
+                state = it
+                armLock()
+                show(4)
+            }
+        }
+        act(S.cancel) { show(4) }
+    }
+
     private fun changePin(record: State) {
         canvas()
         fun entry(id: Int) = field(id,12).apply {
@@ -617,68 +723,142 @@ class MainActivity : Activity() {
             changeAppearance(if (ui.resources.configuration.locales[0].language == "ar") "en" else "ar",themePreference)
         }
     }
+    private fun topBar(record: State) {
+        toolbar.removeAllViews()
+        toolbar.visibility = View.VISIBLE
+        fun icon(drawable: Int, description: String, action: () -> Unit) {
+            toolbar.addView(ImageButton(ui).apply {
+                contentDescription = description
+                setImageResource(drawable)
+                setPadding(dp(10),dp(10),dp(10),dp(10))
+                background = android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x3348FF94),null,
+                    GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) })
+                setOnClickListener { action() }
+            },dp(48),dp(48))
+        }
+        icon(R.drawable.people42,tr(S.identity)) { identity(record) }
+        val heading = LinearLayout(ui).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        heading.addView(TextView(ui).apply {
+            text = tr(tabs[page])
+            setTextColor(ink)
+            setTypeface(null,Typeface.BOLD)
+            gravity = Gravity.CENTER
+            textSize = 17f
+            if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        })
+        signal = TextView(ui).apply {
+            textSize = 12f
+            setTextColor(ink)
+            background = card(panel)
+            gravity = Gravity.CENTER
+            setPadding(dp(4),dp(7),dp(4),dp(7))
+            text = tr(S.unverified)
+        }
+        heading.addView(signal)
+        toolbar.addView(heading,LinearLayout.LayoutParams(0,-2,1f))
+        icon(R.drawable.search42,tr(S.directory_search)) { show(2); searchRequested = true }
+        icon(R.drawable.more42,localized("More options","خيارات إضافية")) {
+            dialog = AlertDialog.Builder(ui).setItems(arrayOf(tr(S.settings),tr(S.audit),tr(S.export_backup))) { _,which ->
+                when (which) { 0 -> show(4); 1 -> show(3); 2 -> picker(5) }
+            }.create()
+            dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            dialog?.show()
+        }
+    }
+
+    private var searchRequested = false
+
     private fun show(index: Int) {
         val record = state ?: return
+        if (tabsVisible) pageOffsets[page] = scroll.scrollY
+        if (index != page) restoreY = pageOffsets[index]
+        searchRequested = false
         page = index
         canvas(keepTabs = true)
         tabsVisible = true
         if (navigation.isEmpty()) {
+            val row = LinearLayout(ui)
+            dock.addView(row,LinearLayout.LayoutParams(-1,-2))
             val config = ui.resources.configuration
-            val perLine = when {
-                config.screenWidthDp / config.fontScale >= 610 -> 5
-                config.screenWidthDp / config.fontScale >= 310 -> 3
-                else -> 2
-            }
-            tabs.withIndex().chunked(perLine).forEach { group ->
-                val row = add(LinearLayout(ui))
-                for ((i,id) in group) {
-                    val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
-                        symbol(id,true)
-                        setPadding(dp(4),dp(8),dp(4),dp(8))
-                    }
-                    navigation.add(tab)
-                    row.addView(tab,LinearLayout.LayoutParams(0,-2,1f).apply {
-                        marginStart = dp(2)
-                        marginEnd = dp(2)
-                    })
+            val compact = config.screenWidthDp / config.fontScale < 350
+            for (i in destinations) {
+                val id = tabs[i]
+                val tab = button(tr(id)) { if (!tabsVisible || i != page) show(i) }.apply {
+                    symbol(id,true)
+                    contentDescription = tr(id)
+                    tooltipText = tr(id)
+                    if (compact) text = null
+                    textSize = 11f
+                    minWidth = 0
+                    minimumWidth = 0
+                    setPadding(0,dp(9),0,dp(9))
                 }
+                navigation.add(tab)
+                row.addView(tab,LinearLayout.LayoutParams(0,-2,1f))
             }
             headerCount = column.childCount
         }
         navigation.forEachIndexed { i, tab ->
-            val selected = i == index
-            if (tab.isSelected != selected) {
-                tab.isSelected = selected
-                tab.setTextColor(if (selected) yellow else ink)
-                tab.background = card(panel).apply { if (selected) setStroke(dp(2),accent) }
-                tab.setTypeface(null,if (selected) Typeface.BOLD else Typeface.NORMAL)
-            }
+            val selected = destinations[i] == index
+            tab.isSelected = selected
+            tab.setTextColor(if (selected) accent else ink)
+            tab.background = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x3348FF94),
+                GradientDrawable().apply {
+                    setColor(if (!selected) panel else if (dark) 0xFF15382D.toInt() else paper)
+                    cornerRadius = dp(18).toFloat()
+                },null)
+            tab.setTypeface(null,if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
-        label(tr(tabs[page]),true)
+        topBar(record)
+        refresh()
         when (page) {
             0 -> {
-                status = say(S.status)
-                label(tr(S.home_summary,record.contacts.size,record.peers.trusted.size))
-                if (record.exportTime > 0) label(tr(S.last_export,
-                    java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
-                else say(S.no_export)
+                directInvite(false)
+                if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen(requestAccess = true) } }.apply {
+                    background = card(accent)
+                    setTextColor(paper)
+                }
                 act(S.quick_contacts) { show(2) }
-                act(S.export_backup) { picker(5) }
-                act(S.networks) { show(1) }
-                say(S.intro)
-                label(tr(S.reader),true)
-                request(false)
+                act(S.reader) {
+                    canvas()
+                    cancelAction = { show(0) }
+                    label(tr(S.reader),true)
+                    say(S.intro)
+                    request(false)
+                    act(S.cancel) { show(0) }
+                    refresh()
+                }
                 refresh()
+            }
+            5 -> {
+                directInvite(true)
+                act(S.quick_contacts) { show(2) }
             }
             1 -> networks()
             2 -> {
                 status = say(S.status)
                 if (BuildConfig.BUILD_TYPE != "release") act(S.peer) { confirm(tr(S.peer_help)) { peerScreen(requestAccess = true) } }
-                request(true)
-                identity(record)
+                if (file != null) request(true) else act(S.send) {
+                    canvas()
+                    cancelAction = { show(2) }
+                    label(tr(S.send),true)
+                    request(true)
+                    act(S.cancel) { show(2) }
+                    refresh()
+                }
+                act(S.identity) { identity(record) }
+                add(button(localized("Add contact","إضافة جهة اتصال")) { addContact(record) })
+                if (scanned.isNotEmpty()) { addContact(record); return }
+                contactList(record)
                 refresh()
             }
             3 -> {
+                label(tr(S.home_summary,record.contacts.size,record.peers.trusted.size))
                 diagnosticPanel(record)
                 label(tr(S.retention,record.days))
                 act(S.change_days) {
@@ -695,6 +875,7 @@ class MainActivity : Activity() {
                 act(S.clear) { confirm(tr(S.clear)) { update(record.copy(events = emptyList())) } }
             }
             4 -> {
+                act(S.audit) { show(3) }
                 language()
                 act(if (allowScreenshots) S.capture_disable else S.capture_enable) {
                     if (allowScreenshots) {
@@ -710,33 +891,54 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                act(S.change_pin) { changePin(record) }
-                add(button(tr(S.idle_minutes,record.idleMinutes)) {
-                    val choices = listOf(1,2,5)
+                if (record.verifier.isNotEmpty()) act(S.change_pin) { changePin(record) }
+                add(button(if (record.appLock) localized("Disable App Lock", "تعطيل قفل التطبيق")
+                    else localized("Enable App Lock", "تفعيل قفل التطبيق")) {
+                    if (record.appLock) confirm(localized(
+                        "Allow anyone using this device to open this vault without the PIN? Encryption stays on.",
+                        "هل تسمح لأي شخص يستخدم الجهاز بفتح الخزنة دون الرمز؟ سيبقى التشفير مفعّلًا.")) {
+                        update(record.copy(appLock = false))
+                    } else if (record.verifier.isEmpty()) enrollLock(record) else update(record.copy(appLock = true))
+                })
+                if (record.appLock) add(button(tr(S.idle_minutes,record.idleMinutes)) {
+                    val choices = listOf(5,15,30,60)
                     dialog = AlertDialog.Builder(ui).setItems(choices.map { tr(S.idle_minutes,it) }.toTypedArray()) { _,i ->
                         update(record.copy(idleMinutes = choices[i]))
                     }.create()
                     dialog?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     dialog?.show()
                 })
-                if (record.exportTime > 0) label(tr(S.last_export,
-                    java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
                 act(S.theme) { changeAppearance(languageCode,!dark) }
                 act(S.system_theme) { changeAppearance(languageCode,null) }.isEnabled = themePreference != null
-                say(S.migration)
-                act(S.import_backup) { picker(4) }
-                act(S.export_backup) { picker(5) }
-                label(tr(S.about),true)
-                label(tr(S.about_build,BuildConfig.VERSION_NAME))
-                for (url in links()) add(button(url.removePrefix("mailto:")) {
-                    confirm(tr(S.leave) + "\n" + url) {
-                        runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }.onFailure { toast(S.failed) }
-                    }
-                })
+                val backupTitle = localized("Backup and restore","النسخ الاحتياطي والاستعادة")
+                add(button(backupTitle) {
+                    canvas()
+                    cancelAction = { show(4) }
+                    label(backupTitle,true)
+                    if (record.exportTime > 0) label(tr(S.last_export,
+                        java.text.DateFormat.getDateTimeInstance().format(Date(record.exportTime)),record.exportBytes))
+                    if (record.exportTime <= 0) say(S.no_export)
+                    say(S.migration)
+                    act(S.import_backup) { picker(4) }
+                    act(S.export_backup) { picker(5) }
+                    act(S.cancel) { show(4) }
+                }.apply { symbol(S.export_backup) })
+                act(S.about) {
+                    canvas()
+                    cancelAction = { show(4) }
+                    label(tr(S.about),true)
+                    label(tr(S.about_build,BuildConfig.VERSION_NAME))
+                    for (url in links()) add(button(url.removePrefix("mailto:")) {
+                        confirm(tr(S.leave) + "\n" + url) {
+                            runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }.onFailure { toast(S.failed) }
+                        }
+                    })
+                    act(S.cancel) { show(4) }
+                }
             }
         }
         applyCapturePolicy()
-        act(S.lock) { shield(); login() }
+        if (state?.appLock == true) act(S.lock) { shield(); login() }
         if (restoreY > 0) {
             val y = restoreY
             restoreY = 0
@@ -839,7 +1041,7 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
-        if (status == null && diagnosticView == null && submit == null) return
+        if (!tabsVisible && status == null && diagnosticView == null && submit == null) return
         val id = ++checkId
         val generation = epoch
         val backup = backupStatus
@@ -852,6 +1054,14 @@ class MainActivity : Activity() {
             val online = if (full) reading?.online else isOnline()
             runOnUiThread {
                 if (epoch != generation || id != checkId || state == null) return@runOnUiThread
+                if (tabsVisible) {
+                    signal.text = when (online) {
+                        true -> localized("Network available","الشبكة متاحة")
+                        false -> tr(S.offline)
+                        null -> tr(S.unverified)
+                    }
+                    signal.setTextColor(if (online == true) accent else yellow)
+                }
                 val available = online == true && watched != null
                 val connection = when {
                     online == false -> S.offline
@@ -909,6 +1119,36 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun bridgeScreen() {
+        canvas()
+        cancelAction = { show(1) }
+        label(localized("Tor bridge","جسر تور"),true)
+        label(localized("Paste one complete bridge line. Stop Tor before switching. Use public test bridges only.",
+            "ألصق سطر جسر كاملًا. أوقف تور قبل التبديل. استخدم جسور اختبار عامة فقط."))
+        label(localized("Supported transports","وسائل النقل المدعومة"), true)
+        label("obfs4  ·  Snowflake  ·  WebTunnel").apply {
+            gravity = Gravity.CENTER
+            background = card(panel)
+            setTextColor(accent)
+        }
+        val entry = field(S.contact,2049).apply {
+            hint = "obfs4 · snowflake · webtunnel · IPv4"
+            textDirection = View.TEXT_DIRECTION_LTR
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+        }
+        add(button(localized("Start with bridge","تشغيل باستخدام الجسر")) {
+            val line = bridgeLine(entry.text.toString())
+            if (line == null) entry.error = localized("Check the bridge format","تحقّق من صيغة الجسر")
+            else if (!session.started) {
+                entry.text.clear()
+                session.start(line)
+                show(1)
+            }
+        })
+        act(S.cancel) { entry.text.clear(); show(1) }
+    }
+
     private fun networks() {
         status = say(S.status)
         if (!session.supported) say(S.tor_unsupported)
@@ -916,9 +1156,23 @@ class MainActivity : Activity() {
             runCatching { session.start() }.onFailure { toast(S.tor_failed) }
             invalidateRoute()
         }.apply { isEnabled = false }
-        act(S.stop) { session.stop(); invalidateRoute() }
+        add(button(localized("Connect via bridge","الاتصال عبر جسر")) {
+            if (session.started) toast(S.stop) else bridgeScreen()
+        })
+        act(S.stop) { session.stop(); show(1) }
+        if (session.usingBridge) label(localized("Bridge mode selected","تم اختيار وضع الجسور"))
         act(S.recheck) { watchNetwork(); refresh() }
         act(S.route_report) { routeReport() }
+        add(button(localized("Advanced gateways","البوابات المتقدمة")) {
+            canvas()
+            cancelAction = { show(1) }
+            act(S.cancel) { show(1) }
+            gateways()
+        })
+        refresh()
+    }
+
+    private fun gateways() {
         say(S.route_help)
         say(S.external)
         say(S.probe_help)
@@ -963,7 +1217,110 @@ class MainActivity : Activity() {
     private var peer: LocalPeer? = null
     private var peerPayload: ByteArray? = null
     private var peerDeadline: Runnable? = null
+    private var room: DirectRoom? = null
+    private fun direct(calls: Boolean, online: Boolean = false) {
+        val permissions = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= 37) permissions.add(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
+        if (calls) {
+            permissions.add(android.Manifest.permission.RECORD_AUDIO)
+            permissions.add(android.Manifest.permission.CAMERA)
+        }
+        val required = permissions.filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (required.isNotEmpty()) {
+            requestPermissions(required.toTypedArray(),46)
+            return
+        }
+        canvas()
+        cancelAction = { show(page) }
+        progress(S.wait_label)
+        async(false,{ LocalPeer(manager,getSystemService(android.net.nsd.NsdManager::class.java)) },S.peer_error) { local ->
+            canvas()
+            peer = local
+            val ticket = epoch
+            cancelAction = { show(page) }
+            label(if (online) localized("Internet relay","وسيط الإنترنت") else localized("Pair devices","إقران الجهازين"),true)
+            label((if (online) "TLS" else local.address.hostAddress.orEmpty())+"\n"+local.print).apply {
+                textDirection = View.TEXT_DIRECTION_LTR
+                setTextIsSelectable(true)
+                background = card(panel)
+            }
+            val pin = field(S.peer_pin,96)
+            val ip = field(S.peer_ip,15)
+            val port = field(S.peer_port,5).apply { inputType = InputType.TYPE_CLASS_NUMBER }
+            if (online) {
+                ip.hint = localized("Relay IPv4","عنوان الوسيط IPv4")
+                port.hint = localized("Relay TCP port","منفذ الوسيط TCP")
+            }
+            val user = if (online && calls) field(S.peer_ip,128).apply { hint = localized("TURN username","اسم مستخدم TURN") } else null
+            val password = if (online && calls) field(S.peer_ip,256).apply {
+                hint = localized("TURN password","كلمة مرور TURN")
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            } else null
+            val note = label(if (online) localized("Verify fingerprints independently. Join on both devices within 90 seconds. Media uses TURN on UDP 3478 only.",
+                "تحقق من البصمتين عبر قناة مستقلة. انضم من الجهازين خلال 90 ثانية. الوسائط عبر TURN فقط بمنفذ UDP 3478.") else localized("Verify both fingerprints in person. One device listens, the other connects.",
+                "تحقّق من البصمتين حضوريًا. اختر الاستماع على جهاز والاتصال على الآخر."))
+            var busy = false
+            fun open(host: Boolean) {
+                if (busy) return
+                val expected = pin.text.toString().replace(" ","").uppercase(Locale.ROOT)
+                val target = ip.text.toString()
+                val number = port.text.toString().toIntOrNull()
+                if (state?.peers?.accepts(expected) != true || expected == local.print ||
+                    (!host && (number == null || number !in 1024..65535))) { toast(S.peer_error); return }
+                val relay = if (online) runCatching {
+                    Relay(target,requireNotNull(number),user?.text?.toString().orEmpty(),password?.text?.toString().orEmpty()).also {
+                        require(!calls || it.user.isNotBlank())
+                    }
+                }.getOrElse { toast(S.peer_error); return } else null
+                busy = true
+                note.text = tr(S.wait_label)
+                worker.execute {
+                    val result = runCatching {
+                        if (relay != null) local.relay(relay,expected) else if (host) local.listen(expected) { n -> runOnUiThread {
+                            if (ticket == epoch) note.text = "Port $n"
+                        }} else local.connect(target,requireNotNull(number),expected)
+                    }
+                    runOnUiThread {
+                        if (ticket != epoch || !foreground) { monitor.execute { local.close() }; return@runOnUiThread }
+                        val socket = result.getOrNull()
+                        if (socket == null) { toast(S.peer_error); show(page); return@runOnUiThread }
+                        val frame = scroll.parent as LinearLayout
+                        scroll.visibility = View.GONE
+                        val live = DirectRoom(ui,socket,calls,relay,::localized) { show(page) }
+                        room = live
+                        frame.addView(live.root,LinearLayout.LayoutParams(-1,0,1f))
+                        live.start()
+                    }
+                }
+            }
+            if (!online) add(button(localized("Listen","استماع")) { open(true) })
+            add(button(if (online) localized("Join","انضمام") else localized("Connect","اتصال")) { open(false) })
+            act(S.cancel) { show(page) }
+        }
+    }
+
+    private fun directInvite(calls: Boolean) {
+        val title = if (calls) localized("Voice and video","الصوت والفيديو") else localized("New conversation","محادثة جديدة")
+        emptyPanel(if (calls) R.drawable.phone42 else R.drawable.chat42,title,
+            localized("Direct Wi-Fi · Both devices must be online. The local IP is visible to the peer. No Tor or relay. Messages disappear when you leave.",
+                "واي فاي مباشر · يجب اتصال الجهازين. يرى الطرف الآخر عنوانك المحلي. لا يمر الاتصال عبر تور أو وسيط. تختفي الرسائل عند الخروج."))
+        add(button(localized("Pair over Wi-Fi","إقران عبر واي فاي")) { direct(calls) }).apply {
+            background = card(accent)
+            setTextColor(paper)
+        }
+        label(localized("Internet · Your own relay sees IPs, timing and a stable pair ID. No Tor. Both devices must stay online. No chat history.",
+            "الإنترنت · يرى الوسيط العناوين والتوقيت ومعرّفًا ثابتًا للزوج. دون تور. تتطلب الجلسة اتصال الطرفين ولا تحفظ المحادثات."))
+        add(button(localized("Internet relay","وسيط الإنترنت")) { direct(calls,true) })
+    }
+
+
     private fun stopPeer() {
+        room?.let {
+            (it.root.parent as? LinearLayout)?.removeView(it.root)
+            scroll.visibility = View.VISIBLE
+            it.close()
+        }
+        room = null
         peerDeadline?.let { timer.removeCallbacks(it) }
         peerDeadline = null
         peerPayload?.fill(0)
@@ -1156,7 +1513,7 @@ class MainActivity : Activity() {
                             }
                         }
                         act(S.share) { show(2) }
-                        act(S.lock) { shield(); login() }
+                        if (state?.appLock == true) act(S.lock) { shield(); login() }
                     }
                 }
             }
@@ -1226,13 +1583,40 @@ class MainActivity : Activity() {
                         label(target.uri.host,true)
                         label(result)
                         act(S.home) { show(0) }
-                        act(S.lock) { shield(); login() }
+                        if (state?.appLock == true) act(S.lock) { shield(); login() }
                     }
                 }
             }
         }.apply { isEnabled = false }
     }
+    private fun emptyPanel(icon: Int, headline: String, detail: String) {
+        add(LinearLayout(ui).apply {
+            orientation = LinearLayout.VERTICAL
+            background = card(panel)
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20),dp(30),dp(20),dp(30))
+            addView(ImageView(ui).apply { setImageResource(icon) },dp(54),dp(54))
+            addView(TextView(ui).apply {
+                text = headline
+                gravity = Gravity.CENTER
+                textSize = 19f
+                setTypeface(null,Typeface.BOLD)
+                setTextColor(ink)
+                setPadding(0,dp(16),0,dp(6))
+            })
+            addView(TextView(ui).apply {
+                text = detail
+                gravity = Gravity.CENTER
+                textSize = 14f
+                setTextColor(if (dark) 0xFFB5C2CB.toInt() else ink)
+            })
+        })
+    }
+
     private fun identity(record: State) {
+        canvas()
+        cancelAction = { show(page) }
+        act(S.cancel) { show(page) }
         say(S.identity)
         val identifier = label(record.id).apply { textDirection = View.TEXT_DIRECTION_LTR }
         val qr = add(ImageView(ui).apply {
@@ -1255,10 +1639,17 @@ class MainActivity : Activity() {
                 async(false,{ Backup.identity() }) { update(record.copy(id = it,peers = PeerTrust(blocked = record.peers.blocked)).event(Event.ROTATED)) }
             }
         }
+    }
+
+    private fun addContact(record: State) {
+        canvas()
+        cancelAction = { show(2) }
+        label(localized("Add contact","إضافة جهة اتصال"),true)
         val name = field(S.name,41)
         val id = field(S.contact,530).apply {
             textDirection = View.TEXT_DIRECTION_LTR
             setText(scanned)
+            scanned = ""
         }
         act(S.qr) { picker(2) }
         act(S.save) { saveContact(record,name,id,null) }
@@ -1267,6 +1658,10 @@ class MainActivity : Activity() {
             val found = record.contacts.find { it.name == name.text.toString().trim() && it.id == candidate }
             if (found == null) id.error = tr(S.mismatch) else compareContact(record,found)
         }
+        act(S.cancel) { show(2) }
+    }
+
+    private fun contactList(record: State) {
         label(tr(S.directory,record.contacts.size),true)
         if (record.contacts.isEmpty()) {
             say(S.directory_empty)
@@ -1355,6 +1750,11 @@ class MainActivity : Activity() {
 
     private fun directory(record: State, index: ContactDirectory, prints: Map<String,String>) {
         val search = field(S.directory_search,512)
+        if (searchRequested) {
+            searchRequested = false
+            search.requestFocus()
+            search.post { if (search.isAttachedToWindow) scroll.scrollTo(0,search.top) }
+        }
         val selected = mutableSetOf<String>()
         var newest = true
         var verified: Boolean? = null
@@ -1446,11 +1846,16 @@ class MainActivity : Activity() {
         if (code == 7) { intent.type = "application/octet-stream"; intent.putExtra(Intent.EXTRA_TITLE,"mesh-received.bin") }
         if (code == 5) intent.putExtra(Intent.EXTRA_TITLE,"mesh.nxb1")
         if (code == 3) intent.putExtra(Intent.EXTRA_TITLE,"mesh-counts.txt")
-        runCatching { startActivityForResult(intent,code) }.onFailure { toast(S.failed) }
+        pickingDocument = true
+        runCatching { startActivityForResult(intent,code) }.onFailure {
+            pickingDocument = false
+            toast(S.failed)
+        }
     }
     @Deprecated("Framework activity result")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode,resultCode,data)
+        pickingDocument = false
         val uri = data?.data
         if (resultCode == RESULT_OK && uri?.scheme == "content") pending = requestCode to uri
     }

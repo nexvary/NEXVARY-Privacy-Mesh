@@ -30,7 +30,8 @@ data class State(
     val idleMinutes: Int = 5,
     val exportTime: Long = 0,
     val exportBytes: Int = 0,
-    val peers: PeerTrust = PeerTrust()
+    val peers: PeerTrust = PeerTrust(),
+    val appLock: Boolean = true
 ) {
     override fun toString() = "State(redacted)"
 
@@ -130,15 +131,26 @@ class Vault internal constructor(context: Context, slot: Int) {
         }
     }
 
-    fun create(pin: CharArray): State = try {
-        synchronized(lock) { createLocked(pin) }
+    fun create(pin: CharArray, appLock: Boolean = true): State = try {
+        synchronized(lock) { createLocked(pin, appLock) }
     } finally { pin.fill(0.toChar()) }
 
-    private fun createLocked(pin: CharArray): State {
+    fun createWithoutPin(): State = synchronized(lock) { createLocked(null, false) }
+
+    fun enroll(expected: String?, pin: CharArray): State = try {
+        synchronized(lock) {
+            val old = readWith(key())
+            check(expected != null && old.revision == expected && !old.appLock && old.verifier.isEmpty())
+            val next = old.copy(salt = UUID.randomUUID().toString(), appLock = true)
+            persist(next.copy(verifier = next.hash(pin)), key())
+        }
+    } finally { pin.fill(0.toChar()) }
+
+    private fun createLocked(pin: CharArray?, appLock: Boolean): State {
         check(!exists())
         file.checkSpace(4096)
         val initial = State().event(Event.CREATED)
-        val state = initial.copy(verifier = initial.hash(pin))
+        val state = initial.copy(verifier = if (pin == null) "" else initial.hash(pin), appLock = appLock)
         val generator = KeyGenerator.getInstance("AES","AndroidKeyStore")
         generator.init(KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes("GCM").setEncryptionPaddings("NoPadding").setKeySize(256).build())
@@ -156,7 +168,7 @@ class Vault internal constructor(context: Context, slot: Int) {
         validate(clean)
         val json = JSONObject().put("days",clean.days).put("id",clean.id).put("salt",clean.salt).put("hash",clean.verifier)
             .put("trusted",JSONArray(clean.peers.trusted.toList())).put("blocked",JSONArray(clean.peers.blocked.toList()))
-            .put("idleMinutes",clean.idleMinutes).put("exportTime",clean.exportTime).put("exportBytes",clean.exportBytes)
+            .put("appLock",clean.appLock).put("idleMinutes",clean.idleMinutes).put("exportTime",clean.exportTime).put("exportBytes",clean.exportBytes)
             .put("people",JSONArray().apply {
                 clean.contacts.forEach { put(JSONArray().put(it.name).put(it.id).put(it.created).put(it.verified)) }
             }).put("failures",clean.gate.failures)
@@ -192,10 +204,10 @@ class Vault internal constructor(context: Context, slot: Int) {
         Backup.validate(Snapshot(state.id,state.contacts))
         require(state.days in setOf(7,30,90,365))
         require(state.salt.isNotEmpty())
-        require(state.idleMinutes in setOf(1,2,5))
+        require(state.idleMinutes in setOf(1,2,5,15,30,60))
         require(state.exportTime >= 0 && state.exportBytes in 0..1048576)
         val checkBytes = Base64.getDecoder().decode(state.verifier)
-        try { require(checkBytes.size == 32) } finally { checkBytes.fill(0) }
+        try { require(checkBytes.size == 32 || (state.verifier.isEmpty() && !state.appLock && state.gate == Gate())) } finally { checkBytes.fill(0) }
         require(state.gate.failures in 0..10 && state.gate.until >= 0)
         require(state.events.size <= 100)
     }
@@ -229,6 +241,6 @@ class Vault internal constructor(context: Context, slot: Int) {
             json.getString("salt"),json.getString("hash"),
             Gate(json.getInt("failures"),json.getLong("until")),days,revision,
             json.optInt("idleMinutes",5),json.optLong("exportTime",0L),json.optInt("exportBytes",0),
-            PeerTrust(pins("trusted"),pins("blocked")))
+            PeerTrust(pins("trusted"),pins("blocked")), json.opt("appLock") as? Boolean ?: true)
     }
 }
