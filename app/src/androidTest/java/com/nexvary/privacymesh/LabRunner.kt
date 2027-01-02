@@ -15,10 +15,13 @@ import java.util.Locale
 
 /** Only a fresh, disposable emulator installation with a synthetic identity. */
 class LabRunner : Instrumentation() {
+    private var timed = false
     private var scenario = "views"
     private var pairArgs = Bundle()
     override fun onCreate(arguments: Bundle?) {
         scenario = arguments?.getString("scenario") ?: "views"
+        timed = scenario == "endurance-2h"
+        if (timed) scenario = "endurance"
         if (scenario.startsWith("pair-")) pairArgs = Bundle(requireNotNull(arguments))
         super.onCreate(arguments)
         start()
@@ -50,6 +53,45 @@ class LabRunner : Instrumentation() {
             val ctx = targetContext
             check(ctx.packageName == "com.nexvary.privacymesh.capture" && BuildConfig.DEBUG)
             check(Build.HARDWARE in listOf("ranchu","goldfish"))
+            // Explicit live test only. No destination, credentials or payload from the caller.
+            if (scenario == "live-tor" || scenario == "live-tor-check") {
+                step = "circuit"
+                val session = Session(ctx) {}
+                try {
+                    runOnMainSync { session.start() }
+                    val deadline = SystemClock.elapsedRealtime() + 310_000L
+                    while (session.port() == null && !session.failed && SystemClock.elapsedRealtime() < deadline)
+                        SystemClock.sleep(250)
+                    val port = checkNotNull(session.port())
+                    mark("circuit_ms")
+                    if (scenario == "live-tor-check") {
+                        step = "tor-project-check"
+                        // Emulator-only check through the same fixed proxy. Never log the exit IP.
+                        val client = session.transport.client(port).newBuilder()
+                            .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+                            .callTimeout(90, java.util.concurrent.TimeUnit.SECONDS).build()
+                        val request = okhttp3.Request.Builder()
+                            .url("https://check.torproject.org/api/ip").build()
+                        client.newCall(request).execute().use { response ->
+                            check(response.isSuccessful && session.port() == port)
+                            check(org.json.JSONObject(response.peekBody(4096).string()).getBoolean("IsTor"))
+                        }
+                        mark("verified_exit_ms")
+                    } else {
+                        step = "onion-https"
+                        val target = requireNotNull(Policy.classify(
+                            "https://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/robots.txt"))
+                        val text = session.transport.run(target, port, null, false) { session.port() == port }
+                        check(text.contains("user-agent:", ignoreCase = true))
+                        mark("onion_https_ms")
+                    }
+                } finally {
+                    runOnMainSync { session.stop() }
+                }
+                check(session.port() == null)
+                finish(Activity.RESULT_OK, Bundle().apply { putString("stream","MESH_LIVE_OK $times") })
+                return
+            }
             if (scenario.startsWith("pair-")) {
                 step = scenario
                 val result = PairLab(ctx, pairArgs) { message ->
@@ -327,7 +369,10 @@ class LabRunner : Instrumentation() {
                     }
                     return t
                 }
-                repeat(correct) { i ->
+                val started = SystemClock.elapsedRealtime()
+                var next = 0
+                while (if (timed) SystemClock.elapsedRealtime() - started < 7_200_000L else next < correct) {
+                    val i = next++
                     step = "lock-$i"
                     await(step) { button(localized.getString(R.string.lock))?.performClick() == true }
                     if (i < (if (full) 50 else 1)) {

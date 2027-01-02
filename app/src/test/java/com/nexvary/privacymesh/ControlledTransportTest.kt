@@ -30,12 +30,13 @@ class ControlledTransportTest {
         .build())
 
     /** Independently observe and reject any attempt to open a non-loopback TCP socket. */
-    private class Observer(private val contacts: MutableList<InetSocketAddress>) : SocketFactory() {
+    private class Observer(private val contacts: MutableList<InetSocketAddress>, private val stalls: Int = 0) : SocketFactory() {
         override fun createSocket() = object : Socket() {
             override fun connect(endpoint: SocketAddress, timeout: Int) {
                 val addr = endpoint as InetSocketAddress
                 contacts += addr
                 check(addr.address == local)
+                if (contacts.size <= stalls) throw SocketTimeoutException("synthetic CONNECT stall")
                 super.connect(endpoint,timeout)
             }
         }
@@ -43,6 +44,29 @@ class ControlledTransportTest {
         override fun createSocket(h: String,p: Int,a: InetAddress,q: Int): Socket = error("Unexpected hostname socket")
         override fun createSocket(h: InetAddress,p: Int): Socket = error("Unexpected address socket")
         override fun createSocket(h: InetAddress,p: Int,a: InetAddress,q: Int): Socket = error("Unexpected address socket")
+    }
+
+    @Test fun stalledTorGetReopensOnlyTheSameProxyBeforeSending() {
+        val transport = Transport(OkHttpClient.Builder()
+            .sslSocketFactory(keys.client.socketFactory,keys.trust)
+            .socketFactory(Observer(contacts,1)).build())
+        Peer().use { peer ->
+            assertEquals("synthetic",transport.run(target,peer.port,null,false) { true })
+            assertEquals(List(2) { InetSocketAddress(local,peer.port) },contacts)
+        }
+    }
+
+    @Test fun stalledTorTunnelStopsAfterTwoAttemptsAndNeverRetriesPostOrLostSession() {
+        val transport = Transport(OkHttpClient.Builder().socketFactory(Observer(contacts,3)).build())
+        for ((body, limit) in listOf(null to 2, byteArrayOf(1) to 1, null to 1)) {
+            contacts.clear()
+            try {
+                transport.run(target,9150,body,false) { limit == 2 || contacts.isEmpty() }
+                fail("unexpected success")
+            } catch (_: SocketTimeoutException) {
+                assertEquals(List(limit) { InetSocketAddress(local,9150) },contacts)
+            }
+        }
     }
 
     private data class Seen(val tunnel: String, val headers: String, val bytes: ByteArray)
@@ -157,7 +181,7 @@ class ControlledTransportTest {
     @Test fun redirectAndRetryResponsesNeverTriggerSecondPost() {
         for (status in listOf("307 Temporary Redirect","503 Service Unavailable")) {
             Peer(status,headers="Location: https://example.invalid/\r\nRetry-After: 0\r\n").use { peer ->
-                assertThrows(IllegalStateException::class.java) {
+                assertThrows(ResponseRejected::class.java) {
                     sender.run(target,peer.port,"one".toByteArray(),false) { true }
                 }
                 assertArrayEquals("one".toByteArray(),peer.observed.get(3,TimeUnit.SECONDS).bytes)
@@ -198,7 +222,7 @@ class ControlledTransportTest {
                 sender.run(target,peer.port,ByteArray(1048577),true) { true }
             }
             assertTrue(contacts.isEmpty())
-            assertThrows(IllegalStateException::class.java) {
+            assertThrows(ResponseRejected::class.java) {
                 sender.run(target,peer.port,null,false) { true }
             }
         }

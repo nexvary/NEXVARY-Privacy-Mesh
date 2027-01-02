@@ -24,4 +24,27 @@ class RouteStartupTest {
         assertEquals(8118,circuit.port(3))
         assertNull(circuit.port(3 + Circuit.FRESH_MS))
     }
+
+    @Test fun bootstrapExtensionRequiresForwardProgressAndHasAHardLimit() {
+        val c = Circuit(0)
+        c.observeProgress(110_000, 20)
+        assertFalse(c.expired(120_000))
+        c.observeProgress(160_000, 20)
+        c.observeProgress(165_000, 10)
+        c.observeProgress(169_000, 101)
+        assertTrue(c.expired(170_000))
+        c.observeProgress(170_000, 30)
+        assertTrue(c.expired(170_001))
+        val slow = Circuit(0)
+        for (i in 1..5) slow.observeProgress(60_000L + i * 45_000L, i * 15)
+        assertFalse(slow.expired(299_999))
+        assertTrue(slow.expired(300_000))
+    }
+
+    @Test fun bootstrapCannotExtendEstablishedRouteFreshness() {
+        val c = Circuit(0)
+        c.update(100_000, true, "127.0.0.1:8118")
+        c.observeProgress(102_000, 95)
+        assertTrue(c.expired(103_000))
+    }
 }

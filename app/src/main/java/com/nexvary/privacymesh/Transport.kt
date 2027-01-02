@@ -45,8 +45,19 @@ class Transport internal constructor(private val base: OkHttpClient? = null) {
         val http = client(port).newBuilder()
             .apply {
                 if (target.route == Route.TOR) {
-                    readTimeout(30,TimeUnit.SECONDS)
-                    callTimeout(60,TimeUnit.SECONDS)
+                    // A fresh onion rendezvous can outlast a 30 s CONNECT read.
+                    readTimeout(if (payload == null) 55L else 90L,TimeUnit.SECONDS)
+                    callTimeout(120,TimeUnit.SECONDS)
+                    // One new CONNECT for a stalled GET before any HTTP request
+                    // was sent. Same call, deadline, session and loopback proxy.
+                    if (payload == null) addInterceptor { chain ->
+                        try {
+                            chain.proceed(chain.request())
+                        } catch (timeout: SocketTimeoutException) {
+                            if (sent.get() || chain.call().isCanceled() || !valid()) throw timeout
+                            chain.proceed(chain.request())
+                        }
+                    }
                 }
             }.addNetworkInterceptor { chain ->
             if (!valid() || !sent.compareAndSet(false,true)) throw IOException("Request denied")
