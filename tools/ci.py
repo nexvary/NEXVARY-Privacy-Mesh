@@ -110,7 +110,7 @@ def manifests():
         check(digest((ROOT / f"app/src/main/res/drawable/{icon}.xml").read_bytes()) == expected, "Icon changed")
     notices = (ROOT / "tools/ci-notices.sha256").read_text().splitlines()
     checked = {line.split("  ", 1)[1] for line in notices}
-    check(len(checked) == 14 and checked == {str(n.relative_to(ROOT)) for n in (ROOT / "licenses").glob("*")},
+    check(len(checked) == 14 and checked == {n.relative_to(ROOT).as_posix() for n in (ROOT / "licenses").glob("*")},
           "Notice inventory mismatch")
     for entry in notices:
         sha, path = entry.split("  ", 1)
@@ -225,10 +225,11 @@ def apk(path):
             expected_hash = packages["SPDXRef-libtor-" + abi.replace("_", "-")]["checksums"][0]["checksumValue"]
             check(digest(data) == expected_hash, "Unexpected native digest: " + abi)
             if "64" in abi:
-                with tempfile.NamedTemporaryFile() as f:
-                    f.write(data)
-                    f.flush()
-                    loads = [row.split() for row in command("readelf", "-lW", f.name).decode().splitlines()
+                with tempfile.TemporaryDirectory() as tmp:
+                    elf = Path(tmp) / "libtor.so"
+                    elf.write_bytes(data)
+                    reader = "llvm-readelf" if sys.platform == "win32" else "readelf"
+                    loads = [row.split() for row in command(reader, "-lW", str(elf)).decode().splitlines()
                              if row.strip().startswith("LOAD ")]
                 check(loads and all(int(row[-1], 0) >= 16384 and
                       (int(row[1], 0) - int(row[2], 0)) % 16384 == 0 for row in loads),
