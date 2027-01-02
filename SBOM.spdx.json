@@ -532,11 +532,11 @@
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "1.0.2",
+      "versionInfo": "1.1.0-RC1.4",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "087a7b456eccf1fc56582cd1c065826a01701fd9c5d0e3b09489d8ea80c42beb"
+          "checksumValue": "b7755e51e9a6ce26371a69a42cac36a7f611df854a6cac768db438a91e3b30c6"
         }
       ],
       "comment": "Private reference vector with redistribution review pending"
@@ -549,11 +549,11 @@
       "licenseConcluded": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "filesAnalyzed": false,
-      "versionInfo": "1.0.2",
+      "versionInfo": "1.1.0-RC1.4",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "087a7b456eccf1fc56582cd1c065826a01701fd9c5d0e3b09489d8ea80c42beb"
+          "checksumValue": "bfad35f83978b412229035febc7362db1d22c85e0011e709535f203ce3a357e0"
         }
       ],
       "comment": "Private reference vector with redistribution review pending"
